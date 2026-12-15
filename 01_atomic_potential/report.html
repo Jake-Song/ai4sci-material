@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원자 궤적 비교 · AI4Material</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f1;color:#152f30;font:15px/1.6 system-ui,sans-serif;word-break:keep-all}
+main{max-width:990px;margin:auto;padding:36px 24px 56px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #bfcac6;padding-bottom:15px;font:600 13px monospace;letter-spacing:1px}
+h1{margin:24px 0 0;font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}
+h2{font-size:18px;margin:0}p{margin:6px 0 16px;color:#536565}
+section{margin:14px 0;padding:20px;border-radius:14px;background:white;border:1px solid #dde4df}
+.grid,.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats{grid-template-columns:repeat(4,1fr);gap:10px;background:#143435;color:white}
+.stats span{display:block;color:#c3d9d7;font-size:13px}
+strong,output{font:600 clamp(16px,2.2vw,24px) monospace;font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block}
+.atoms{background:#f1f6f5;border-radius:10px;aspect-ratio:1}
+figure{margin:0;min-width:0}
+figcaption{font-size:14px;font-weight:650;margin:0 0 8px}
+.lj{color:#00766f}.mlp{color:#b54b1d}
+small{color:#5e6e71;font-size:13px}
+nav{margin-top:16px}
+button{cursor:pointer;background:#173b3b;border:0;border-radius:7px;color:white;font:600 14px system-ui;padding:10px;min-width:80px}
+input{min-width:40px;flex:1;accent-color:#00766f}
+output{font-size:14px}
+.chart{height:225px}
+label{font-size:13px}
+@media(max-width:680px){main{padding:16px 10px}section{padding:12px}.stats{grid-template-columns:1fr 1fr}.grid{gap:8px}.plots{display:block}.row{flex-wrap:wrap}figcaption{font-size:12px}nav{gap:6px}output{font-size:12px}}
+</style>
+<main>
+<header><span>AI4MATERIAL</span><span>01 / ATOMIC POTENTIAL</span></header>
+<h1>신경망은 원자의 움직임을 얼마나 잘 재현할까?</h1>
+<p id="intro"></p>
+<section class="stats">
+<div><span>원자당 에너지 MAE · ε</span><strong id="energy"></strong></div>
+<div><span>힘 성분 MAE · ε/σ</span><strong id="force"></strong></div>
+<div><span>최종 위치 RMSD · σ</span><strong id="rmsd"></strong></div>
+<div><span>계산 시간비 · MLP / LJ</span><strong id="ratio"></strong></div>
+</section>
+<section>
+<div class="grid">
+<figure><figcaption class="lj">Lennard-Jones · 해석식</figcaption><canvas class="atoms" id="lj"></canvas></figure>
+<figure><figcaption class="mlp">신경망 · 에너지 미분</figcaption><canvas class="atoms" id="mlp"></canvas></figure>
+</div>
+<nav><button id="play">재생</button><input type="range" min="0" value="0" id="seek" aria-label="시뮬레이션 프레임"><output id="step"></output></nav>
+<div class="row"><small>점선 원은 같은 원자의 해석식 예측 위치입니다.</small><label><input type="checkbox" id="overlay" checked> 기준 위치 표시</label></div>
+</section>
+<section>
+<div class="row"><h2>초기값 대비 원자당 총에너지 변화 · ε</h2><small id="driftLegend"></small></div>
+<canvas class="chart" id="drift"></canvas>
+<small>가로축은 적분 스텝입니다. 보라색은 신경망 궤적의 위치와 속도로 해석식 총에너지를 다시 계산한 값입니다.</small>
+</section>
+<section>
+<h2>원자 두 개의 거리와 상호작용</h2>
+<p><span class="lj">실선은 해석식</span>, <span class="mlp">점선은 신경망</span>입니다. 평형점 주변을 확대했습니다.</p>
+<div class="grid plots">
+<figure><figcaption>위치에너지 · ε</figcaption><canvas id="u" class="chart"></canvas></figure>
+<figure><figcaption>반경 방향 힘 · ε/σ</figcaption><canvas id="f" class="chart"></canvas></figure>
+</div>
+<small>가로축은 거리 r/σ입니다. 양의 힘은 반발, 음의 힘은 인력을 뜻합니다.</small>
+</section>
+<section><h2>측정 조건</h2><p id="details"></p><small>모든 값은 Lennard-Jones 환산 단위입니다. 학습과 검증에 해석식으로 생성한 데이터를 사용했습니다. 이 결과로 실제 소재의 물성 예측 정확도를 판단할 수 없습니다.</small></section>
+</main>
+<script>
+const {summary:s,frames,curves,drift}=__EXPERIMENT__;
+const cfg=s.settings, el=id=>document.getElementById(id), colors=['#00766f','#c45522','#7453b7'];
+const text=(id,value)=>el(id).textContent=value;
+text('intro',`같은 초기 위치와 속도에서 출발한 원자 ${cfg.side**2}개의 2차원 운동을 비교합니다. 주기적 경계에서 한쪽으로 나간 원자는 반대쪽으로 돌아옵니다.`);
+text('energy',s.energy_mae_per_atom.toExponential(2));
+text('force',s.force_component_mae.toExponential(2));
+text('rmsd',s.final_position_rmsd.toPrecision(3));
+text('ratio',s.mlp_over_lj_time.toFixed(2)+'×');
+const times=s.median_us_per_evaluation;
+text('details',`초기 온도 ${cfg.temperature}, 밀도 ${cfg.density}, 시간 간격 ${cfg.dt}, 총 ${cfg.steps}스텝입니다. 해석식 궤적 ${frames.length}개 프레임에서 두 모델의 위치에너지와 힘을 비교했습니다. CPU 1개 스레드에서 한 배치의 에너지와 힘을 계산하는 데 해석식 ${times.lj.toFixed(1)} μs, 신경망 ${times.mlp.toFixed(1)} μs가 걸렸습니다.`);
+el('driftLegend').innerHTML=['해석식','신경망','신경망 궤적의 해석식 에너지'].map((a,i)=>`<span style="color:${colors[i]}">● ${a}</span>`).join('　');
+function surface(id){
+  const c=el(id), w=c.clientWidth, h=c.clientHeight, d=window.devicePixelRatio||1;
+  c.width=w*d;c.height=h*d;
+  const ctx=c.getContext('2d');ctx.scale(d,d);
+  return {ctx,w,h};
+}
+function atoms(id, frame){
+  const {ctx,w}=surface(id), scale=w/s.box_length;
+  function draw(points,ghost){
+    ctx.setLineDash(ghost?[3,3]:[]);
+    ctx.strokeStyle='#00766f';ctx.fillStyle=id==='lj'?colors[0]:colors[1];
+    for(const [x,y] of points){
+      ctx.beginPath();ctx.arc(scale*x,scale*y,scale*(ghost?.35:.27),0,2*Math.PI);
+      if(ghost)ctx.stroke();else ctx.fill();
+    }
+  }
+  if(id==='mlp' && el('overlay').checked)draw(frame.lj,true);
+  draw(frame[id],false);
+}
+function plot(id,rows,cols){
+  const {ctx,w,h}=surface(id), left=68,right=w-25,top=16,bottom=h-32;
+  const xmin=rows[0][0],xmax=rows.at(-1)[0];
+  let lo=0,hi=0;
+  for(const row of rows)for(const col of cols){lo=Math.min(lo,row[col]);hi=Math.max(hi,row[col]);}
+  if(hi===lo)hi=1;
+  const X=x=>left+(x-xmin)/(xmax-xmin)*(right-left);
+  const Y=y=>bottom-(y-lo)/(hi-lo)*(bottom-top);
+  ctx.font='11px monospace';ctx.fillStyle='#526669';
+  for(let k=0;k<=4;k++){
+    const y=lo+(hi-lo)*k/4,x=xmin+(xmax-xmin)*k/4;
+    ctx.strokeStyle='#dce5e2';ctx.beginPath();ctx.moveTo(left,Y(y));ctx.lineTo(right,Y(y));ctx.stroke();
+    ctx.textAlign='right';ctx.fillText(id==='drift'?y.toExponential(1):y.toFixed(2),left-7,Y(y)+4);
+    ctx.textAlign='center';ctx.fillText(id==='drift'?Math.round(x):x.toFixed(2),X(x),bottom+20);
+  }
+  cols.forEach((col,k)=>{
+    ctx.strokeStyle=colors[k];ctx.lineWidth=id==='drift'?1.1:2;
+    ctx.setLineDash(k===1?[5,4]:[]);ctx.beginPath();
+    for(const row of rows)ctx.lineTo(X(row[0]),Y(row[col]));
+    ctx.stroke();
+  });
+}
+const seek=el('seek'), play=el('play');
+let timer;
+seek.max=frames.length-1;
+function render(){
+  const frame=frames[seek.value];
+  atoms('lj',frame);atoms('mlp',frame);
+  text('step',frame.step+' / '+cfg.steps);
+}
+function pause(){clearInterval(timer);timer=null;text('play','재생');}
+play.onclick=()=>{
+  if(timer){pause();return;}
+  if(seek.value===seek.max)seek.value=0;
+  text('play','정지');render();
+  timer=setInterval(()=>{seek.stepUp();render();if(seek.value===seek.max)pause();},40);
+};
+seek.oninput=()=>{pause();render();};
+el('overlay').onchange=render;
+function resize(){
+  render();plot('drift',drift,[1,2,3]);
+  const zoom=curves.filter(row=>row[0]>=1 && row[0]<=1.8);
+  plot('u',zoom,[1,3]);plot('f',zoom,[2,4]);
+}
+window.addEventListener('resize',resize);resize();
+</script>
+</html>

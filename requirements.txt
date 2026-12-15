@@ -1,0 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu ; sys_platform == "linux" and platform_machine == "x86_64"
+torch==2.9.1 ; sys_platform != "linux" or platform_machine != "x86_64"
+numpy==2.2.6
