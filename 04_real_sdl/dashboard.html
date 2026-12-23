@@ -94,9 +94,12 @@ footer a{color:var(--green)}
 #notice{margin:25px 0}
 .guide{padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:20px}
 .guide summary{color:var(--green);cursor:pointer;font-weight:600}
+.feedback{font-size:12px;color:var(--muted);margin-top:7px}
+.feedback summary{cursor:pointer;color:var(--green)}
+.feedback p{margin:7px 0;line-height:1.6}
 .guide p{margin:8px 0 3px;max-width:96ch}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}#summary{gap:8px}article{padding:12px}.score b{font-size:24px}.score{flex-wrap:wrap;gap:3px}.model{font-size:11px}}
-@media(max-width:750px){nav{gap:11px;height:55px}.brand{font-size:0!important;gap:0!important}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
+@media(max-width:750px){nav{gap:11px;height:55px}.brand{font-size:0!important;gap:0!important}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between;flex-wrap:wrap}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
 @media(max-width:520px){
 .row{min-width:0;grid-template-columns:1fr 1.2fr 1.1fr 1fr .7fr;gap:4px;font-size:12px;padding:10px 8px}
 .row.head{font-size:11px}
@@ -111,8 +114,8 @@ footer a{color:var(--green)}
 <a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 박막 실험 비교</a><a href="/real/lab">가상 실험실</a></nav></header>
 <main>
 <div class="flex title">
-<div><h1>페로브스카이트 내구성 탐색 · 가상 실험</h1><p>64개 조성 중 12개를 골라 가상 실험실에서 제조하고 85°C에서 모의 수명(T80)을 측정합니다.</p></div>
-<div class="actions"><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
+<div><h1>페로브스카이트 내구성 탐색 · 가상 실험</h1><p id="intro">64개 조성 중 12개를 골라 가상 실험실에서 제조하고 85°C에서 모의 수명(T80)을 측정합니다.</p></div>
+<div class="actions"><select id="mode" aria-label="공정 선택 방식"><option value="fixed">고정 공정</option><option value="joint">조성 + 공정 공동 탐색</option></select><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
 </div>
 <p id="notice">결과를 불러오는 중…</p>
 <div id="results" hidden>
@@ -130,7 +133,7 @@ footer a{color:var(--green)}
 <p id="process"></p></div>
 <div class="rows"><div class="row head"><span>모델</span><span>전략</span><span>최고 T80 (h)</span><span>격차 (h)</span><span>상위 3</span></div><div id="table"></div></div></section>
 <section id="detail" aria-live="polite"></section></div>
-<footer>모의 T80은 흡광도가 20% 감소하기까지 걸린 시간입니다. 각 조성의 논문 실측 수명을 기준으로 가상의 공정 효과를 적용했습니다. 격차는 같은 시드와 공정 조건으로 계산한 전체 최고값과 선택한 최고값의 차이입니다.<br>
+<footer>모의 T80은 흡광도가 20% 감소하기까지 걸린 시간입니다. 각 조성의 논문 실측 수명을 기준으로 가상의 공정 효과를 적용했습니다. 격차는 같은 시드의 전체 탐색 범위에서 계산한 전체 최고값과 선택한 최고값의 차이입니다.<br>
 ‘익명’은 LLM에 보여 주는 표에서 성분명을 A–F로 바꾼다는 뜻입니다. BO는 성분명 없이 수치로 순위를 계산합니다. 상단은 두 코팅 방식과 네 전략을 합산합니다. &nbsp; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8044090/" target="_blank" rel="noopener">논문 원문 ↗</a></footer>
 </div></main>
 <script>
@@ -155,11 +158,29 @@ const hitCount = rows => rows.filter(r=>r.hit).length;
 const dot = '<i class="dot"></i>';
 let data, dataset='drop', selection='codex:llm';
 const key = r => r.provider+':'+r.strategy;
+const requestedMode=new URLSearchParams(location.search).get('mode');
+let joint=false;
+$('mode').onchange=()=>{location.href='/real?mode='+$('mode').value};
+function configureJoint(){
+  document.querySelector('a[href="/real/lab"]').href='/real/lab?version=film-v2';
+  $('intro').textContent='조성과 공정을 함께 골라 4개씩 세 번 제조합니다. 같은 조성도 다른 공정으로 다시 시험할 수 있습니다.';
+  const notes=document.querySelectorAll('.guide p');
+  notes[0].textContent='각 조성에 혼합 시간, 도포량, 열처리 온도와 시간을 조합합니다. 스핀은 회전 속도도 선택합니다. 첫 4개 조합은 모든 전략이 공유합니다.';
+  notes[1].textContent='BO와 LLM은 지금까지 관찰한 배합 오차와 균일도, 두께와 편차, 전환율, 열 손상, 모의 수명을 보고 다음 4개를 선택합니다. 상위 3 진입은 전체 조성·공정 조합 중 수명이 가장 긴 세 조합 중 하나를 발견했다는 뜻입니다.';
+  methods.bo='BO가 지금까지 측정한 제조 결과로 미실험 조합의 박막 특성을 추정하고, 조성과 공정 조건을 함께 고려해 기대 개선량이 큰 조합을 선택합니다.';
+  methods.mf_bo=methods.bo+' 고온 수명도 함께 사용합니다.';
+  methods.hot='고온 수명 순위로 새 조성 4개를 선택하고 공정은 무작위로 지정합니다.';
+  methods.random='시험하지 않은 조성·공정 조합에서 4개를 무작위로 고릅니다.';
+  for(const id of ['llm','blind_llm','llm_bo','blind_llm_bo']){
+    methods[id]=(id.startsWith('blind')?'성분명을 A–F로 가립니다. ':'')+'LLM이 조성, 고온 수명, 공정표와 이전 제조 결과를 보고 다음 조합 4개를 고릅니다.'+(id.endsWith('_bo')?' BO가 추천한 조합 12개도 참고합니다.':'');
+  }
+}
 function summary(){
   $('summary').replaceChildren();
   for (const provider of ['codex','claude','agy']){
     const groups = ['drop','spin'].map(d=>data.datasets[d].runs.filter(r=>r.provider===provider));
     const rows = groups.flat(), hits = hitCount(rows);
+    if(!rows.length)continue;
     const article = document.createElement('article');
     article.style.setProperty('--accent',colors[provider]);
     article.innerHTML = '<div class="line"><h3>'+dot+providers[provider]+'</h3><small class="model"></small></div>'+
@@ -175,10 +196,12 @@ function render(){
   const d={...group, ...group.rankings[Number($('seed').value)]};
   const cfg=d.settings;
   const speed=dataset==='spin'?' · '+cfg.rpm+' rpm':'';
-  $('process').textContent='배합 '+cfg.mix_minutes+'분 → 코팅 '+cfg.volume+' μL'+speed+' → 열처리 '+cfg.temperature+'°C '+cfg.minutes+'분 → 열화 측정';
+  $('process').textContent=joint?'조성 64개 × 공정 '+cfg.profiles.length+'개 · 총 '+(64*cfg.profiles.length).toLocaleString('ko-KR')+'개 조합':'배합 '+cfg.mix_minutes+'분 → 코팅 '+cfg.volume+' μL'+speed+' → 열처리 '+cfg.temperature+'°C '+cfg.minutes+'분 → 열화 측정';
   const rows=d.runs.filter(r=>r.seed===Number($('seed').value));
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===dataset));
   $('sample').textContent='공통 시드 '+data.count+'개 기준'+(data.count===1?' · 시드가 하나여서 모델 순위를 확정하기 어렵습니다.':'');
+  if(!rows.some(r=>key(r)===selection))selection=key(rows.find(r=>r.strategy==='bo')||rows[0]);
+  if(!rows.some(r=>r.provider!=='baseline'))$('sample').textContent+=' · 세 CLI의 공통 결과가 없어 기준 전략만 표시합니다.';
   $('dataset').textContent=labels[dataset]+' · 85°C';
   $('peak').textContent='모의 최고 '+num(d.peak)+' h';
   $('table').replaceChildren();
@@ -200,31 +223,51 @@ function render(){
 function show(r,d){
   document.querySelectorAll('button.row').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===selection));
   $('detail').style.setProperty('--accent',colors[r.provider]);
-  const labURL=id=>'/real/lab?'+new URLSearchParams({...d.settings, id, seed:r.seed});
+  const config=p=>joint?d.settings.profiles[p-1]:d.settings;
+  const labURL=(id,p)=>'/real/lab?'+new URLSearchParams({...config(p),method:dataset,id,seed:r.seed,version:data.simulator});
+  const label=(id,p)=>'#'+Number(id)+(joint?' · P'+Number(p):'');
+  const desc=proc=>'배합 오차 '+num(proc.mix_error*100)+'% · 두께 '+num(proc.thickness_nm)+' nm · 전환율 '+num(proc.conversion*100)+'% · 열 손상 '+num(proc.damage*100)+'%';
+  const recommended=r.recommended.map(item=>joint?item:[item]);
+  const [bestId,bestProfile]=recommended[0];
   const rounds=r.rounds.map((step,i)=>{
     const tiles=step.ids.map((id,j)=>{
-      const rank=d.top.indexOf(id)+1;
-      const proc=step.process[j];
-      const desc='배합 오차 '+num(proc.mix_error*100)+'% · 두께 '+num(proc.thickness_nm)+' nm · 전환율 '+num(proc.conversion*100)+'% · 열 손상 '+num(proc.damage*100)+'%';
-      return '<a class="tile '+(rank?'top':'')+'" href="'+labURL(id)+'" title="'+desc+'"><small>#'+Number(id)+(rank?' · '+rank+'위':'')+'</small><b>'+num(step.hours[j])+'</b></a>';
+      const p=step.profiles?.[j];
+      const rank=d.top.findIndex(t=>joint?t[0]===id&&t[1]===p:t===id)+1;
+      return '<a class="tile '+(rank?'top':'')+'" href="'+labURL(id,p)+'" title="'+desc(step.process[j])+'"><small>'+label(id,p)+(rank?' · '+rank+'위':'')+'</small><b>'+num(step.hours[j])+'</b></a>';
     }).join('');
+    const details=joint?'<details class="feedback"><summary>공정 설정과 제조 결과 보기</summary>'+step.process.map((proc,j)=>{
+      const p=step.profiles[j], c=config(p);
+      return '<p><b>'+label(step.ids[j],p)+'</b> · 혼합 '+Number(c.mix_minutes)+'분 · '+Number(c.volume)+' μL'+(c.rpm?' · '+Number(c.rpm)+' rpm':'')+' · '+Number(c.temperature)+'°C '+Number(c.minutes)+'분<br>'+desc(proc)+' · 혼합 균일도 '+num(proc.uniformity*100)+'% · 두께 변동계수 '+num(proc.cv*100)+'%</p>';
+    }).join('')+'</details>':'';
     const stage=i===0?'공통 시작':i===1?'4개 측정 후 선택':'8개 측정 후 선택';
-    return '<div class="round"><div class="line"><strong>'+ (i+1)+'라운드 · '+stage+'</strong><small>'+ (step.seconds?'CLI '+num(step.seconds)+'초':'')+'</small></div><div class="tiles">'+tiles+'</div></div>';
+    return '<div class="round"><div class="line"><strong>'+ (i+1)+'라운드 · '+stage+'</strong><small>'+ (step.seconds?'CLI '+num(step.seconds)+'초':'')+'</small></div><div class="tiles">'+tiles+'</div>'+details+'</div>';
   }).join('');
   $('detail').innerHTML='<div class="details"><h2>'+dot+providers[r.provider]+' · '+names[r.strategy]+'</h2><span class="tag '+(r.hit?'':'misses')+'">'+(r.hit?'상위 3 진입':'상위 3 미진입')+'</span></div>'+
     '<p class="method">'+methods[r.strategy]+'</p>'+
     '<div class="numbers"><div><small>최고 T80 (h)</small><b>'+num(r.best)+'</b></div><div><small>격차 (h)</small><b>'+num(r.regret)+'</b></div><div><small>CLI 시간 (초)</small><b>'+(seconds(r)?num(seconds(r)):'–')+'</b></div></div>'+
-    '<h3>라운드별 조성 ID와 모의 T80 (h)</h3><p class="legend">조성을 누르면 같은 조건으로 가상 공정 4단계를 재현합니다.</p>'+rounds+
-    '<div class="line rec"><strong>최종 추천 조성</strong><b>'+r.recommended.map(id=>'#'+Number(id)).join(' · ')+'</b></div>'+
-    '<a class="legend" style="color:var(--green)" href="'+labURL(r.recommended[0])+'">추천 1순위 조성 #'+Number(r.recommended[0])+' 가상 실험 →</a>'+
-    '<p class="legend">초록색은 모의 수명이 전체 64개 중 1~3위인 조성입니다.</p>';
+    '<h3>라운드별 '+(joint?'조성 # · 공정 P':'조성 ID')+'와 모의 T80 (h)</h3><p class="legend">시료를 누르면 같은 조건으로 가상 공정 4단계를 재현합니다.</p>'+rounds+
+    '<div class="line rec"><strong>최종 추천</strong><b>'+recommended.map(pair=>label(...pair)).join(' / ')+'</b></div>'+
+    '<a class="legend" style="color:var(--green)" href="'+labURL(bestId,bestProfile)+'">추천 1순위 '+label(bestId,bestProfile)+' 가상 실험 →</a>'+
+    '<p class="legend">초록색은 전체 '+(joint?'조합':'조성')+' 중 1~3위입니다. 최고 수명의 '+num(100*r.best/d.peak)+'%에 도달했습니다.</p>';
 }
 async function refresh(){
   $('refresh').disabled=true;
   try{
-    const response=await fetch('/api/real');
+    const response=await fetch('/api/real'+(requestedMode?'?mode='+encodeURIComponent(requestedMode):''));
+    if(response.status===404&&requestedMode!=='joint'){
+      location.replace('/real?mode=joint');
+      return;
+    }
     const result=await response.json();
     if(!response.ok)throw Error(result.error);
+    const mode=result.datasets.drop.settings.profiles?'joint':'fixed';
+    if(data&&mode!==$('mode').value){location.reload();return}
+    joint=mode==='joint';
+    if(!data&&joint)configureJoint();
+    $('mode').value=mode;
+    for(const option of $('mode').options){
+      option.disabled=result.availableModes&&!result.availableModes.includes(option.value);
+    }
     data=result;
     const seed=Number($('seed').value);
     $('seed').replaceChildren(...Array.from({length:data.count},(_,i)=>new Option('시드 '+i,i)));

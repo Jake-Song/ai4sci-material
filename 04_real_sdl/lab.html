@@ -67,7 +67,7 @@ mark{color:var(--mint);background:#163e3b;border-radius:6px;padding:5px 9px;font
 </style>
 <header><nav><b>SDL Lab</b><a href="/">03 가상 실험</a><a href="/real">04 박막 실험 비교</a><a href="/real/lab" aria-current="page">가상 실험실</a></nav></header>
 <main>
-<div class="row"><h1>페로브스카이트 박막 가상 실험실</h1><mark>모의 실험 · 85°C</mark></div>
+<div class="row"><h1>페로브스카이트 박막 가상 실험실</h1><mark id="version">모의 실험 · 85°C</mark></div>
 <p>같은 조성에서 공정 조건을 바꿔 박막 상태와 수명 변화를 비교하세요. 조성과 기준 수명은 논문 실측값이며 공정 효과는 가정한 값입니다.</p>
 <div class="grid">
 <aside>
@@ -104,6 +104,9 @@ mark{color:var(--mint);background:#163e3b;border-radius:6px;padding:5px 9px;font
 <script>
 const $=id=>document.getElementById(id), form=$('config'), f=form.elements;
 const params=new URLSearchParams(location.search);
+const version=params.get('version')==='film-v2'?'film-v2':'film-v1';
+$('version').textContent=version+' · 85°C';
+if(version==='film-v2')document.querySelector('a[href="/real"]').href='/real?mode=joint';
 for(let i=1;i<=64;i++)f.namedItem('id').add(new Option('#'+i,i));
 for(const key of ['id','method','seed','mix_minutes','volume','rpm','temperature','minutes']){
   const field=f.namedItem(key), initial=field.value;
@@ -167,6 +170,7 @@ async function run(n){
   if(!form.reportValidity())return;
   const current=++revision,query=new URLSearchParams(new FormData(form));
   query.set('stage',stages[n]);
+  query.set('version',version);
   $('status').textContent='계산 중…';
   try{
     const res=await fetch('/api/real/lab?'+query), result=await res.json();

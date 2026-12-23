@@ -31,7 +31,7 @@ TEMPLATE_PATH = ROOT_DIR / "dashboard.html"
 REAL_DIR = ROOT_DIR.parent / "04_real_sdl"
 sys.path.insert(0, str(REAL_DIR))
 from compare import dashboard_data
-from process_lab import Process, STAGES, simulate
+from process_lab import MODEL_VERSION, Process, STAGES, simulate
 from replay import load as load_real_pool
 sys.path.pop(0)
 
@@ -507,11 +507,13 @@ def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
                     method = params.pop("method")
                     sample_id = int(params.pop("id"))
                     stage = params.pop("stage")
+                    version = params.pop("version", MODEL_VERSION)
                     process = Process(method, **{key: int(value) for key, value in params.items()})
                     if not 1 <= sample_id <= 64 or stage not in STAGES:
                         raise ValueError("Invalid experiment")
                     pool, target = load_real_pool(method)
-                    state = simulate(pool.recipe[sample_id-1], target[sample_id-1], sample_id, process, stage)
+                    state = simulate(pool.recipe[sample_id-1], target[sample_id-1], sample_id, process,
+                                     stage, version=version)
                 except (TypeError, KeyError, ValueError):
                     self._send_json({"error": "공정 조건이나 조성 번호를 확인하세요."}, HTTPStatus.BAD_REQUEST)
                     return
@@ -519,7 +521,21 @@ def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
                 return
             if parsed.path == "/api/real":
                 try:
-                    self._send_json(dashboard_data(real_root / "simulated"))
+                    directories = {"joint": real_root / "joint", "fixed": real_root / "simulated"}
+                    available = [mode for mode, folder in directories.items()
+                                 if all((folder / f"{name}_bo.jsonl").is_file() for name in ("spin", "drop"))]
+                    requested = urllib.parse.parse_qs(parsed.query).get("mode")
+                    mode = requested[0] if requested else next(iter(available), "joint")
+                    if mode not in directories:
+                        self._send_json({"error": "알 수 없는 공정 모드입니다."}, HTTPStatus.BAD_REQUEST)
+                        return
+                    directory = directories[mode]
+                    try:
+                        results = dashboard_data(directory)
+                    except FileNotFoundError:
+                        results = dashboard_data(directory, providers=())
+                    results["availableModes"] = available
+                    self._send_json(results)
                 except FileNotFoundError:
                     self._send_json({"error": "비교에 필요한 실험 결과가 아직 없습니다."}, HTTPStatus.NOT_FOUND)
                 except (ValueError, KeyError, IndexError, TypeError):

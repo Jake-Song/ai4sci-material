@@ -88,6 +88,10 @@ def expected_improvement(pool, seen, transfer=False):
         aux = np.log(pool.hot)
         aux = (aux - aux.min(0)) / np.maximum(np.ptp(aux, axis=0), 1e-9)
         features = np.column_stack([features, aux])
+    return fit_ei(features, seen)
+
+
+def fit_ei(features, seen):
     y = np.log(list(seen.values()))
     gp = HeteroscedasticGP()
     gp.fit(features[list(seen)].tolist(), y.tolist(), [1e-4] * len(y))
@@ -105,10 +109,10 @@ SELECTION_SCHEMA = {
 }
 
 
-def cli_backend(provider):
+def cli_backend(provider, schema=SELECTION_SCHEMA):
     if provider not in PROVIDERS:
         raise ValueError(f"Unsupported CLI provider: {provider}")
-    return make_llm_backend(provider, json_schema=SELECTION_SCHEMA)
+    return make_llm_backend(provider, json_schema=schema)
 
 
 def request_batch(backend, pool, seen, available, scores, blind):
@@ -139,6 +143,17 @@ def request_batch(backend, pool, seen, available, scores, blind):
             rows[j-1] += f" {rank}"
     prompt += "\nMeasured:\n" + "\n".join(r for j, r in enumerate(rows, 1) if j not in choices)
     prompt += "\nUntested:\n" + "\n".join(rows[j-1] for j in choices)
+
+    def decode(reply):
+        ids = reply.get("ids") if isinstance(reply, dict) else None
+        if (isinstance(ids, list) and len(ids) == BATCH and
+                all(type(j) is int and j in choices for j in ids) and len(set(ids)) == BATCH):
+            return [available[j-1] for j in ids]
+
+    return request_selection(backend, prompt, decode, "Return four unique untested IDs in the ids array.")
+
+
+def request_selection(backend, prompt, decode, correction):
     system = "Choose the next experimental batch from the supplied table. Use only this data."
     calls = []
     for _ in range(3):
@@ -153,11 +168,10 @@ def request_batch(backend, pool, seen, available, scores, blind):
             reply = json.loads(raw)
         except json.JSONDecodeError:
             reply = None
-        ids = reply.get("ids") if isinstance(reply, dict) else None
-        if (isinstance(ids, list) and len(ids) == BATCH and
-                all(type(j) is int and j in choices for j in ids) and len(set(ids)) == BATCH):
-            return [available[j-1] for j in ids], calls
-        prompt += "\nPrevious selection invalid. Return four unique untested IDs in the ids array."
+        batch = decode(reply)
+        if batch is not None:
+            return batch, calls
+        prompt += "\nPrevious selection invalid. " + correction
     raise ValueError(f"Invalid model output after three attempts: {calls}")
 
 

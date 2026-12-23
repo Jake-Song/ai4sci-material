@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from process_lab import MODEL_VERSION, Process
+from joint import profiles
+from process_lab import JOINT_VERSION, MODEL_VERSION, Process
 from replay import BASELINES, DATA, LLMS, PROVIDERS, ReplayLab, load
 
 
@@ -13,6 +14,7 @@ def matched_rows(root, dataset, providers):
     digest = hashlib.sha256((DATA / f"{dataset}.csv").read_bytes()).hexdigest()
     groups = {}
     starts = {}
+    rankings = {}
     prompts = {}
     conditions = set()
     for provider in (None, *providers):
@@ -27,14 +29,20 @@ def matched_rows(root, dataset, providers):
                     seed, dataset, digest, strategy, provider
                 ):
                     raise ValueError(f"Inconsistent metadata in {path}")
-                if row.get("simulator") != MODEL_VERSION or row["settings"]["method"] != dataset:
+                if row.get("simulator") not in (MODEL_VERSION, JOINT_VERSION) or row["settings"]["method"] != dataset:
                     raise ValueError(f"Expected {MODEL_VERSION} results in {path}")
                 conditions.add((row.get("simulator"), json.dumps(row.get("settings"), sort_keys=True)))
                 if len(conditions) > 1:
                     raise ValueError(f"Mixed experiment settings in {path}")
-                first = (row["rounds"][0]["ids"], row["rounds"][0]["hours"])
+                initial = row["rounds"][0]
+                first = (initial["ids"], initial["hours"], initial.get("profiles"), initial["process"])
                 if first != starts.setdefault(seed, first):
                     raise ValueError(f"Initial observations differ in {path}")
+                if row["simulator"] == JOINT_VERSION:
+                    if row["settings"]["profiles"] != profiles(dataset):
+                        raise ValueError(f"Unexpected process grid in {path}")
+                    if row["ranking"] != rankings.setdefault(seed, row["ranking"]):
+                        raise ValueError(f"Different joint rankings in {path}")
                 if provider:
                     prompt = row["rounds"][1]["calls"][0]["prompt_sha256"]
                     if prompt != prompts.setdefault((seed, strategy), prompt):
@@ -44,9 +52,13 @@ def matched_rows(root, dataset, providers):
     return {key: rows[:count] for key, rows in groups.items()}
 
 
-def dashboard_data(root):
+def dashboard_data(root, providers=PROVIDERS):
     """Only publish matched observations, without model responses or account metadata."""
-    paired = {name: matched_rows(root, name, PROVIDERS) for name in ("drop", "spin")}
+    paired = {name: matched_rows(root, name, providers) for name in ("drop", "spin")}
+    versions = {rows[0]["simulator"] for groups in paired.values() for rows in groups.values()}
+    if len(versions) != 1:
+        raise ValueError("Mixed simulator versions")
+    version = versions.pop()
     count = min(len(rows) for groups in paired.values() for rows in groups.values())
     datasets = {}
     for name, groups in paired.items():
@@ -54,6 +66,9 @@ def dashboard_data(root):
         pool, references = load(name)
         rankings = []
         for seed in range(count):
+            if version == JOINT_VERSION:
+                rankings.append(next(iter(groups.values()))[seed]["ranking"])
+                continue
             lab = ReplayLab(references, pool, Process(seed=seed, **settings))
             values = lab.evaluation_values()
             top = sorted(range(len(values)), key=values.__getitem__, reverse=True)[:3]
@@ -67,11 +82,12 @@ def dashboard_data(root):
                     "best": row["best"], "regret": row["regret"],
                     "recommended": row["recommended"],
                     "rounds": [{"ids": step["ids"], "hours": step["hours"], "process": step["process"],
+                                "profiles": step.get("profiles"),
                                 "seconds": sum(c["seconds"] for c in step["calls"])}
                                for step in row["rounds"]],
                 })
         datasets[name] = {"runs": runs, "rankings": rankings, "settings": settings}
-    return {"count": count, "datasets": datasets, "simulator": MODEL_VERSION}
+    return {"count": count, "datasets": datasets, "simulator": version}
 
 
 def report(root, providers):
@@ -80,9 +96,12 @@ def report(root, providers):
         first = next(iter(groups.values()))[0]
         print(f"## {name} · 모의 실험 ({first['simulator']})\n")
         cfg = first["settings"]
-        spin = f", {cfg['rpm']} rpm" if name == "spin" else ""
-        print(f"혼합 {cfg['mix_minutes']}분, 도포 {cfg['volume']} μL{spin}, "
-              f"열처리 {cfg['temperature']}°C {cfg['minutes']}분, 열화 85°C\n")
+        if "profiles" in cfg:
+            print(f"조성 64개 × 공정 {len(cfg['profiles'])}개 중 12개 조합 측정, 열화 85°C\n")
+        else:
+            spin = f", {cfg['rpm']} rpm" if name == "spin" else ""
+            print(f"혼합 {cfg['mix_minutes']}분, 도포 {cfg['volume']} μL{spin}, "
+                  f"열처리 {cfg['temperature']}°C {cfg['minutes']}분, 열화 85°C\n")
         print("| CLI | 전략 | 시드 수 | 상위 3개 발견 횟수 | 평균 최고 T80 (h) | 평균 regret (h) | 평균 CLI 시간 (초/실험) |")
         print("|---|---|---:|---:|---:|---:|---:|")
         for (provider, strategy), rows in groups.items():

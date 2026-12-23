@@ -12,6 +12,7 @@ import numpy as np
 COMPONENTS = ("K", "Rb", "Cs", "MA", "FA", "I")
 STAGES = ("mix", "coat", "anneal", "age")
 MODEL_VERSION = "film-v1"
+JOINT_VERSION = "film-v2"
 
 
 @dataclass(frozen=True)
@@ -35,9 +36,9 @@ class Process:
                 raise ValueError(f"{key} must be an integer in [{low}, {high}]")
 
 
-def simulate(recipe, reference, sample_id, process, stage="age"):
+def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODEL_VERSION):
     """Recompute a deterministic prefix so changing downstream controls leaves upstream steps intact."""
-    if stage not in STAGES or not 1 <= sample_id <= 64:
+    if version not in (MODEL_VERSION, JOINT_VERSION) or stage not in STAGES or not 1 <= sample_id <= 64:
         raise ValueError("Invalid stage or sample ID")
     p = process
     rng = np.random.default_rng([p.seed, sample_id])
@@ -47,7 +48,15 @@ def simulate(recipe, reference, sample_id, process, stage="age"):
     # 1. Relative dispensing error and incomplete mixing, relative to fixed Pb=1.
     dispensed = recipe * rng.normal(1, .012, 6)
     deviation = np.linalg.norm(dispensed - recipe) / np.linalg.norm(recipe)
-    residual = math.exp(-p.mix_minutes / 3)
+    # Synthetic interactions, independent of the lifetime label. V1 stays reproducible.
+    mix_tau, retention, activation_shift, sensitivity = 3., 1., 0., 1.
+    if version == JOINT_VERSION:
+        k, rb, cs, ma, fa, _ = dispensed
+        mix_tau += 2 * (k + rb + cs + ma)
+        retention += np.clip(.85 * (cs - ma) + .6 * (1 - fa), -.25, .35)
+        activation_shift = np.clip(45 * (ma + rb - cs - k), -12, 12)
+        sensitivity = math.exp(float(np.clip(3 * (cs + k - ma), -1, 1)))
+    residual = math.exp(-p.mix_minutes / mix_tau)
     state = {"mix": {"target": recipe.tolist(), "actual": dispensed.round(5).tolist(),
                      "deviation": float(deviation), "uniformity": 1 - residual}}
     if stage == "mix":
@@ -57,7 +66,7 @@ def simulate(recipe, reference, sample_id, process, stage="age"):
     x = np.linspace(-1, 1, 9)
     radius2 = x[:, None]**2 + x[None, :]**2
     spin = p.method == "spin"
-    mean_nm = 500 * (p.volume / 60) ** (.3 if spin else 1)
+    mean_nm = 500 * retention * (p.volume / 60) ** (.3 if spin else 1)
     if spin:
         mean_nm *= math.sqrt(3000 / p.rpm)
     gradient = (-.05 if spin else .22) * (radius2 - radius2.mean())
@@ -75,9 +84,9 @@ def simulate(recipe, reference, sample_id, process, stage="age"):
     heating = [[0, temp, 0., 0.]]
     for minute in range(1, p.minutes + 1):
         temp += (setpoint - temp) * .45
-        rate = .18 * math.exp((temp - 110) / 23) * (500 / thickness)**.5
+        rate = .18 * math.exp((temp - 110 - activation_shift) / 23) * (500 / thickness)**.5
         converted += (1 - converted) * (1 - np.exp(-rate))
-        damage += (1 - damage) * (1 - math.exp(-.0008 * math.exp((temp - 110) / 10)))
+        damage += (1 - damage) * (1 - math.exp(-.0008 * sensitivity * math.exp((temp - 110) / 10)))
         heating.append([minute, round(temp, 2), round(float(converted.mean()), 5), round(damage, 5)])
     state["anneal"] = {"heating": heating, "conversion": float(converted.mean()), "damage": damage}
     if stage == "anneal":

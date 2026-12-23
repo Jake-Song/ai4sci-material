@@ -416,6 +416,17 @@ class CampaignAndPlannerTests(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as missing:
                     urllib.request.urlopen(f"http://127.0.0.1:{port}/api/real", timeout=5)
                 self.assertEqual(missing.exception.code, 404)
+                joint = root / "real" / "joint"
+                joint.mkdir(parents=True)
+                for method in ("drop", "spin"):
+                    (joint / f"{method}_bo.jsonl").touch()
+                with mock.patch.object(dashboard, "dashboard_data", return_value={"simulator": "film-v2"}) as read:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/real", timeout=5) as resp:
+                        self.assertEqual(json.load(resp)["availableModes"], ["joint"])
+                    read.assert_called_once_with(joint)
+                with self.assertRaises(urllib.error.HTTPError) as removed:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/api/real?mode=fixed", timeout=5)
+                self.assertEqual(removed.exception.code, 404)
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/campaigns", timeout=5) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                     self.assertEqual(body["campaigns"][0]["id"], "demo_hybrid")
