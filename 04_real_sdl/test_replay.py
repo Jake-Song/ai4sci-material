@@ -119,19 +119,20 @@ class TestReplay(unittest.TestCase):
     def test_provider_results_and_resume(self, _print):
         with tempfile.TemporaryDirectory() as tmp:
             args = argparse.Namespace(out=Path(tmp), resume=True, only_llm=True,
-                                      seeds=256, llm_seeds=1, providers=list(replay.PROVIDERS))
+                                      seeds=256, llm_seeds=1, providers=list(replay.PROVIDERS),
+                                      mix_minutes=10, volume=60, rpm=3000, temperature=110, minutes=20)
 
             def backend(provider):
                 return Mock(provider=provider, model=f"{provider}-test", effort="low")
 
             with patch.object(benchmark, "cli_backend", side_effect=backend), \
-                    patch.object(benchmark, "campaign", side_effect=lambda p, y, s, i, b: dict(seed=i, strategy=s)) as run:
+                    patch.object(benchmark, "campaign", side_effect=lambda p, y, s, i, b, process: dict(seed=i, strategy=s)) as run:
                 benchmark.run(args)
                 self.assertEqual(run.call_count, 24)
                 run.reset_mock()
                 benchmark.run(args)
                 run.assert_not_called()
-                path = args.out / "codex" / "drop_llm.jsonl"
+                path = args.out / "simulated" / "codex" / "drop_llm.jsonl"
                 row = json.loads(path.read_text())
                 self.assertEqual(row["provider"], "codex")
                 for key in ("provider", "model", "effort", "seed", "csv_sha256"):
@@ -145,7 +146,8 @@ class TestReplay(unittest.TestCase):
     def test_compare_matches_only_shared_seeds(self, _print):
         with tempfile.TemporaryDirectory() as tmp:
             args = argparse.Namespace(out=Path(tmp), resume=True, only_llm=False,
-                                      seeds=2, llm_seeds=1, providers=list(replay.PROVIDERS))
+                                      seeds=2, llm_seeds=1, providers=list(replay.PROVIDERS),
+                                      mix_minutes=10, volume=60, rpm=3000, temperature=110, minutes=20)
             backend = Mock(provider="codex", model="test", effort="low", last_metadata={})
 
             def choose(system, context):
@@ -156,17 +158,29 @@ class TestReplay(unittest.TestCase):
             backend.complete.side_effect = choose
             with patch.object(benchmark, "cli_backend", return_value=backend):
                 benchmark.run(args)
-            groups = compare.matched_rows(args.out, "drop", args.providers)
+            groups = compare.matched_rows(args.out / "simulated", "drop", args.providers)
             self.assertEqual(len(groups), 16)
-            view = compare.dashboard_data(args.out)
+            view = compare.dashboard_data(args.out / "simulated")
             self.assertEqual(view["count"], 1)
-            self.assertEqual(view["datasets"]["spin"]["top"][0], 46)
+            self.assertEqual(view["simulator"], "film-v1")
+            for dataset in view["datasets"].values():
+                ranking = dataset["rankings"][0]
+                for run in dataset["runs"]:
+                    self.assertAlmostEqual(run["best"] + run["regret"], ranking["peak"])
+                    self.assertEqual(run["hit"], bool(set(run["recommended"]) & set(ranking["top"])))
+                    self.assertEqual([len(step["process"]) for step in run["rounds"]], [4, 4, 4])
             self.assertEqual(len(view["datasets"]["drop"]["runs"]), 16)
             self.assertNotIn("calls", json.dumps(view))
             self.assertNotIn("response", json.dumps(view))
             self.assertTrue(all(len(rows) == 1 for rows in groups.values()))
             row = groups["codex", "llm"][0]
+            path = args.out / "simulated" / "codex/drop_llm.jsonl"
+            legacy = dict(row)
+            legacy.pop("simulator")
+            path.write_text(json.dumps(legacy))
+            with self.assertRaisesRegex(ValueError, "Expected film"):
+                compare.matched_rows(args.out / "simulated", "drop", args.providers)
             row["rounds"][0]["ids"].reverse()
-            (args.out / "codex/drop_llm.jsonl").write_text(json.dumps(row))
+            path.write_text(json.dumps(row))
             with self.assertRaisesRegex(ValueError, "Initial observations differ"):
-                compare.matched_rows(args.out, "drop", args.providers)
+                compare.matched_rows(args.out / "simulated", "drop", args.providers)

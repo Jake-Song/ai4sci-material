@@ -1,4 +1,4 @@
-"""Run finite-pool baselines and matched CLI campaigns, resuming at seed boundaries."""
+"""Run virtual-lab baselines and matched CLI campaigns, resuming at seed boundaries."""
 import argparse
 import hashlib
 import json
@@ -27,8 +27,7 @@ def next_seed(path, meta, strategy, limit):
 
 def run_group(args, provider=None):
     backend = cli_backend(provider) if provider else None
-    simulated = getattr(args, "simulate", False)
-    root = args.out / "simulated" if simulated else args.out
+    root = args.out / "simulated"
     directory = root / provider if provider else root
     directory.mkdir(parents=True, exist_ok=True)
     strategies = LLMS if backend else BASELINES
@@ -38,11 +37,10 @@ def run_group(args, provider=None):
         pool, target = load(name)
         digest = hashlib.sha256((DATA / f"{name}.csv").read_bytes()).hexdigest()
         meta = {"dataset": name, "csv_sha256": digest, "model": None}
-        if simulated:
-            config = asdict(Process(name, mix_minutes=args.mix_minutes, volume=args.volume,
-                                    rpm=args.rpm, temperature=args.temperature, minutes=args.minutes))
-            config.pop("seed")  # use the campaign seed
-            meta.update(simulator=MODEL_VERSION, settings=config)
+        config = asdict(Process(name, mix_minutes=args.mix_minutes, volume=args.volume,
+                                rpm=args.rpm, temperature=args.temperature, minutes=args.minutes))
+        config.pop("seed")  # use the campaign seed
+        meta.update(simulator=MODEL_VERSION, settings=config)
         if backend:
             meta.update(provider=provider, model=backend.model, effort=backend.effort)
         for strategy in strategies:
@@ -55,8 +53,8 @@ def run_group(args, provider=None):
         for path, pool, target, strategy, meta, start in tasks:
             if seed < start:
                 continue
-            kwargs = {"process": Process(seed=seed, **meta["settings"])} if simulated else {}
-            result = campaign(pool, target, strategy, seed, backend, **kwargs)
+            process = Process(seed=seed, **meta["settings"])
+            result = campaign(pool, target, strategy, seed, backend, process=process)
             result.update(meta)
             with path.open("a" if args.resume or seed else "w") as f:
                 f.write(json.dumps(result, allow_nan=False) + "\n")
@@ -85,7 +83,7 @@ if __name__ == "__main__":
     parser.add_argument("--providers", nargs="+", choices=PROVIDERS, default=list(PROVIDERS))
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--only-llm", action="store_true")
-    parser.add_argument("--simulate", action="store_true", help="Run virtual fabrication under OUT/simulated")
+    parser.add_argument("--simulate", action="store_true", help="Retained for compatibility. Virtual fabrication is always enabled.")
     parser.add_argument("--mix-minutes", type=int, default=10)
     parser.add_argument("--volume", type=int, default=60)
     parser.add_argument("--rpm", type=int, default=3000)

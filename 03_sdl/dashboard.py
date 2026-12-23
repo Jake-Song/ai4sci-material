@@ -519,7 +519,7 @@ def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
                 return
             if parsed.path == "/api/real":
                 try:
-                    self._send_json(dashboard_data(real_root))
+                    self._send_json(dashboard_data(real_root / "simulated"))
                 except FileNotFoundError:
                     self._send_json({"error": "비교에 필요한 실험 결과가 아직 없습니다."}, HTTPStatus.NOT_FOUND)
                 except (ValueError, KeyError, IndexError, TypeError):

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>실제 소재 실험 비교 · SDL</title>
+<title>가상 공정 실험 비교 · SDL</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -80,7 +80,8 @@ button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(
 .round{margin:14px 0}
 .round strong{font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}
-.tile{border:1px solid var(--line);padding:8px 0;border-radius:8px;background:var(--raised);text-align:center}
+.tile{color:inherit;text-decoration:none;border:1px solid var(--line);padding:8px 0;border-radius:8px;background:var(--raised);text-align:center}
+.tile:hover{border-color:var(--green)}
 .tile b{display:block;font-size:15px}
 .tile small{font:12px ui-monospace,monospace}
 .top{background:var(--wash);border-color:#3aa789;color:#8df1d1}
@@ -91,6 +92,9 @@ button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(
 footer{margin:18px 0;color:var(--muted);font-size:12px}
 footer a{color:var(--green)}
 #notice{margin:25px 0}
+.guide{padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:20px}
+.guide summary{color:var(--green);cursor:pointer;font-weight:600}
+.guide p{margin:8px 0 3px;max-width:96ch}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}#summary{gap:8px}article{padding:12px}.score b{font-size:24px}.score{flex-wrap:wrap;gap:3px}.model{font-size:11px}}
 @media(max-width:750px){nav{gap:11px;height:55px}.brand{font-size:0!important;gap:0!important}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
 @media(max-width:520px){
@@ -104,24 +108,29 @@ footer a{color:var(--green)}
 </style>
 <header><nav>
 <div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
-<a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 실제 소재 실험</a><a href="/real/lab">가상 실험실</a></nav></header>
+<a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 박막 실험 비교</a><a href="/real/lab">가상 실험실</a></nav></header>
 <main>
 <div class="flex title">
-<div><h1>페로브스카이트 내구성 탐색</h1><p>64개 조성 중 12개를 선택해 85°C에서 가장 오래 견디는 박막을 찾습니다.</p></div>
+<div><h1>페로브스카이트 내구성 탐색 · 가상 실험</h1><p>64개 조성 중 12개를 골라 가상 실험실에서 제조하고 85°C에서 모의 수명(T80)을 측정합니다.</p></div>
 <div class="actions"><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
 </div>
 <p id="notice">결과를 불러오는 중…</p>
 <div id="results" hidden>
 <div id="summary"></div>
-<div class="tools"><div><h2>전략별 측정 결과</h2><p id="sample"></p></div>
+<details class="guide">
+<summary>가상 실험 결과가 다음 선택에 어떻게 쓰이나요?</summary>
+<p>전략이 고른 조성 4개를 같은 공정 조건으로 제조합니다. 가상 장비의 배합 오차와 박막 두께, 열처리 상태에 따라 흡광도가 80%에 도달하는 시간(T80)이 달라집니다.</p>
+<p>BO와 LLM은 1라운드에서 얻은 모의 T80 4개, 다음에는 누적 8개를 보고 각각 다음 4개를 고릅니다. LLM에 공정 상세 기록이나 85°C 실측 원본은 전달하지 않습니다. 12개 측정이 끝나면 전체 64개를 같은 조건으로 모의한 순위로 채점합니다.</p>
+</details>
+<div class="tools"><div><h2>전략별 모의 측정 결과</h2><p id="sample"></p></div>
 <div class="flex"><div class="switch"><button data-set="drop">드롭 캐스팅</button><button data-set="spin">스핀 코팅</button></div>
 <select id="seed" aria-label="공통 시드"></select></div></div>
 <div class="grid">
 <section><div class="pad"><div class="line"><h3 id="dataset"></h3><small id="peak"></small></div>
-<p>행을 선택하면 3라운드의 측정 기록을 볼 수 있습니다.</p></div>
+<p id="process"></p></div>
 <div class="rows"><div class="row head"><span>모델</span><span>전략</span><span>최고 T80 (h)</span><span>격차 (h)</span><span>상위 3</span></div><div id="table"></div></div></section>
 <section id="detail" aria-live="polite"></section></div>
-<footer>각 값은 흡광도가 20% 감소하기까지 걸린 평균 시간(T80)입니다. 격차는 전체 최고값에서 선택한 최고값을 뺀 시간입니다.<br>
+<footer>모의 T80은 흡광도가 20% 감소하기까지 걸린 시간입니다. 각 조성의 논문 실측 수명을 기준으로 가상의 공정 효과를 적용했습니다. 격차는 같은 시드와 공정 조건으로 계산한 전체 최고값과 선택한 최고값의 차이입니다.<br>
 ‘익명’은 LLM에 보여 주는 표에서 성분명을 A–F로 바꾼다는 뜻입니다. BO는 성분명 없이 수치로 순위를 계산합니다. 상단은 두 코팅 방식과 네 전략을 합산합니다. &nbsp; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8044090/" target="_blank" rel="noopener">논문 원문 ↗</a></footer>
 </div></main>
 <script>
@@ -130,7 +139,7 @@ const providers = {codex:'Codex',claude:'Claude',agy:'agy',baseline:'기준'};
 const colors = {codex:'#53dbba',claude:'#ff9e77',agy:'#9eaaff',baseline:'#97acbc'};
 const names = {llm:'LLM',llm_bo:'LLM + BO',blind_llm:'익명 LLM',blind_llm_bo:'익명 LLM + BO',random:'무작위',hot:'고온 순위',bo:'BO',mf_bo:'MF-BO'};
 const methods = {
-  llm:'LLM은 64개 조성의 성분명, 배합량, 고온 수명을 봅니다. 85°C 수명은 이미 시험한 조성만 공개합니다. BO 순위 없이 다음 후보 4개를 고릅니다.',
+  llm:'LLM은 64개 조성의 성분명, 배합량, 고온 수명을 봅니다. 85°C 모의 수명은 이미 시험한 조성만 공개합니다. BO 순위 없이 다음 후보 4개를 고릅니다.',
   llm_bo:'LLM이 실제 성분명과 배합량, 측정값을 보고 BO 추천 순위를 참고해 다음 후보 4개를 고릅니다.',
   blind_llm:'LLM에는 성분명을 A–F로 바꾼 표를 보여 줍니다. LLM이 배합량과 측정값을 보고 다음 후보 4개를 고릅니다.',
   blind_llm_bo:'LLM이 보는 표에서만 성분명을 A–F로 바꿉니다. BO는 배합량과 85°C 측정값으로 순위를 계산하고, LLM이 이 순위와 표를 보고 다음 후보 4개를 고릅니다.',
@@ -162,12 +171,16 @@ function summary(){
   }
 }
 function render(){
-  const d=data.datasets[dataset];
+  const group=data.datasets[dataset];
+  const d={...group, ...group.rankings[Number($('seed').value)]};
+  const cfg=d.settings;
+  const speed=dataset==='spin'?' · '+cfg.rpm+' rpm':'';
+  $('process').textContent='배합 '+cfg.mix_minutes+'분 → 코팅 '+cfg.volume+' μL'+speed+' → 열처리 '+cfg.temperature+'°C '+cfg.minutes+'분 → 열화 측정';
   const rows=d.runs.filter(r=>r.seed===Number($('seed').value));
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===dataset));
   $('sample').textContent='공통 시드 '+data.count+'개 기준'+(data.count===1?' · 시드가 하나여서 모델 순위를 확정하기 어렵습니다.':'');
   $('dataset').textContent=labels[dataset]+' · 85°C';
-  $('peak').textContent='전체 최고 '+num(d.peak)+' h';
+  $('peak').textContent='모의 최고 '+num(d.peak)+' h';
   $('table').replaceChildren();
   for (const provider of Object.keys(providers)){
     rows.filter(r=>r.provider===provider).forEach((r,i)=>{
@@ -187,20 +200,24 @@ function render(){
 function show(r,d){
   document.querySelectorAll('button.row').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===selection));
   $('detail').style.setProperty('--accent',colors[r.provider]);
+  const labURL=id=>'/real/lab?'+new URLSearchParams({...d.settings, id, seed:r.seed});
   const rounds=r.rounds.map((step,i)=>{
     const tiles=step.ids.map((id,j)=>{
       const rank=d.top.indexOf(id)+1;
-      return '<div class="tile '+(rank?'top':'')+'"><small>#'+Number(id)+(rank?' · '+rank+'위':'')+'</small><b>'+num(step.hours[j])+'</b></div>';
+      const proc=step.process[j];
+      const desc='배합 오차 '+num(proc.mix_error*100)+'% · 두께 '+num(proc.thickness_nm)+' nm · 전환율 '+num(proc.conversion*100)+'% · 열 손상 '+num(proc.damage*100)+'%';
+      return '<a class="tile '+(rank?'top':'')+'" href="'+labURL(id)+'" title="'+desc+'"><small>#'+Number(id)+(rank?' · '+rank+'위':'')+'</small><b>'+num(step.hours[j])+'</b></a>';
     }).join('');
-    return '<div class="round"><div class="line"><strong>'+ (i+1)+'라운드'+(i?'':' · 공통 시작')+'</strong><small>'+ (step.seconds?'CLI '+num(step.seconds)+'초':'')+'</small></div><div class="tiles">'+tiles+'</div></div>';
+    const stage=i===0?'공통 시작':i===1?'4개 측정 후 선택':'8개 측정 후 선택';
+    return '<div class="round"><div class="line"><strong>'+ (i+1)+'라운드 · '+stage+'</strong><small>'+ (step.seconds?'CLI '+num(step.seconds)+'초':'')+'</small></div><div class="tiles">'+tiles+'</div></div>';
   }).join('');
   $('detail').innerHTML='<div class="details"><h2>'+dot+providers[r.provider]+' · '+names[r.strategy]+'</h2><span class="tag '+(r.hit?'':'misses')+'">'+(r.hit?'상위 3 진입':'상위 3 미진입')+'</span></div>'+
     '<p class="method">'+methods[r.strategy]+'</p>'+
     '<div class="numbers"><div><small>최고 T80 (h)</small><b>'+num(r.best)+'</b></div><div><small>격차 (h)</small><b>'+num(r.regret)+'</b></div><div><small>CLI 시간 (초)</small><b>'+(seconds(r)?num(seconds(r)):'–')+'</b></div></div>'+
-    '<h3>라운드별 조성 ID와 T80 (h)</h3>'+rounds+
+    '<h3>라운드별 조성 ID와 모의 T80 (h)</h3><p class="legend">조성을 누르면 같은 조건으로 가상 공정 4단계를 재현합니다.</p>'+rounds+
     '<div class="line rec"><strong>최종 추천 조성</strong><b>'+r.recommended.map(id=>'#'+Number(id)).join(' · ')+'</b></div>'+
-    '<a class="legend" style="color:var(--green)" href="/real/lab?method='+dataset+'&id='+Number(r.recommended[0])+'&seed='+Number(r.seed)+'">추천 1순위 조성 #'+Number(r.recommended[0])+' 가상 실험 →</a>'+
-    '<p class="legend">초록색 칸은 64개 조성 중 상위 3개에 든 조성입니다.</p>';
+    '<a class="legend" style="color:var(--green)" href="'+labURL(r.recommended[0])+'">추천 1순위 조성 #'+Number(r.recommended[0])+' 가상 실험 →</a>'+
+    '<p class="legend">초록색은 모의 수명이 전체 64개 중 1~3위인 조성입니다.</p>';
 }
 async function refresh(){
   $('refresh').disabled=true;
