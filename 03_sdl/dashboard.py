@@ -29,6 +29,8 @@ from schema import Observation
 ROOT_DIR = Path(__file__).resolve().parent
 TEMPLATE_PATH = ROOT_DIR / "dashboard.html"
 REAL_DIR = ROOT_DIR.parent / "04_real_sdl"
+PROPERTY_REPORT = ROOT_DIR.parent / "outputs" / "property" / "pilot" / "report.html"
+SPATIAL_REPORT = ROOT_DIR.parent / "outputs" / "property" / "spatial" / "report.html"
 sys.path.insert(0, str(REAL_DIR))
 from compare import dashboard_data
 from process_lab import MODEL_VERSION, Process, STAGES, simulate
@@ -494,6 +496,15 @@ def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path in ("/", "/index.html"):
                 self._send_html(TEMPLATE_PATH.read_text(encoding="utf-8"))
+                return
+            reports = {"/property": PROPERTY_REPORT, "/property/spatial": SPATIAL_REPORT}
+            report = reports.get(parsed.path.removesuffix("/"))
+            if report is not None:
+                if report.is_file():
+                    self._send_html(report.read_text(encoding="utf-8"))
+                else:
+                    self._send_json({"error": "05 보고서가 없습니다. 05_property/README.md의 실행 방법을 확인하세요."},
+                                    HTTPStatus.NOT_FOUND)
                 return
             if parsed.path in ("/real", "/real/"):
                 self._send_html((REAL_DIR / "dashboard.html").read_text(encoding="utf-8"))

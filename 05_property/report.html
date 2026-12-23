@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1218">
+<title>05 · 촉매 표면 에너지 예측 | SDL Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#0c1218;--panel:#141e27;--raised:#1c2935;--ink:#edf4fa;
+--muted:#a9bdcc;--line:#2b3c49;--accent:#65e4bf;--warn:#ffb487;--edge:#405463}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:#101c24;border-bottom:1px solid var(--line)}
+nav,main{width:min(1216px,94%);margin:auto}
+nav,.flex,.tools,.brand{display:flex;align-items:center;gap:12px}
+nav{height:62px;gap:26px}
+.brand{font-size:16px;font-weight:700;letter-spacing:.4px;margin-right:16px}
+nav a{color:var(--muted);text-decoration:none;display:flex;align-items:center;height:100%;font-weight:600;font-size:13px;border-bottom:3px solid transparent;padding-top:3px}
+nav a:hover,nav [aria-current]{color:var(--ink);border-color:var(--accent)}
+main{padding:26px 0 44px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.8px}
+h2{font-size:18px;letter-spacing:-.5px}
+h3{font-size:15px}
+p,small,.dim,footer{font-size:13px;color:var(--muted)}
+a,.highlight{color:var(--accent)}
+.flex{justify-content:space-between;flex-wrap:wrap}
+.tools{gap:7px;flex-wrap:wrap}
+button,select{font:inherit;font-size:13px;cursor:pointer;color:inherit;background:var(--raised);border:1px solid var(--edge);padding:7px 12px;border-radius:8px;max-width:100%}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{color:var(--accent);background:#163e3b;border-color:#418574;font-weight:700}
+:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+.overview{margin:20px 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:14px}
+section,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px}
+section{min-width:0}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+td,th{padding:13px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th button{padding:0;border:none;background:none;color:inherit}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.choice{padding:0;border:0;font-weight:600;font-size:14px;background:transparent}
+.choice:hover,.chosen{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.bar{display:inline-block;vertical-align:middle;width:clamp(32px,7vw,98px);background:#2a3946;margin-right:10px;height:7px;border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%}
+.note{margin-top:13px;padding:11px 14px;border-radius:8px;background:#0e1921;color:#c2d6e3;font-size:13px}
+.note strong{color:var(--ink)}
+#plot{width:100%;height:286px;display:block;margin-top:3px}
+#plot text{fill:var(--muted);font-size:11px}
+#plot circle{cursor:pointer}
+#plot circle:hover{stroke:white;stroke-width:2}
+#hover{min-height:22px}
+#sample{margin-top:14px}
+.detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-top:12px}
+#scene{background:#0d171f;border:1px solid var(--line);border-radius:10px;cursor:grab;width:100%;height:280px;touch-action:none;display:block}
+#scene:active{cursor:grabbing}
+#legend{display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:6px;font-size:12px;color:var(--muted)}
+#truth{font-size:21px;font-weight:700;letter-spacing:-.4px}
+#detail td,#detail th{padding:9px 4px}
+#detail td:first-child,#detail th:first-child{padding-left:0}
+#more,#curvePanel{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+li{margin:7px 0}
+ul{padding-left:18px;margin:10px 0 0;color:#c7d7e1;font-size:13px}
+footer{margin-top:16px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.detail{grid-template-columns:1fr 1fr}.bar{width:12vw}}
+@media(max-width:760px){
+nav{height:auto;min-height:50px;gap:8px 14px;flex-wrap:wrap;padding:7px 0}
+.brand{display:none}nav a{font-size:12px;height:34px}
+.detail{grid-template-columns:1fr;gap:12px}
+section,details{padding:13px}
+main{padding-top:15px}
+table,.choice{font-size:12px}td,th{padding:10px 4px}
+.bar{display:none}h2{font-size:16px}.tools{gap:5px}
+button,select{font-size:12px;padding:6px 8px}
+#scene{height:230px}#plot{height:240px}
+}
+@media(max-width:490px){#scores .secondary{display:none}.dot{margin-right:5px}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
+<a href="/">03 가상 실험</a><a href="/real">04 박막 실험 비교</a><a href="/property" aria-current="page">05 물성 예측</a><a href="/property/spatial">공간 구조 실험</a>
+</nav></header>
+<main>
+<div class="flex"><div><h1>촉매 표면의 흡착 에너지 예측</h1>
+<p>같은 원자 배치에서 각 방법이 에너지 한 값을 예측합니다. OC20의 양자역학 계산값(DFT)과 비교합니다.</p></div>
+<button id="download">예측값 CSV 저장 ↓</button></div>
+<div class="flex overview">
+<div class="tools" id="splits" role="group" aria-label="평가 범위"></div>
+<small id="splitNote"></small>
+</div>
+<div class="grid">
+<section>
+<div class="flex"><h2>평균 절대 오차가 작은 순서</h2><small id="budget"></small></div>
+<div class="table-wrap"><table id="scores">
+<thead><tr><th>예측 방법</th><th>MAE ↓</th><th class="secondary">중앙값 ↓</th><th>RMSE ↓</th><th>순위 상관 ↑</th></tr></thead>
+<tbody></tbody></table></div>
+<p style="margin-top:10px">MAE는 절대 오차의 평균입니다. RMSE는 큰 오차에 더 민감합니다. 두 값의 단위는 eV입니다. 순위 상관은 1에 가까울수록 에너지 순서를 잘 맞췄다는 뜻입니다.</p>
+<div id="effect" class="note"></div>
+</section>
+<section>
+<div class="flex"><h2>DFT와 예측값</h2><select id="arm" aria-label="산점도 모델"></select></div>
+<svg id="plot" role="img" aria-label="DFT와 모델 예측 에너지의 산점도"></svg>
+<p id="hover" aria-live="polite"></p>
+<p>대각선 위는 과대 예측, 아래는 과소 예측입니다. 점을 선택하면 아래에서 원자 구조를 볼 수 있습니다.</p>
+</section>
+</div>
+<section id="sample">
+<div class="flex"><h2>구조별 예측 비교</h2>
+<div class="tools"><button id="prev" aria-label="이전 구조">←</button><select id="pick" aria-label="구조 선택"></select><button id="next" aria-label="다음 구조">→</button><button id="worst">선택 모델 최대 오차</button></div></div>
+<div class="detail">
+<div>
+<div class="flex" style="margin-bottom:8px"><h3 id="formula"></h3><small id="gap"></small></div>
+<canvas id="scene" aria-label="OC20 구조의 원자 위치. 드래그 또는 방향키로 회전할 수 있습니다." tabindex="0"></canvas>
+<div id="legend"></div>
+<div class="flex" style="margin-top:7px"><p>테두리가 있는 원자가 흡착종입니다. 드래그로 회전합니다.</p><button id="reset">시점 초기화</button></div>
+</div>
+<div>
+<div class="flex"><h3>DFT 기준값</h3><div id="truth"></div></div>
+<div class="table-wrap"><table id="detail"><thead><tr><th>방법</th><th>예측값 (eV)</th><th>절대 오차 (eV)</th></tr></thead><tbody></tbody></table></div>
+<div id="caseEffect" class="note"></div>
+</div></div>
+</section>
+<section id="curvePanel" hidden>
+<div class="flex"><h2>RF와 GP의 학습량을 늘리면?</h2><small id="curveLabel"></small></div>
+<p>같은 평가 구조에서 학습 예시만 늘렸습니다. 각 단계는 이전 단계의 학습 데이터를 모두 포함합니다. 위 비교표의 결과는 그대로 유지됩니다.</p>
+<div class="table-wrap"><table id="curveTable"></table></div>
+</section>
+<details id="more"><summary>입력 데이터와 비교 조건</summary><ul id="methods"></ul></details>
+<footer>자료 출처 · <a href="https://arxiv.org/abs/2010.09990">Open Catalyst 2020</a> · <a href="https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md">OC20 S2EF (CC BY 4.0)</a> · <a href="https://arxiv.org/abs/2302.03655">Meta eSCN</a> · <a href="https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/models.md">FAIR-Chem 가중치</a></footer>
+</main>
+<script>
+const {config,stats,rows,curve} = __BENCHMARK__;
+
+const $=id=>document.getElementById(id);
+const names={escn:'Meta eSCN',hybrid:'eSCN + Codex',codex:'Codex',rf:'Random Forest',gp:'GP'};
+const colors={escn:'#65e4bf',hybrid:'#9fb2ff',codex:'#ffbe7c',rf:'#e7a7e1',gp:'#7fd7f6'};
+const groups={all:'전체',val_id:'기존 분포',val_ood_both:'새 흡착종·촉매'};
+const notes={
+  all:'기존 분포와 새 흡착종·촉매를 같은 수로 평가했습니다.',
+  val_id:'학습 분포에 있던 흡착종과 촉매 조성의 별도 시스템입니다.',
+  val_ood_both:'흡착종과 촉매 조성이 모두 OC20 학습 분포 밖에 있습니다.'
+};
+const arms=Object.keys(stats.all);
+let split='all',arm='escn',selected=rows[0],subset=rows;
+const fmt=(x,n=4)=>x===null?'–':x.toFixed(n);
+const dot=k=>'<i class="dot" style="background:'+colors[k]+'"></i>';
+const err=(r,k)=>Math.abs(r.predictions[k]-r.dft_eV);
+const option=(key,label)=>new Option(label,key);
+const ordered=()=>[...arms].sort((a,b)=>stats[split][a].mae-stats[split][b].mae);
+if(location.protocol==='file:') document.querySelector('header').remove();
+for(const [key,label] of Object.entries(groups)){
+  const b=document.createElement('button');
+  b.textContent=label+' '+stats[key].escn.n+'건';
+  b.dataset.group=key;
+  b.onclick=()=>{split=key;render()};
+  $('splits').append(b);
+}
+for(const k of arms) $('arm').add(option(k,names[k]));
+$('arm').onchange=()=>{arm=$('arm').value;scoreTable();plot()};
+$('budget').textContent='학습 예시 '+config.shots+'건 · 시드 '+config.seed;
+function scoreTable(){
+  const group=stats[split], max=Math.max(...arms.map(k=>group[k].mae),1e-10);
+  const body=$('scores').tBodies[0];
+  body.innerHTML=ordered().map(k=>{
+    const s=group[k];
+    return '<tr><td><button class="choice '+(k===arm?'chosen':'')+'" data-arm="'+k+'">'+dot(k)+names[k]+'</button></td>'+
+      '<td><span class="bar"><span style="width:'+s.mae/max*100+'%;background:'+colors[k]+'"></span></span>'+
+      '<b>'+fmt(s.mae)+'</b></td><td class="secondary">'+fmt(s.median_ae)+'</td><td>'+fmt(s.rmse,3)+'</td><td>'+fmt(s.spearman,3)+'</td></tr>';
+  }).join('');
+  body.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('arm').value=b.dataset.arm;$('arm').onchange()});
+  if(!group.hybrid){
+    $('effect').textContent='이 실행은 Codex 호출을 제외했습니다. GP는 가우시안 프로세스 회귀입니다.';
+    return;
+  }
+  const h=group.hybrid;
+  const changes=subset.filter(r=>Math.abs(r.predictions.hybrid-r.predictions.escn)>.01);
+  let text='<strong>Codex가 eSCN 예측을 얼마나 바꿨나?</strong><br>'+
+    subset.length+'건 중 '+changes.length+'건에서 0.01 eV 넘게 수정했습니다. 평균 절대 오차 차이(결합 − eSCN)는 '+fmt(h.mae_delta)+' eV입니다.';
+  if(h.delta_ci){
+    const [a,b]=h.delta_ci;
+    text+=' 95% 구간은 '+fmt(a)+' ~ '+fmt(b)+' eV입니다.';
+    if(a<=0 && b>=0) text+=' 이 표본만으로 우열을 가리기 어렵습니다.';
+  }
+  $('effect').innerHTML=text;
+}
+function plot(){
+  const svg=$('plot'), w=svg.clientWidth,h=svg.clientHeight;
+  const left=43,top=15,bottom=h-42,right=w-15;
+  const domain=subset.flatMap(r=>[r.dft_eV,r.predictions[arm]]);
+  const lo=Math.floor(Math.min(...domain))-1,hi=Math.ceil(Math.max(...domain))+1;
+  const x=t=>left+(right-left)*(t-lo)/(hi-lo),y=t=>bottom-(bottom-top)*(t-lo)/(hi-lo);
+  const grid=(a,b,c,d,style='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="#304451" '+style+'/>';
+  const label=(a,b,t,align='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+t+'</text>';
+  let out=label(left,11,'예측 (eV)','start')+label(right,h-4,'DFT (eV)','end');
+  const tick=[1,2,5,10,20,50,100].find(t=>(hi-lo)/t<=7)||Math.ceil((hi-lo)/6);
+  for(let t=Math.ceil(lo/tick)*tick;t<=hi;t+=tick){
+    out+=grid(x(t),top,x(t),bottom)+grid(left,y(t),right,y(t));
+    out+=label(x(t),bottom+17,t)+label(left-8,y(t)+4,t,'end');
+  }
+  out+=grid(left,bottom,right,top,'style="stroke:#a4bac6;stroke-dasharray:4 4"');
+  const byId=new Map(subset.map(r=>[r.id,r]));
+  for(const r of [...subset.filter(r=>r!==selected),selected]){
+    const focus=r===selected;
+    out+='<circle data-id="'+r.id+'" cx="'+x(r.dft_eV)+'" cy="'+y(r.predictions[arm])+
+      '" r="'+(focus?6:4.3)+'" fill="'+colors[arm]+'" fill-opacity="'+(focus?1:.68)+
+      '" stroke="'+(focus?'white':'#101d28')+'" stroke-width="'+(focus?2:1)+'"/>';
+  }
+  svg.innerHTML=out;
+  const describe=r=>$('hover').textContent=r.id+'   ·   DFT '+fmt(r.dft_eV,3)+'   ·   예측 '+fmt(r.predictions[arm],3)+'   ·   오차 '+fmt(err(r,arm),3)+' eV';
+  describe(selected);
+  svg.querySelectorAll('circle').forEach(c=>{
+    const r=byId.get(c.dataset.id);
+    c.onpointerenter=()=>describe(r);
+    c.onclick=()=>choose(r);
+  });
+  svg.onpointerleave=()=>describe(selected);
+}
+const composition=(r,isAds)=>{
+  const counts={};
+  for(const [symbol,tag] of r.structure.atoms){
+    if((tag===2)===isAds) counts[symbol]=(counts[symbol]||0)+1;
+  }
+  return Object.keys(counts).sort().map(k=>k+(counts[k]===1?'':counts[k])).join('');
+};
+function choose(row){
+  selected=row;
+  $('pick').value=row.id;
+  $('formula').textContent=composition(row,true)+'  /  '+composition(row,false)+'  ·  '+row.structure.atoms.length+'개 원자';
+  $('gap').textContent='최근접 거리 '+fmt(row.features.min_gap,2)+' Å';
+  $('truth').textContent=fmt(row.dft_eV,5)+' eV';
+  const rank=[...arms].sort((a,b)=>err(row,a)-err(row,b));
+  $('detail').tBodies[0].innerHTML=rank.map(k=>'<tr><td>'+dot(k)+names[k]+'</td><td>'+fmt(row.predictions[k],5)+'</td>'+
+    '<td class="'+(k===rank[0]?'highlight':'')+'">'+fmt(err(row,k),5)+'</td></tr>').join('');
+  const diff=err(row,'hybrid')-err(row,'escn');
+  let message=row.id+' · '+groups[row.split]+' · '+config.shards[row.split][0]+'번 파일의 '+(row.row+1)+'번째 구조';
+  if(arms.includes('hybrid')){
+    message+='<br>'+(Math.abs(diff)<.000005?'두 eSCN 방식의 오차 차이는 0.000005 eV 미만입니다.':
+      'Codex 결합 후 절대 오차가 '+fmt(Math.abs(diff),5)+' eV '+(diff>0?'늘었습니다.':'줄었습니다.'));
+  }
+  $('caseEffect').innerHTML=message;
+  resetView();plot();
+}
+function render(){
+  subset=rows.filter(r=>split==='all'||r.split===split);
+  $('splitNote').textContent=notes[split];
+  $('splits').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===split));
+  $('pick').replaceChildren(...subset.map(row=>option(row.id,row.id+' · '+composition(row,true)+' / '+composition(row,false))));
+  scoreTable();
+  const sizes=Object.keys(curve);
+  if(sizes.length){
+    $('curvePanel').hidden=false;
+    $('curveLabel').textContent=groups[split]+' '+subset.length+'건 · 평균 절대 오차 (eV)';
+    $('curveTable').innerHTML='<thead><tr><th>학습 예시</th>'+sizes.map(n=>'<th>'+Number(n).toLocaleString('ko')+'건</th>').join('')+
+      '</tr></thead><tbody>'+['rf','gp'].map(k=>'<tr><td>'+dot(k)+names[k]+'</td>'+sizes.map(n=>'<td>'+fmt(curve[n][split][k])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  }
+  choose(subset.includes(selected)?selected:subset[0]);
+}
+$('prev').onclick=()=>choose(subset[(subset.indexOf(selected)+subset.length-1)%subset.length]);
+$('next').onclick=()=>choose(subset[(subset.indexOf(selected)+1)%subset.length]);
+$('pick').onchange=()=>choose(subset.find(r=>r.id===$('pick').value));
+$('worst').onclick=()=>choose(subset.reduce((a,b)=>err(a,arm)>=err(b,arm)?a:b));
+$('download').onclick=()=>{
+  const body=[['id','split','row','sid','frame','dft_eV',...arms.map(k=>k+'_eV')],...subset.map(r=>
+    [r.id,r.split,r.row,r.sid,r.frame,r.dft_eV,...arms.map(k=>r.predictions[k])])];
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([body.map(row=>row.join(',')).join('\n')+'\n'],{type:'text/csv'}));
+  link.download='oc20_'+split+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+
+// Orthographic view of one recorded periodic cell. Rotate the actual coordinates.
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+const palette={O:'#f88879',N:'#79a5ff',H:'#eff5fb',C:'#b3bccb',S:'#f6ce61'};
+let angle,tilt,drag,atoms,paint,radius;
+function resetView(){
+  angle=-.38;tilt=.45;
+  const raw=selected.structure.atoms;
+  const center=[2,3,4].map(k=>(Math.max(...raw.map(a=>a[k]))+Math.min(...raw.map(a=>a[k])))/2);
+  atoms=raw.map(([symbol,tag,x,y,z])=>({symbol,tag,x:x-center[0],y:y-center[1],z:z-center[2]}));
+  radius=Math.max(...atoms.map(a=>Math.hypot(a.x,a.y,a.z)))+1;
+  const elements=[...new Set(atoms.map(a=>a.symbol))];
+  const other=['#63cbb9','#d6a0eb','#edac6b','#92b6ce','#c5ce7c','#be9a83','#9d95ee'];
+  paint={...palette};
+  for(const el of elements) if(!paint[el]) paint[el]=other.shift()||'#899cae';
+  $('legend').innerHTML=elements.map(el=>'<span><i class="dot" style="background:'+paint[el]+'"></i>'+el+'</span>').join('');
+  draw();
+}
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+  canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const a=Math.sin(angle),b=Math.cos(angle),t=Math.sin(tilt),u=Math.cos(tilt);
+  const view=atoms.map(({symbol,tag,x,y,z})=>{
+    const side=x*a+y*b;
+    return {symbol,tag,x:x*b-y*a,y:-side*t-z*u,depth:-side*u+z*t};
+  }).sort((a,b)=>a.depth-b.depth);
+  const extent=key=>Math.max(...view.map(a=>Math.abs(a[key])))+1.4;
+  const scale=Math.min(w/(2*extent('x')),h/(2*extent('y')),25);
+  for(const atom of view){
+    const x=w/2+atom.x*scale,y=h/2+atom.y*scale;
+    const r=Math.max(3.5,scale*(atom.symbol==='H'?.42:atom.tag===2?.64:.88));
+    const light=ctx.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r);
+    light.addColorStop(0,'#ffffff');light.addColorStop(.29,paint[atom.symbol]);light.addColorStop(1,'#172331');
+    ctx.globalAlpha=atom.tag===2?1:.72+.25*atom.depth/radius;
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=light;ctx.fill();
+    if(atom.tag===2){ctx.strokeStyle='#efffff';ctx.lineWidth=1.6;ctx.stroke()}
+  }
+  ctx.globalAlpha=1;
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  angle+=(e.clientX-drag[0])*.012;tilt+=(e.clientY-drag[1])*.012;
+  drag=[e.clientX,e.clientY];draw();
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  angle+=(e.key==='ArrowRight')*.14-(e.key==='ArrowLeft')*.14;
+  tilt+=(e.key==='ArrowUp')*.14-(e.key==='ArrowDown')*.14;draw();
+};
+$('reset').onclick=resetView;
+const info=[
+  'OC20의 각 검증 분할에서 첫 파일에 들어 있는 5,000개 구조 중 '+config.per_split+'개를 뽑았습니다. 같은 시스템의 다른 프레임을 중복 사용하지 않았습니다.',
+  '해당 시점 구조의 DFT 에너지에서 깨끗한 표면과 기체의 기준 에너지를 뺍니다. 힘과 최종 이완 에너지는 채점하지 않습니다.',
+  'Meta eSCN은 OC20 구조 약 200만 건으로 사전 학습된 고정 가중치를 씁니다. 모델별 사전 학습량은 서로 다릅니다.',
+];
+if(arms.includes('rf')) info.push('Random Forest와 가우시안 프로세스(GP)는 OC20 학습 구조 '+config.shots+'건의 원소별 개수, 원자번호, 거리와 접촉 수 등을 같은 방식으로 입력받아 에너지를 회귀합니다. GP의 평균값을 예측으로 사용합니다.');
+if(arms.includes('codex')) info.push(
+  'Codex는 학습 예시 '+config.shots+'건의 구조 특징과 정답, 평가용 구조의 특징·격자·주기 조건·원자 종류·위치·표면 구분을 봅니다. 결합 방식에만 해당 구조의 eSCN 예측을 추가합니다.',
+  '두 조건 모두 한 번에 최대 '+config.batch_size+'건씩 같은 순서로 예측했습니다. 호출마다 새 세션을 사용했습니다. 평가용 정답과 힘, 구조 ID는 제공하지 않았습니다. 공개 데이터의 사전 학습 노출 여부는 알 수 없습니다.',
+  '95% 구간은 같은 질의 묶음을 단위로 5,000번 복원 추출한 평균 절대 오차 차이의 2.5%와 97.5% 지점입니다. 적은 수의 묶음에서 나온 탐색적 추정입니다.'
+);
+info.push('그림은 저장된 한 셀의 좌표를 회전해 표시합니다. 원 크기는 가시성을 위한 표시입니다. 최근접 거리는 주기 경계까지 고려해 계산합니다.');
+$('methods').replaceChildren(...info.map(text=>{const item=document.createElement('li');item.textContent=text;return item}));
+render();
+window.addEventListener('resize',()=>{draw();plot()});
+</script>
+</body>
+</html>

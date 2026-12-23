@@ -274,3 +274,22 @@ uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
 ```
 
 고정 공정 벤치마크는 항상 가상 공정을 실행하며 `--out` 아래 `simulated/`에 저장합니다. 예전 명령에 포함된 `--simulate`도 허용합니다. `--resume` 시 공정 설정과 모형 버전도 검사합니다. 웹 실험실의 설정은 CLI 실행에 자동으로 전달되지 않습니다. 고정 공정 모드에서는 캠페인마다 설정을 고정하고 전략이 조성을 선택합니다. 같은 시드와 조성에는 전략과 무관하게 같은 장비 편차가 적용됩니다. 각 라운드는 선택한 4개 조성의 **모의 T80**을 다음 판단에 사용합니다. 고온 참고값은 기존 데이터입니다. 12개 조성을 측정한 후 남은 후보도 같은 조건으로 계산해 모의 상위 3개 발견 여부와 격차를 채점합니다. 위의 `--llm-seeds`, `--providers`도 함께 사용할 수 있습니다.
+
+---
+
+# 05 촉매 흡착 에너지 예측
+
+[실험 설계와 결과](05_property/README.md) · [웹 대시보드](http://127.0.0.1:8765/property) · [오프라인 보고서](outputs/property/pilot/report.html)
+
+[후속 실험](05_property/SPATIAL.md)은 Codex와 eSCN이 같은 원자 배치를 다르게 표현했을 때 일관되게 예측하는지 확인합니다. [공간 구조 화면](http://127.0.0.1:8765/property/spatial)에서는 실제 배치가 다른 두 구조의 에너지도 비교할 수 있습니다.
+
+OC20의 원자 구조 64건에서 Meta eSCN, Codex, eSCN + Codex, Random Forest, 가우시안 프로세스(GP)가 각각 한 시점의 에너지(eV)를 예측합니다. 다섯 방법을 같은 DFT 계산값으로 채점합니다. RF와 GP의 학습 예시를 8건에서 2,048건까지 늘린 결과도 따로 확인할 수 있습니다.
+
+기록된 예측으로 보고서를 다시 만들려면 다음 명령을 실행합니다. 첫 실행에 공개 데이터 30 MiB가 필요하며 Codex를 호출하지 않습니다. 기존 SDL 서버가 실행 중이면 대시보드에서 **05 물성 예측**을 선택합니다.
+
+```sh
+test -x outputs/property/.venv/bin/python || uv venv --python 3.11 outputs/property/.venv
+uv pip install --python outputs/property/.venv/bin/python -r 05_property/requirements.txt
+outputs/property/.venv/bin/python 05_property/replay.py
+outputs/property/.venv/bin/python 05_property/spatial.py --replay
+```

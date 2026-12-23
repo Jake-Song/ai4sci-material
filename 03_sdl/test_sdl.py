@@ -403,6 +403,21 @@ class CampaignAndPlannerTests(unittest.TestCase):
                     html = resp.read().decode("utf-8")
                     self.assertIn("03_sdl · LIVE DASHBOARD", html)
                     self.assertIn('href="/real"', html)
+                    self.assertIn('href="/property"', html)
+                with mock.patch.object(dashboard, "PROPERTY_REPORT", root / "report.html"):
+                    with self.assertRaises(urllib.error.HTTPError) as missing_report:
+                        urllib.request.urlopen(f"http://127.0.0.1:{port}/property", timeout=5)
+                    self.assertEqual(missing_report.exception.code, 404)
+                    (root / "report.html").write_text("<h1>05 물성 예측</h1>", encoding="utf-8")
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/property/", timeout=5) as resp:
+                        self.assertIn("05 물성 예측", resp.read().decode("utf-8"))
+                with mock.patch.object(dashboard, "SPATIAL_REPORT", root / "spatial.html"):
+                    with self.assertRaises(urllib.error.HTTPError) as missing_spatial:
+                        urllib.request.urlopen(f"http://127.0.0.1:{port}/property/spatial", timeout=5)
+                    self.assertEqual(missing_spatial.exception.code, 404)
+                    (root / "spatial.html").write_text("<h1>공간 구조 실험</h1>", encoding="utf-8")
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/property/spatial/", timeout=5) as resp:
+                        self.assertIn("공간 구조 실험", resp.read().decode("utf-8"))
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/real", timeout=5) as resp:
                     self.assertIn("페로브스카이트", resp.read().decode("utf-8"))
                 lab_url = f"http://127.0.0.1:{port}/api/real/lab?method=spin&id=46"

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · 공간 구조 이해 실험 | SDL Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c1218;--card:#141e27;--line:#30414e;--text:#edf4fa;--soft:#afc3d1;--mint:#65e4bf;--blue:#a9bcff;--orange:#ffbf90}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.58 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:#101c24;border-bottom:1px solid var(--line)}
+nav,main{width:min(1216px,94%);margin:auto}
+nav,.row,.options,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{gap:26px;min-height:62px}nav a{font-weight:600;font-size:13px;text-decoration:none;color:var(--soft)}
+nav [aria-current],nav a:hover,a,.teal{color:var(--mint)}.brand{font-size:16px;font-weight:700;margin-right:16px}
+main{padding:24px 0 42px}.row{justify-content:space-between}.options{gap:6px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.4px}
+small,p,footer,li,.muted{font-size:13px;color:var(--soft)}
+h1+p,h2+p,table+p{margin-top:5px}
+section,details{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px}
+button,select{cursor:pointer;font:inherit;font-size:13px;padding:7px 12px;border:1px solid #405463;border-radius:8px;background:#1c2935;color:inherit;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true]{color:var(--mint);background:#163e3b;border-color:#418574;font-weight:700}
+:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+#tools{margin-top:18px}.display{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:11px 5px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+th{color:var(--soft);font-size:12px;font-weight:500}.scroll{overflow-x:auto}
+.badge{font-size:12px;color:var(--mint);font-weight:650;letter-spacing:.5px;margin-right:7px}
+.note{background:#0e1921;border-radius:9px;padding:11px 14px;margin-top:12px;color:#c6d8e6;font-size:13px}
+.val{color:var(--blue);font-weight:650}
+.bar{width:clamp(40px,5.2vw,83px);height:7px;border-radius:4px;overflow:hidden;display:inline-block;background:#314454;margin-right:8px;vertical-align:middle}
+.bar i{display:block;background:var(--blue);height:100%}
+#pairs{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin-top:12px}
+#pairs button{padding:6px 0;font-size:12px;border:1px solid transparent}
+#pairs button[aria-pressed=true]{border-color:white;outline:1px solid white}
+.good{background:#12473d;color:#8cf5d8}.bad{background:#4d2b26;color:var(--orange)}.mixed{background:#2a3454;color:#bfcaff}
+#legend{margin:8px 0 0}#legend span{display:inline-block;border-radius:5px;padding:2px 6px}
+.inspection{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px}
+#caseTable{width:100%}#caseSummary .scroll{flex:1;min-width:0}
+#pairView{padding:10px 12px}#pairNote{margin-top:8px}
+figure{margin:0;min-width:0}figcaption{margin-bottom:5px;font-weight:650}
+canvas{background:#0c171f;border-radius:10px;border:1px solid var(--line);width:100%;height:242px;display:block;touch-action:none;cursor:grab}
+pre{font:12px/1.55 monospace;color:#c4d8e6;margin:7px 0 0;overflow:auto}
+#caseTable{max-width:670px}summary{cursor:pointer;font-weight:650}ul{padding-left:16px;margin-bottom:0}
+li{margin:6px 0}footer{margin-top:16px}
+@media(max-width:1090px){.display{grid-template-columns:minmax(0,1fr);gap:0}.bar{width:12vw}}
+@media(max-width:780px){main{padding-top:15px}.brand{display:none}nav{gap:7px 13px;min-height:50px;padding:10px 0}
+nav a{font-size:12px}section,details{padding:13px}h2{font-size:16px}button,select{font-size:12px;padding:6px 8px}
+#pairs{grid-template-columns:repeat(8,1fr)}table{font-size:12px}td,th{padding:9px 4px}th{font-size:11px}
+.inspection{gap:7px}canvas{height:175px}pre{font-size:10px}.bar{display:none}.secondary{display:none}
+#caseSummary{display:block}
+}
+@media(max-width:470px){.inspection{grid-template-columns:1fr}canvas{height:175px}#caseTable th{white-space:normal}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
+<a href="/">03 가상 실험</a><a href="/real">04 박막 실험</a><a href="/property">05 물성 예측</a><a href="/property/spatial" aria-current="page">공간 구조 실험</a>
+</nav></header>
+<main>
+<div class="row"><div><h1>Codex는 원자의 공간 배치를 구분할까?</h1>
+<p>같은 구조를 다르게 표현했을 때의 일관성과 실제로 원자가 움직였을 때의 판단을 따로 봅니다.</p></div>
+<button id="download">예측값 CSV 저장 ↓</button></div>
+<div id="tools" class="row"><div class="options" id="filters" aria-label="평가 범위"></div>
+<small>OC20 S2EF · Codex gpt-6.3-astra · low · Meta eSCN</small></div>
+<div class="display">
+<section><h2><span class="badge">01</span> 같은 구조를 다르게 입력하면?</h2>
+<p>원본 예측과 변환 후 예측의 절대 차이를 평균했습니다. 같은 입력을 다시 보낸 결과가 비교 기준입니다.</p>
+<div class="scroll"><table id="stability">
+<thead><tr><th>입력 조건</th><th>Codex 변화</th><th class="secondary">0.1 eV 초과</th><th>eSCN 변화</th><th>Codex MAE</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="note" id="stabilityText"></div>
+</section>
+<section><h2><span class="badge">02</span> 좌표와 거리 정보를 빼면?</h2>
+<p>DFT 기준값과 Codex 예측의 평균 절대 오차(MAE)입니다. 작을수록 정확합니다.</p>
+<div class="scroll"><table id="inputTable"><thead><tr><th>제공한 정보</th><th>MAE (eV)</th><th>전체 대비</th></tr></thead><tbody></tbody></table></div>
+<div id="inputText" class="note"></div></section>
+</div>
+<section id="pairPanel">
+<div class="row"><h2><span class="badge">03</span> 조성은 같고 배치가 달라지면?</h2><button id="pairCsv">구조 쌍 CSV 저장 ↓</button></div>
+<p>별도 시스템의 두 배치 중 에너지가 낮은 쪽을 고르게 했습니다. A와 B의 제시 순서를 뒤집어 다시 물었습니다.</p>
+<div id="pairScore" class="note"></div>
+<p id="pairNote"></p>
+<div id="pairs" aria-label="구조 쌍 선택"></div>
+<div id="legend" class="options"><span class="good">✓ 두 번 정답</span><span class="mixed">↔ 한 번 정답</span><span class="bad">× 두 번 오답</span></div>
+<div id="pairDetail" class="note" aria-live="polite"></div>
+<details id="pairView"><summary>선택한 두 배치의 원자 위치와 에너지 보기</summary>
+<div class="inspection">
+<figure><figcaption id="labelA"></figcaption><canvas id="pairA" tabindex="0" aria-label="선택한 쌍의 A 배치"></canvas></figure>
+<figure><figcaption id="labelB"></figcaption><canvas id="pairB" tabindex="0" aria-label="선택한 쌍의 B 배치"></canvas></figure>
+</div><p>흰 테두리가 흡착종입니다. 드래그하거나 방향키로 두 배치를 함께 돌릴 수 있습니다.</p>
+</details>
+</section>
+<section>
+<div class="row"><h2><span class="badge">04</span> 입력 구조 직접 비교</h2>
+<div class="options"><select id="mode" aria-label="변환 선택"></select>
+<button id="prev" aria-label="이전 구조">←</button><select id="sample" aria-label="구조 선택"></select><button id="next" aria-label="다음 구조">→</button>
+<button id="worst">Codex 최대 변화</button></div></div>
+<div class="inspection">
+<figure><figcaption>원본 좌표</figcaption><canvas id="before" tabindex="0" aria-label="원본 원자 배치"></canvas><pre id="left"></pre></figure>
+<figure><figcaption id="afterLabel"></figcaption><canvas id="after" tabindex="0" aria-label="변환 후 원자 배치"></canvas><pre id="right"></pre></figure>
+</div>
+<div class="row"><p>같은 축과 배율로 그린 원자입니다. 흰 테두리는 흡착종입니다. 드래그하거나 방향키로 두 그림을 함께 돌려 보세요.</p><button id="reset">시점 초기화</button></div>
+<div class="row" id="caseSummary"><div class="scroll"><table id="caseTable"><thead><tr><th>모델</th><th>원본</th><th>재호출</th><th>변환 후</th><th>변화량</th></tr></thead><tbody></tbody></table></div><div id="truth" class="note"></div></div>
+</section>
+<details><summary>계산 방법과 불확실성</summary><ul id="protocol"></ul></details>
+<footer>자료 출처 · <a href="https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md">OC20 S2EF (CC BY 4.0)</a> · <a href="https://arxiv.org/abs/2302.03655">Meta eSCN</a></footer>
+</main>
+<script>
+const {rows,pairs,scores,translation,max_distance_error_A,batch,shots}=__STUDY__;
+
+const $=id=>document.getElementById(id);
+const titles={all:'전체',val_id:'기존 분포',val_ood_both:'새 흡착종·촉매'};
+const modes={shuffle:'원자 순서 변경',rotate:'90° 회전',shift:'평행 이동'};
+const fmt=(x,n=4)=>Number(x).toFixed(n), signed=x=>(x>0?'+':'')+fmt(x);
+const interval=e=>e.ci95?fmt(e.ci95[0],3)+' ~ '+fmt(e.ci95[1],3):'산출 불가';
+let group='all',subset=rows,selected=rows[0],mode='rotate',cases=pairs;
+if(location.protocol==='file:') document.querySelector('header').remove();
+for(const [key,label] of Object.entries(titles)){
+  const b=document.createElement('button');
+  b.dataset.key=key;b.textContent=label+' '+scores[key].n+'건';
+  b.onclick=()=>{group=key;render()};$('filters').append(b);
+}
+for(const [k,t] of Object.entries(modes)) $('mode').add(new Option(t,k));
+$('mode').value=mode;
+function tables(){
+  const {codex:c,escn:g,input:f}=scores[group];
+  const max=Math.max(...Object.keys(modes).map(k=>c[k].drift),c.repeat.drift,.000001);
+  $('stability').tBodies[0].innerHTML=['repeat',...Object.keys(modes)].map(k=>
+    '<tr><td>'+(modes[k]||'원본 재호출')+'</td><td class="val"><span class="bar"><i style="width:'+100*c[k].drift/max+'%"></i></span>'+
+    fmt(c[k].drift)+'</td><td class="secondary">'+c[k]['over_0.1']+'건</td><td class="teal">'+fmt(g[k].drift,5)+'</td><td>'+fmt(c[k].mae)+'</td></tr>').join('');
+  const clear=Object.keys(modes).filter(k=>c[k].excess_drift.ci95?.[0]>0).map(k=>modes[k]);
+  $('stabilityText').textContent=(clear.length?clear.join(', ')+' 조건은 재호출보다 변화량이 컸습니다.':'재호출 변동을 넘는 추가 변화가 뚜렷한 조건은 없습니다.')+
+   ' 단위는 eV입니다. eSCN의 시드만 바꿨을 때 평균 변화는 '+fmt(g.seed.drift,5)+' eV입니다.';
+  const items=[['구조 요약 + 좌표',f.full_mae,null],['구조 요약만',c.summary.mae,f.summary_minus_full],['조성만',c.composition.mae,f.composition_minus_full]];
+  $('inputTable').tBodies[0].innerHTML=items.map(([name,value,diff])=>'<tr><td>'+name+'</td><td class="val">'+fmt(value)+'</td><td>'+(diff?signed(diff.mean):'기준')+'</td></tr>').join('');
+  $('inputText').textContent='전체 입력은 원본과 재호출의 MAE를 평균했습니다. 구조 요약에는 거리와 접촉 수가 포함됩니다. 좌표를 뺐을 때 MAE 차이의 95% 구간은 '+interval(f.summary_minus_full)+' eV입니다.';
+  const info=[
+    '에너지 수치 예측에는 학습 예시 '+shots+'건을 사용했습니다. 평가 구조를 '+batch+'건씩 같은 순서로 묶고 조건별로 새 세션에서 예측했습니다. DFT 정답과 eSCN 예측은 가렸습니다. 조성만 제공한 조건에서는 흡착종과 촉매의 원소별 개수만 남겼습니다.',
+    '원본 예측과 새 예측의 절대 차이를 구조별로 구해 평균했습니다. 회전은 z축 기준으로 격자와 좌표에 함께 적용했습니다. 이동량은 ('+translation.join(', ')+') Å입니다. 주기 경계를 고려한 거리의 최대 차이는 '+Math.max(...Object.values(max_distance_error_A)).toExponential(2)+' Å입니다.',
+    '95% 구간은 같은 질문 묶음 단위로 5,000번 복원 추출한 탐색적 추정입니다. 원본 재호출의 변화량을 뺀 값이 아래와 같습니다.',
+    ...Object.keys(modes).map(k=>modes[k]+' 추가 변화량 '+signed(c[k].excess_drift.mean)+' eV  (95% 구간 '+interval(c[k].excess_drift)+')'),
+    '좌표를 뺀 경우의 MAE 차이 95% 구간은 '+interval(f.summary_minus_full)+' eV, 조성만 남긴 경우는 '+interval(f.composition_minus_full)+' eV입니다.',
+    '배치가 다른 구조 쌍은 두 검증 분할에서 원자 간 거리 변화가 큰 16쌍씩을 골랐습니다. 좌표와 격자, 원소, 표면 구분만 제공했습니다. 제시 순서 두 가지는 한 쌍에 대한 반복입니다. 첫 번째와 두 번째를 합쳐 독립 표본 수로 세지 않았습니다.'
+  ];
+  $('protocol').replaceChildren(...info.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
+}
+function showPair(r){
+  currentPair=r;
+  $('pairs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
+  const label=k=>k===null?'동점':k?'B':'A';
+  $('pairDetail').textContent=r.id+' · DFT  A '+fmt(r.dft_A)+' / B '+fmt(r.dft_B)+' eV · 정답 '+label(r.dft)+
+    ' · eSCN '+label(r.escn)+' · Codex 첫 제시 '+label(r.forward)+' / 순서 반전 '+label(r.reverse)+' (원래 A와 B로 환산)';
+  for(const letter of ['A','B']) $('label'+letter).textContent=r.id+' '+letter+' · DFT '+fmt(r['dft_'+letter])+' eV · eSCN '+fmt(r['escn_'+letter])+' eV';
+  if($('pairView').open) draw();
+}
+function pairPanel(){
+  const p=scores[group].pairs;
+  $('pairPanel').hidden=!p;
+  if(!p)return;
+  cases=pairs.filter(r=>group==='all'||r.split===group);
+  $('pairNote').textContent='원자 간 거리 변화가 큰 쌍을 선별했습니다. 두 배치의 DFT 에너지 차이 중앙값은 '+fmt(p.median_gap_eV,2)+' eV입니다. 미세한 에너지 차이에 대한 성능은 별도 검증이 필요합니다.';
+  $('pairScore').innerHTML='<b>Codex</b> 첫 제시 '+p.forward+'/'+p.n+' · 순서 반전 '+p.reverse+'/'+p.n+
+    ' · 두 번 모두 정답 '+p.both_correct+'/'+p.n+' · 같은 구조 선택 '+p.same_choice+'/'+p.n+'　 <b class="teal">eSCN</b> '+p.escn_correct+'/'+p.n+' 정답';
+  const buttons=cases.map(r=>{
+    const ok=Number(r.forward===r.dft)+Number(r.reverse===r.dft);
+    const b=document.createElement('button');
+    b.dataset.id=r.id;b.className=['bad','mixed','good'][ok];
+    b.textContent=['× ','↔ ','✓ '][ok]+r.id.slice(1);b.title=r.id+' · '+ok+'회 정답';
+    b.onclick=()=>showPair(r);return b
+  });
+  $('pairs').replaceChildren(...buttons);showPair(cases[0]);
+}
+
+function csv(name,records){
+  const keys=Object.keys(records[0]).filter(k=>k!=='atoms');
+  const body=[keys,...records.map(r=>keys.map(k=>r[k]))].map(line=>line.join(',')).join('\n')+'\n';
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));link.download=name+'_'+group+'.csv';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$('download').onclick=()=>csv('spatial',subset);
+$('pairCsv').onclick=()=>csv('pairs',cases);
+let yaw=-.34,pitch=.58,drag=null,currentPair=null;
+function draw(){
+  drawAtoms(selected.atoms.repeat,selected.atoms[mode],'before','after');
+  if(currentPair && $('pairView').open)drawAtoms(...currentPair.atoms,'pairA','pairB');
+}
+$('pairView').ontoggle=draw;
+function drawAtoms(raw,changed,left,right){
+  const a=Math.sin(yaw),b=Math.cos(yaw),t=Math.sin(pitch),u=Math.cos(pitch);
+  const all=raw.concat(changed);
+  const center=[2,3,4].map(k=>(Math.min(...all.map(p=>p[k]))+Math.max(...all.map(p=>p[k])))/2);
+  const palette={O:'#fc847b',C:'#c2cbd6',N:'#8eaaff',H:'#f8fcff',S:'#f5d377'};
+  const others=['#6bcfb7','#d7a6f7','#f9af6f','#92b6ce','#bedb7d'];
+  for(const [el] of raw) if(!palette[el]) palette[el]=others.shift()||'#aabccc';
+  function project(rows){
+    return rows.map(([el,tag,X,Y,Z])=>{
+      const x=X-center[0],y=Y-center[1],z=Z-center[2],side=x*a+y*b;
+      return {el,tag,x:x*b-y*a,y:-side*t-z*u,depth:-side*u+z*t};
+    }).sort((m,n)=>m.depth-n.depth);
+  }
+  const v1=project(raw),v2=project(changed),both=v1.concat(v2);
+  const height=2*(1.4+Math.max(...both.map(p=>Math.abs(p.y))));
+  const width=2*(1.4+Math.max(...both.map(p=>Math.abs(p.x))));
+  const scale=Math.min($(left).clientWidth/width,$(left).clientHeight/height,24);
+  for(const [id,atoms] of [[left,v1],[right,v2]]){
+    const c=$(id),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,r=window.devicePixelRatio||1;
+    c.width=w*r;c.height=h*r;ctx.setTransform(r,0,0,r,0,0);
+    for(const p of atoms){
+      const x=w/2+p.x*scale,y=h/2+p.y*scale,s=Math.max(3,scale*(p.el==='H'?.43:p.tag===2?.65:.88));
+      const gradient=ctx.createRadialGradient(x-s*.31,y-s*.4,0,x,y,s);
+      gradient.addColorStop(0,'#fff');gradient.addColorStop(.33,palette[p.el]);gradient.addColorStop(1,'#1b2c3e');
+      ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.fillStyle=gradient;ctx.globalAlpha=p.tag===2?1:.82;ctx.fill();
+      if(p.tag===2){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}
+    }
+  }
+}
+function choose(row){
+  selected=row;$('sample').value=row.id;$('afterLabel').textContent=modes[mode];
+  const preview=atoms=>atoms.slice(0,3).map(([symbol,tag,...xyz],i)=>(i+1)+'  '+symbol.padEnd(3)+' '+xyz.map(x=>fmt(x,3).padStart(8)).join(' ')).join('\n');
+  $('left').textContent=preview(row.atoms.repeat);$('right').textContent=preview(row.atoms[mode]);
+  $('caseTable').tBodies[0].innerHTML=['codex','escn'].map(k=>{
+    const ref=row[k+'_original'],now=row[k+'_'+mode];
+    return '<tr><td>'+(k==='codex'?'Codex':'eSCN')+'</td><td>'+fmt(ref)+'</td><td>'+fmt(row[k+'_repeat'])+'</td><td>'+fmt(now)+'</td><td class="val">'+fmt(Math.abs(now-ref))+'</td></tr>';
+  }).join('');
+  $('truth').textContent=row.id+' · '+titles[row.split]+' · DFT 정답 '+fmt(row.dft_eV)+' eV · 원자 '+row.atoms.repeat.length+'개';
+  draw();
+}
+function render(){
+  subset=rows.filter(r=>group==='all'||r.split===group);
+  $('filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===group));
+  $('sample').replaceChildren(...subset.map(r=>new Option(r.id,r.id)));
+  tables();pairPanel();choose(subset.includes(selected)?selected:subset[0]);
+}
+$('prev').onclick=()=>choose(subset[(subset.indexOf(selected)+subset.length-1)%subset.length]);
+$('next').onclick=()=>choose(subset[(subset.indexOf(selected)+1)%subset.length]);
+$('sample').onchange=()=>choose(subset.find(r=>r.id===$('sample').value));
+$('mode').onchange=()=>{mode=$('mode').value;choose(selected)};
+$('worst').onclick=()=>{
+  const d=r=>Math.abs(r['codex_'+mode]-r.codex_original);
+  choose(subset.reduce((a,b)=>d(a)>=d(b)?a:b));
+};
+for(const c of document.querySelectorAll('canvas')){
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+  c.onpointermove=e=>{
+    if(!drag)return;
+    yaw+=(e.clientX-drag[0])*.012;pitch+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw();
+  };
+  c.onlostpointercapture=()=>drag=null;
+  c.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    yaw+=(e.key==='ArrowRight')*.13-(e.key==='ArrowLeft')*.13;
+    pitch+=(e.key==='ArrowUp')*.13-(e.key==='ArrowDown')*.13;draw();
+  };
+}
+$('reset').onclick=()=>{yaw=-.34;pitch=.58;draw()};
+window.addEventListener('resize',draw);
+render();
+</script>
+</body>
+</html>
