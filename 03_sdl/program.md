@@ -19,7 +19,10 @@ Inspect public history and lab status (add `--advisor` for Layer-1 GNN Prior + L
 
 Or run the automated 4-layer Hybrid LLM Supervisor (GNN + Residual BO + LLM + Safety Gate):
 ```sh
-# Offline mock supervisor (tests the exact JSON prompt + safety-retry loop without API keys)
+# Antigravity CLI non-interactive mode (no API key needed; default provider)
+.venv/bin/python 03_sdl/llm_agent.py RUN --provider agy --effort low --system search --seed 42
+
+# Offline mock supervisor (deterministic tests without network)
 .venv/bin/python 03_sdl/llm_agent.py RUN --provider mock --system search --seed 42
 
 # Live LLM API (set GEMINI_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY)

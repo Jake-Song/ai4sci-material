@@ -8,6 +8,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 
 import benchmark
+import dashboard
 import gnn_prior
 import lab as sdl_lab
 import llm_agent
@@ -211,6 +212,108 @@ class CampaignAndPlannerTests(unittest.TestCase):
             self.assertEqual(len(actions), 1)
             self.assertTrue(safety.validate_action(actions[0], status).ok)
             self.assertTrue(trace.exists())
+
+    def test_agy_cli_backend_flags_isolation_and_parsing(self):
+        fake_envelope = json.dumps({
+            "conversation_id": "conv-123",
+            "status": "SUCCESS",
+            "duration_seconds": 1.25,
+            "response": json.dumps({
+                "action": "experiment",
+                "choice_mode": "bo_candidate",
+                "candidate_rank": 1,
+                "fidelity": "fast",
+                "recipe": {"x_a": 0.42, "x_b": 0.30, "x_c": 0.28, "temperature": 360.0, "hold_time": 45.0},
+                "hypothesis": "test agy hypothesis",
+                "rationale": "test agy rationale",
+                "risk": "low",
+            }),
+        })
+        captured = {}
+
+        def fake_run(cmd, cwd, capture_output, text, timeout):
+            captured["cmd"] = cmd
+            captured["cwd"] = cwd
+            return mock.Mock(returncode=0, stdout=fake_envelope + "\n", stderr="")
+
+        with mock.patch.object(llm_agent.shutil, "which", return_value="/usr/local/bin/agy"), \
+             mock.patch.object(llm_agent.subprocess, "run", side_effect=fake_run):
+            backend = llm_agent.AgyCLIBackend(model="Gemini Neon (Low)", effort="low", timeout_seconds=45)
+            out = backend.complete("SYS", '{"hello": 1}')
+
+        cmd = captured["cmd"]
+        self.assertEqual(cmd[0], "agy")
+        self.assertIn("-p", cmd)
+        self.assertIn("--output-format", cmd)
+        self.assertIn("json", cmd)
+        self.assertIn("--disable-slash-commands", cmd)
+        self.assertIn("--json-schema", cmd)
+        self.assertIn("--effort", cmd)
+        self.assertIn("low", cmd)
+        self.assertIn("--model", cmd)
+        self.assertNotEqual(Path(captured["cwd"]).resolve(), Path(__file__).parent.resolve())
+        parsed = llm_agent.parse_llm_json(out)
+        self.assertEqual(parsed["action"], "experiment")
+        self.assertEqual(backend.last_metadata["conversation_id"], "conv-123")
+
+    def test_dashboard_discovery_oracle_toggle_and_http_endpoints(self):
+        import threading
+        import urllib.request
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            camp_dir = root / "demo_hybrid"
+            camp = orchestrator.Campaign(camp_dir)
+            planner = llm_agent.HybridLLMPlanner(
+                system_key="search",
+                seed=42,
+                provider="mock",
+                trace_path=camp_dir / "llm_trace.jsonl",
+            )
+            camp.start(system_key="search", seed=42, budget=10.0, planner_name=planner.name)
+            for _ in range(3):
+                _, lab_inst = camp.load_meta_and_lab()
+                actions = planner.propose(camp.public_history(), lab_inst.status(), batch_size=1)
+                camp.step(actions[0])
+
+            # Discovery + oracle hiding/reveal + path traversal guard
+            found = dashboard.discover_campaigns(root)
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0]["id"], "demo_hybrid")
+            self.assertTrue(found[0]["has_llm_trace"])
+
+            blind = dashboard.load_campaign_payload(root, "demo_hybrid", reveal_oracle=False)
+            self.assertIsNone(blind["oracle_field"])
+            self.assertNotIn("true_value", blind["observations"][0])
+            self.assertIsNotNone(blind["observations"][0]["llm_trace"])
+
+            revealed = dashboard.load_campaign_payload(root, "demo_hybrid", reveal_oracle=True)
+            self.assertIsNotNone(revealed["oracle_field"])
+            self.assertIn("true_value", revealed["observations"][0])
+
+            with self.assertRaises(ValueError):
+                dashboard.load_campaign_payload(root, "../outside", reveal_oracle=False)
+
+            # Live HTTP server check
+            server = dashboard.create_server(root, host="127.0.0.1", port=0)
+            port = server.server_address[1]
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
+                    html = resp.read().decode("utf-8")
+                    self.assertIn("03_sdl · LIVE DASHBOARD", html)
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/campaigns", timeout=5) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                    self.assertEqual(body["campaigns"][0]["id"], "demo_hybrid")
+                with urllib.request.urlopen(
+                    f"http://127.0.0.1:{port}/api/campaign?id=demo_hybrid&reveal_oracle=1", timeout=5
+                ) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                    self.assertEqual(len(body["observations"]), 3)
+            finally:
+                server.shutdown()
+                server.server_close()
 
     def test_all_planners_and_benchmark_report(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -118,7 +118,9 @@ $$
 .venv/bin/python 03_sdl/benchmark.py --system search --output outputs/sdl/search --workers 4
 .venv/bin/python 03_sdl/benchmark.py --system sealed --output outputs/sdl/sealed --workers 4
 
-# 4계층 Hybrid LLM Supervisor 실행 (오프라인 mock 또는 실 API: gemini / openai / anthropic)
+# 4계층 Hybrid LLM Supervisor 실행 (API 키 없이 agy CLI 비대화형 모드 기본 지원)
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/agy_run --provider agy --effort low --system search --seed 42
+.venv/bin/python 03_sdl/orchestrator.py run outputs/sdl/agy_auto --planner hybrid_agy --system search --seed 42
 .venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_mock --provider mock --system search --seed 42
 .venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_live --provider gemini --model gemini-2.5-flash --system search --seed 42
 
@@ -130,6 +132,9 @@ $$
   --hypothesis "..." --rationale "..." --risk "..."
 .venv/bin/python 03_sdl/orchestrator.py evaluate outputs/sdl/manual
 
+# 실시간 로컬 웹 대시보드 (실험 과정 · 가설 · 판단 근거 · 삼각도 · 드리프트 모니터링)
+.venv/bin/python 03_sdl/dashboard.py --root outputs/sdl --port 8765
+
 # 단위 테스트
 .venv/bin/python -m unittest discover -s 03_sdl -v
 ```
@@ -140,7 +145,7 @@ $$
 
 1. **[gnn_prior.py](03_sdl/gnn_prior.py) (① 사전 예측 GNN)**: 3성분 조성(A, B, C)을 노드, 원소 쌍 상호작용과 열처리 조건($T, t$)을 엣지로 표현하는 Roost 스타일 2층 PyTorch GNN(`CompositionProcessGNN`)입니다. 실제 실험 정답이 아니라, 조성·온도 편향과 실패 정보 누락을 포함한 근사 이론 함수(`dft_proxy_performance`, 260개 샘플)로만 사전학습해 현실의 Sim-to-Real 격차를 유지합니다.
 2. **[planners.py](03_sdl/planners.py) (② 통계 최적화 AI)**: `random`(미보정), `sobol`(주기 보정), `bo_uncalibrated`(미보정 절제군), `bo`(순수 PyTorch 이분산 Matérn-5/2 GP + 커널 로지스틱 실패 분류기 + 온라인 드리프트 보정 + 다중 충실도 확인), `gnn_bo`(GNN 사전 예측 위에 실험 잔차 $y_{\text{lab}} - (a\,\hat{y}_{\text{GNN}} + b)$를 학습하는 Residual GP-BO)를 제공합니다.
-3. **[llm_agent.py](03_sdl/llm_agent.py) (③ LLM 연구 총괄)**: 공개 실험 일지, GNN 상위 후보, Residual BO Top-5 추천안을 구조화 JSON 프롬프트로 받아 가설·보정 시점·측정 충실도·실패 연속 회피 전략을 결정합니다. 표준 라이브러리 `urllib`만으로 `gemini`, `openai`(호환 로컬 서버 포함), `anthropic` API를 호출할 수 있으며, API 키 없이 동일한 프롬프트→JSON→안전 재시도 프로토콜을 검증하는 오프라인 `mock` 감독관(`hybrid_llm`)을 함께 제공합니다.
+3. **[llm_agent.py](03_sdl/llm_agent.py) (③ LLM 연구 총괄)**: 공개 실험 일지, GNN 상위 후보, Residual BO Top-5 추천안을 구조화 JSON 프롬프트로 받아 가설·보정 시점·측정 충실도·실패 연속 회피 전략을 결정합니다. 별도 API 키 없이 로컬 **`agy` CLI 비대화형 모드(`--provider agy`, `agy -p --output-format json --json-schema`, 격리된 빈 임시 디렉토리에서 실행해 오라클 파일 접근 차단)**를 기본으로 지원하며, `gemini`/`openai`/`anthropic` API와 오프라인 `mock` 감독관도 선택할 수 있습니다.
 4. **[lab.py](03_sdl/lab.py), [safety.py](03_sdl/safety.py), [orchestrator.py](03_sdl/orchestrator.py) (④ 안전 인터록·가상 실험실·오케스트레이터)**: 모든 행동은 실행 전 결정론적 안전·예산·재고 검사를 거칩니다. LLM이 위험 조건을 제안하면 즉시 차단하고 위반 사유를 피드백해 재시도합니다. 플래너는 `obs.public_dict()`만 보며 숨겨진 실제 물성(`true_value`)에는 접근할 수 없습니다.
 
 ## 결과

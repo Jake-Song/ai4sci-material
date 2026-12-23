@@ -19,6 +19,9 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -60,10 +63,120 @@ For "calibrate", omit or set "recipe": null. For "bo_candidate"/"gnn_candidate",
 "candidate_rank" (1-indexed) and the chosen "recipe" fields."""
 
 
+DECISION_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["action", "choice_mode", "hypothesis", "rationale", "risk"],
+    "properties": {
+        "action": {"type": "string", "enum": ["experiment", "calibrate"]},
+        "choice_mode": {
+            "type": "string",
+            "enum": ["bo_candidate", "gnn_candidate", "custom_recipe", "calibrate"],
+        },
+        "candidate_rank": {"type": "integer", "minimum": 1},
+        "fidelity": {"type": "string", "enum": ["fast", "precise"]},
+        "recipe": {
+            "type": ["object", "null"],
+            "properties": {
+                "x_a": {"type": "number"},
+                "x_b": {"type": "number"},
+                "x_c": {"type": "number"},
+                "temperature": {"type": "number"},
+                "hold_time": {"type": "number"},
+            },
+            "required": ["x_a", "x_b", "x_c", "temperature", "hold_time"],
+        },
+        "hypothesis": {"type": "string"},
+        "rationale": {"type": "string"},
+        "risk": {"type": "string"},
+    },
+}
+
+
 class LLMBackend(Protocol):
     provider: str
 
     def complete(self, system_prompt: str, user_prompt: str) -> str: ...
+
+
+class AgyCLIBackend:
+    """Runs Antigravity CLI (`agy -p`) in non-interactive mode without requiring an API key.
+
+    Each decision executes inside an isolated empty temporary working directory so the agent
+    can never inspect `lab.py` or hidden oracle fields in `ledger.jsonl`.
+    """
+
+    def __init__(
+        self,
+        model: str | None = None,
+        effort: str | None = "low",
+        agy_bin: str = "agy",
+        timeout_seconds: int = 90,
+        use_json_schema: bool = True,
+    ) -> None:
+        self.provider = "agy"
+        self.model = model
+        self.effort = effort
+        self.agy_bin = agy_bin
+        self.timeout_seconds = int(timeout_seconds)
+        self.use_json_schema = use_json_schema
+        self.last_metadata: dict[str, Any] = {}
+        if shutil.which(self.agy_bin) is None:
+            raise FileNotFoundError(
+                f"Antigravity CLI {self.agy_bin!r} not found in PATH. Install `agy` or pass --agy-bin."
+            )
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        prompt = (
+            f"{system_prompt}\n\n"
+            "IMPORTANT: Do NOT call any tools, read any files, or run any shell commands. "
+            "Base your decision strictly on the JSON context below and return ONLY the JSON object.\n\n"
+            f"Context JSON:\n{user_prompt}"
+        )
+        cmd = [
+            self.agy_bin,
+            "-p",
+            prompt,
+            "--output-format",
+            "json",
+            "--disable-slash-commands",
+            "--print-timeout",
+            f"{self.timeout_seconds}s",
+        ]
+        if self.model:
+            cmd.extend(["--model", self.model])
+        if self.effort:
+            cmd.extend(["--effort", self.effort])
+        if self.use_json_schema:
+            cmd.extend(["--json-schema", json.dumps(DECISION_JSON_SCHEMA, separators=(",", ":"))])
+
+        with tempfile.TemporaryDirectory(prefix="sdl_agy_isolated_") as tmp_dir:
+            done = subprocess.run(
+                cmd,
+                cwd=tmp_dir,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_seconds + 20,
+            )
+        if done.returncode != 0:
+            err = (done.stderr or done.stdout).strip()[-500:]
+            raise RuntimeError(f"agy CLI failed (exit {done.returncode}): {err}")
+
+        lines = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+        if not lines:
+            raise RuntimeError("agy CLI returned empty stdout")
+        envelope = json.loads(lines[-1])
+        if envelope.get("status") not in (None, "SUCCESS"):
+            raise RuntimeError(f"agy CLI status={envelope.get('status')}: {envelope}")
+        self.last_metadata = {
+            "conversation_id": envelope.get("conversation_id"),
+            "duration_seconds": envelope.get("duration_seconds"),
+            "usage": envelope.get("usage"),
+        }
+        if "structured_output" in envelope and envelope["structured_output"] is not None:
+            out = envelope["structured_output"]
+            return out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)
+        resp = envelope.get("response", "")
+        return resp if isinstance(resp, str) else json.dumps(resp, ensure_ascii=False)
 
 
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 45) -> dict[str, Any]:
@@ -291,7 +404,17 @@ def make_llm_backend(
     api_key: str | None = None,
     base_url: str | None = None,
     seed: int = 0,
+    effort: str | None = "low",
+    agy_bin: str = "agy",
+    timeout_seconds: int = 90,
 ) -> LLMBackend:
+    if provider == "agy":
+        return AgyCLIBackend(
+            model=model,
+            effort=effort,
+            agy_bin=agy_bin,
+            timeout_seconds=timeout_seconds,
+        )
     if provider == "mock":
         return MockSupervisorBackend(seed=seed)
     if provider == "openai":
@@ -300,7 +423,7 @@ def make_llm_backend(
         return GeminiBackend(model=model or "gemini-2.5-flash", api_key=api_key)
     if provider == "anthropic":
         return AnthropicBackend(model=model or "claude-sonnet-4-20250514", api_key=api_key)
-    raise ValueError(f"Unknown LLM provider: {provider!r}. Choose from mock, openai, gemini, anthropic.")
+    raise ValueError(f"Unknown LLM provider: {provider!r}. Choose from agy, mock, openai, gemini, anthropic.")
 
 
 def parse_llm_json(raw_text: str) -> dict[str, Any]:
@@ -367,6 +490,9 @@ class HybridLLMPlanner:
         model: str | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
+        effort: str | None = "low",
+        agy_bin: str = "agy",
+        timeout_seconds: int = 90,
         backend: LLMBackend | None = None,
         max_retries: int = 2,
         trace_path: Path | None = None,
@@ -380,7 +506,16 @@ class HybridLLMPlanner:
         self.backend: LLMBackend = (
             backend
             if backend is not None
-            else make_llm_backend(provider=provider, model=model, api_key=api_key, base_url=base_url, seed=seed)
+            else make_llm_backend(
+                provider=provider,
+                model=model,
+                api_key=api_key,
+                base_url=base_url,
+                seed=seed,
+                effort=effort,
+                agy_bin=agy_bin,
+                timeout_seconds=timeout_seconds,
+            )
         )
 
     def _build_context(
@@ -498,13 +633,16 @@ class HybridLLMPlanner:
                 continue
 
             verdict = validate_action(action, status, DEFAULT_POLICY)
-            self._log_trace({
+            trace_entry: dict[str, Any] = {
                 "attempt": attempt,
                 "provider": self.backend.provider,
                 "decision": decision,
                 "safety_ok": verdict.ok,
                 "violations": verdict.violations,
-            })
+            }
+            if hasattr(self.backend, "last_metadata") and getattr(self.backend, "last_metadata"):
+                trace_entry["backend_meta"] = getattr(self.backend, "last_metadata")
+            self._log_trace(trace_entry)
             if verdict.ok:
                 return [action]
             retry_feedback = list(verdict.violations)
@@ -518,8 +656,11 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(description="Run 4-layer Hybrid SDL (GNN + Residual BO + LLM + Safety)")
     parser.add_argument("run_dir", type=Path)
-    parser.add_argument("--provider", choices=("mock", "openai", "gemini", "anthropic"), default="mock")
+    parser.add_argument("--provider", choices=("agy", "mock", "openai", "gemini", "anthropic"), default="agy")
     parser.add_argument("--model", default=None)
+    parser.add_argument("--effort", choices=("none", "low", "medium", "high", "xhigh", "max"), default="low")
+    parser.add_argument("--agy-bin", default="agy")
+    parser.add_argument("--timeout", type=int, default=90)
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--system", choices=list(SYSTEMS), default="search")
     parser.add_argument("--seed", type=int, default=42)
@@ -533,6 +674,9 @@ def main(argv: list[str] | None = None) -> None:
         provider=args.provider,
         model=args.model,
         base_url=args.base_url,
+        effort=args.effort,
+        agy_bin=args.agy_bin,
+        timeout_seconds=args.timeout,
         trace_path=args.run_dir / "llm_trace.jsonl",
     )
     camp.start(system_key=args.system, seed=args.seed, budget=args.budget, planner_name=planner.name)

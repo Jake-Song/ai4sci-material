@@ -431,7 +431,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("run_dir", type=Path)
     p_run.add_argument(
         "--planner",
-        choices=("random", "sobol", "bo", "bo_uncalibrated", "gnn_bo", "hybrid_llm"),
+        choices=("random", "sobol", "bo", "bo_uncalibrated", "gnn_bo", "hybrid_llm", "hybrid_agy"),
         default="gnn_bo",
     )
     p_run.add_argument("--system", choices=list(SYSTEMS), default="search")

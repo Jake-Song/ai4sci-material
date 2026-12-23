@@ -885,6 +885,10 @@ def make_planner(name: str, seed: int = 0, system_key: str = "search") -> Planne
         from llm_agent import HybridLLMPlanner
 
         return HybridLLMPlanner(system_key=system_key, seed=seed, provider="mock")
+    if name == "hybrid_agy":
+        from llm_agent import HybridLLMPlanner
+
+        return HybridLLMPlanner(system_key=system_key, seed=seed, provider="agy")
     raise ValueError(
-        f"Unknown planner: {name!r}. Choose from random, sobol, bo, bo_uncalibrated, gnn_bo, hybrid_llm."
+        f"Unknown planner: {name!r}. Choose from random, sobol, bo, bo_uncalibrated, gnn_bo, hybrid_llm, hybrid_agy."
     )
