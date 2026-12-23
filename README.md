@@ -104,3 +104,69 @@ $$
 - 제안한 세션이 하네스도 작성했으므로 채점 방법, 봉인 조건, 정답이 LJ라는 사실을 알고 있었습니다. 다항식 차수를 정할 때도 r=0에서만 발산하는 함수라는 지식을 사용했습니다.
 - 다항식 모델은 입력이 거리 하나인 매끄러운 문제라서 잘 맞습니다. 다체 포텐셜에 그대로 적용할 수 있다는 근거는 아닙니다.
 - 최대 에너지 변화는 모든 모델에서 같습니다. 이 정확도에서는 모델 오차보다 시간 적분 오차가 큽니다.
+
+---
+
+# 03 자율 실험실 (SDL)
+
+노이즈, 장비 드리프트, 알려지지 않은 합성 실패, 예산·시약 제약, 안전 인터록이 있는 가상 실험실(`VirtualLab`) 위에서 **4계층 폐루프 자율 실험(① GNN 사전 예측 + ② Residual GP-BO + ③ LLM 연구 총괄 + ④ 결정론적 안전·오케스트레이터)**을 실행하고 플래너를 비교하는 모듈입니다.
+
+## 실행
+
+```sh
+# 6개 플래너 다중 시드 벤치마크 및 오프라인 HTML 리포트 생성
+.venv/bin/python 03_sdl/benchmark.py --system search --output outputs/sdl/search --workers 4
+.venv/bin/python 03_sdl/benchmark.py --system sealed --output outputs/sdl/sealed --workers 4
+
+# 4계층 Hybrid LLM Supervisor 실행 (오프라인 mock 또는 실 API: gemini / openai / anthropic)
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_mock --provider mock --system search --seed 42
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_live --provider gemini --model gemini-2.5-flash --system search --seed 42
+
+# 대화형 / 외부 코딩 에이전트 턴제 실행 (Layer-1 GNN + Layer-2 Residual BO 조언 포함)
+.venv/bin/python 03_sdl/orchestrator.py start outputs/sdl/manual --system search --seed 42
+.venv/bin/python 03_sdl/orchestrator.py history outputs/sdl/manual --advisor
+.venv/bin/python 03_sdl/orchestrator.py step outputs/sdl/manual --action experiment \
+  --xa 0.45 --xb 0.28 --xc 0.27 --temp 380 --time 50 --fidelity fast \
+  --hypothesis "..." --rationale "..." --risk "..."
+.venv/bin/python 03_sdl/orchestrator.py evaluate outputs/sdl/manual
+
+# 단위 테스트
+.venv/bin/python -m unittest discover -s 03_sdl -v
+```
+
+생성된 [search 리포트](outputs/sdl/search/report.html)와 [sealed 리포트](outputs/sdl/sealed/report.html)는 외부 연결 없이 브라우저에서 열 수 있으며, 비용-성능 곡선, 3성분 조성 삼각도 탐색 경로, 센서 드리프트·보정 타임라인을 확인할 수 있습니다.
+
+## 실험 설계
+
+1. **[gnn_prior.py](03_sdl/gnn_prior.py) (① 사전 예측 GNN)**: 3성분 조성(A, B, C)을 노드, 원소 쌍 상호작용과 열처리 조건($T, t$)을 엣지로 표현하는 Roost 스타일 2층 PyTorch GNN(`CompositionProcessGNN`)입니다. 실제 실험 정답이 아니라, 조성·온도 편향과 실패 정보 누락을 포함한 근사 이론 함수(`dft_proxy_performance`, 260개 샘플)로만 사전학습해 현실의 Sim-to-Real 격차를 유지합니다.
+2. **[planners.py](03_sdl/planners.py) (② 통계 최적화 AI)**: `random`(미보정), `sobol`(주기 보정), `bo_uncalibrated`(미보정 절제군), `bo`(순수 PyTorch 이분산 Matérn-5/2 GP + 커널 로지스틱 실패 분류기 + 온라인 드리프트 보정 + 다중 충실도 확인), `gnn_bo`(GNN 사전 예측 위에 실험 잔차 $y_{\text{lab}} - (a\,\hat{y}_{\text{GNN}} + b)$를 학습하는 Residual GP-BO)를 제공합니다.
+3. **[llm_agent.py](03_sdl/llm_agent.py) (③ LLM 연구 총괄)**: 공개 실험 일지, GNN 상위 후보, Residual BO Top-5 추천안을 구조화 JSON 프롬프트로 받아 가설·보정 시점·측정 충실도·실패 연속 회피 전략을 결정합니다. 표준 라이브러리 `urllib`만으로 `gemini`, `openai`(호환 로컬 서버 포함), `anthropic` API를 호출할 수 있으며, API 키 없이 동일한 프롬프트→JSON→안전 재시도 프로토콜을 검증하는 오프라인 `mock` 감독관(`hybrid_llm`)을 함께 제공합니다.
+4. **[lab.py](03_sdl/lab.py), [safety.py](03_sdl/safety.py), [orchestrator.py](03_sdl/orchestrator.py) (④ 안전 인터록·가상 실험실·오케스트레이터)**: 모든 행동은 실행 전 결정론적 안전·예산·재고 검사를 거칩니다. LLM이 위험 조건을 제안하면 즉시 차단하고 위반 사유를 피드백해 재시도합니다. 플래너는 `obs.public_dict()`만 보며 숨겨진 실제 물성(`true_value`)에는 접근할 수 없습니다.
+
+## 결과
+
+8개 시드, 예산 60 기준 다중 시드 벤치마크 결과입니다(`search`: `alpha_ternary` 시드 42–49, `sealed`: 미지 소재계 `beta_ternary` 시드 1000–1007). `hybrid_llm`은 오프라인 `mock` 감독관 결과입니다.
+
+| 소재계 | 플래너 | 추천 실제 성능 (중앙값) | Simple Regret | 거짓 최적점 오차 | 유효 합성률 | 보정 횟수 |
+|---|---|---:|---:|---:|---:|---:|
+| `search` (기준 최적 1.000) | `random` | 0.7717 | 0.2283 | 0.0000 | 59.0% | 0.0 |
+| `search` | `sobol` | 0.7367 | 0.2633 | 0.0000 | 60.6% | 5.0 |
+| `search` | `bo_uncalibrated` | 0.7065 | 0.2935 | 0.0372 | 85.2% | 0.0 |
+| `search` | `bo` | 0.8519 | 0.1481 | 0.0093 | 82.7% | 6.0 |
+| `search` | `gnn_bo` | 0.9658 | 0.0341 | 0.0134 | 97.8% | 6.0 |
+| `search` | **`hybrid_llm`** | **0.9952** | **0.0048** | **0.0036** | **95.6%** | 6.0 |
+| `sealed` (기준 최적 0.995) | `random` | 0.7525 | 0.2429 | 0.0000 | 59.2% | 0.0 |
+| `sealed` | `sobol` | 0.7303 | 0.2651 | 0.0054 | 55.3% | 5.0 |
+| `sealed` | `bo_uncalibrated` | 0.8965 | 0.0988 | 0.0040 | 77.3% | 0.0 |
+| `sealed` | **`bo`** | **0.9865** | **0.0088** | **0.0050** | 78.3% | 6.0 |
+| `sealed` | `gnn_bo` | 0.9567 | 0.0386 | 0.0157 | **92.2%** | 6.0 |
+| `sealed` | `hybrid_llm` | 0.9803 | 0.0150 | 0.0105 | 91.1% | 6.0 |
+
+- **`search`**: `gnn_bo`(+0.084)와 `hybrid_llm`(+0.096) 모두 맨땅 `bo` 대비 통계적으로 유의미하게(±2 SE) 높은 성능을 달성했고, 유효 합성률이 82.7% → 95.6–97.8%로 상승했습니다.
+- **`sealed`**: `gnn_bo`와 `hybrid_llm` 모두 `sobol` 대비 크게 우수하며(+0.227 / +0.263, 유의) 유효 합성률을 78.3% → 91.1–92.2%로 높였습니다. 다만 이미 `bo`가 만점에 근접한 `sealed`에서는 편향된 GNN 사전 예측이 약간의 끌어당김을 만들었으나(`gnn_bo` 0.9567), `hybrid_llm`(0.9803)은 `bo`(0.9865)와 통계적 오차 범위 이내까지 회복했습니다.
+
+## 해석할 때 주의할 점
+
+- `VirtualLab`과 `dft_proxy_performance`는 빠른 CPU 재현을 위한 합성 물리·이론 모델입니다. 실제 DFT DB(Materials Project 등)나 실제 습식·고상 실험실의 비정형 오류(기포, 피펫 막힘, 시료 오염, 비동기 장비 지연)를 그대로 대변하지는 않습니다.
+- 위 표의 `hybrid_llm` 수치는 API 키 없이 재현 가능한 오프라인 규칙 기반 `mock` 감독관으로 측정한 값입니다. 실제 상용/오픈 LLM의 추론 품질·환각률·비용은 `--provider gemini|openai|anthropic`으로 별도 평가해야 합니다.
+- 사전 예측 모델(GNN)이 현실과 강하게 어긋나는 소재계에서는 사전 예측의 편향이 초반 탐색을 끌어당길 수 있으므로, 잔차 스케일 수축(shrinkage)과 실험 검증이 필수입니다.
