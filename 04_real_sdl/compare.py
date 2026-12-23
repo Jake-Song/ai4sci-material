@@ -14,6 +14,7 @@ def matched_rows(root, dataset, providers):
     groups = {}
     starts = {}
     prompts = {}
+    conditions = set()
     for provider in (None, *providers):
         directory = root / provider if provider else root
         for strategy in LLMS if provider else BASELINES:
@@ -26,6 +27,9 @@ def matched_rows(root, dataset, providers):
                     seed, dataset, digest, strategy, provider
                 ):
                     raise ValueError(f"Inconsistent metadata in {path}")
+                conditions.add((row.get("simulator"), json.dumps(row.get("settings"), sort_keys=True)))
+                if len(conditions) > 1:
+                    raise ValueError(f"Mixed experiment settings in {path}")
                 first = row["rounds"][0]["ids"]
                 if first != starts.setdefault(seed, first):
                     raise ValueError(f"Initial observations differ in {path}")
@@ -44,6 +48,8 @@ def dashboard_data(root):
     count = min(len(rows) for groups in paired.values() for rows in groups.values())
     datasets = {}
     for name, groups in paired.items():
+        if next(iter(groups.values()))[0].get("simulator"):
+            raise ValueError("Use the replay results for the empirical comparison dashboard")
         with (DATA / f"{name}.csv").open() as f:
             samples = list(csv.DictReader(f))
         ranking = sorted(samples, key=lambda r: -float(r["hours_85"]))
@@ -67,7 +73,9 @@ def dashboard_data(root):
 def report(root, providers):
     for name in ("drop", "spin"):
         groups = matched_rows(root, name, providers)
-        print(f"## {name}\n")
+        first = next(iter(groups.values()))[0]
+        label = f" · 모의 실험 ({first['simulator']})" if first.get("simulator") else ""
+        print(f"## {name}{label}\n")
         print("| CLI | 전략 | 시드 수 | 상위 3개 발견 횟수 | 평균 최고 T80 (h) | 평균 regret (h) | 평균 CLI 시간 (초/실험) |")
         print("|---|---|---:|---:|---:|---:|---:|")
         for (provider, strategy), rows in groups.items():
@@ -82,5 +90,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("outputs/real_sdl"))
     parser.add_argument("--providers", nargs="+", choices=PROVIDERS, default=PROVIDERS)
+    parser.add_argument("--baselines-only", action="store_true")
     args = parser.parse_args()
-    report(args.out, args.providers)
+    report(args.out, () if args.baselines_only else args.providers)

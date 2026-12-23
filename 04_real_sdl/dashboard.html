@@ -92,7 +92,7 @@ footer{margin:18px 0;color:var(--muted);font-size:12px}
 footer a{color:var(--green)}
 #notice{margin:25px 0}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}#summary{gap:8px}article{padding:12px}.score b{font-size:24px}.score{flex-wrap:wrap;gap:3px}.model{font-size:11px}}
-@media(max-width:750px){nav{gap:15px;height:55px}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
+@media(max-width:750px){nav{gap:11px;height:55px}.brand{font-size:0!important;gap:0!important}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
 @media(max-width:520px){
 .row{min-width:0;grid-template-columns:1fr 1.2fr 1.1fr 1fr .7fr;gap:4px;font-size:12px;padding:10px 8px}
 .row.head{font-size:11px}
@@ -104,7 +104,7 @@ footer a{color:var(--green)}
 </style>
 <header><nav>
 <div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
-<a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 실제 소재 실험</a></nav></header>
+<a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 실제 소재 실험</a><a href="/real/lab">가상 실험실</a></nav></header>
 <main>
 <div class="flex title">
 <div><h1>페로브스카이트 내구성 탐색</h1><p>64개 조성 중 12개를 선택해 85°C에서 가장 오래 견디는 박막을 찾습니다.</p></div>
@@ -199,6 +199,7 @@ function show(r,d){
     '<div class="numbers"><div><small>최고 T80 (h)</small><b>'+num(r.best)+'</b></div><div><small>격차 (h)</small><b>'+num(r.regret)+'</b></div><div><small>CLI 시간 (초)</small><b>'+(seconds(r)?num(seconds(r)):'–')+'</b></div></div>'+
     '<h3>라운드별 조성 ID와 T80 (h)</h3>'+rounds+
     '<div class="line rec"><strong>최종 추천 조성</strong><b>'+r.recommended.map(id=>'#'+Number(id)).join(' · ')+'</b></div>'+
+    '<a class="legend" style="color:var(--green)" href="/real/lab?method='+dataset+'&id='+Number(r.recommended[0])+'&seed='+Number(r.seed)+'">추천 1순위 조성 #'+Number(r.recommended[0])+' 가상 실험 →</a>'+
     '<p class="legend">초록색 칸은 64개 조성 중 상위 3개에 든 조성입니다.</p>';
 }
 async function refresh(){

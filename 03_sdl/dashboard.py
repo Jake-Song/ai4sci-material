@@ -31,6 +31,8 @@ TEMPLATE_PATH = ROOT_DIR / "dashboard.html"
 REAL_DIR = ROOT_DIR.parent / "04_real_sdl"
 sys.path.insert(0, str(REAL_DIR))
 from compare import dashboard_data
+from process_lab import Process, STAGES, simulate
+from replay import load as load_real_pool
 sys.path.pop(0)
 
 _SYSTEM_FIELD_CACHE: dict[str, dict[str, Any]] = {}
@@ -495,6 +497,25 @@ def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
                 return
             if parsed.path in ("/real", "/real/"):
                 self._send_html((REAL_DIR / "dashboard.html").read_text(encoding="utf-8"))
+                return
+            if parsed.path == "/real/lab":
+                self._send_html((REAL_DIR / "lab.html").read_text(encoding="utf-8"))
+                return
+            if parsed.path == "/api/real/lab":
+                try:
+                    params = dict(urllib.parse.parse_qsl(parsed.query, strict_parsing=True))
+                    method = params.pop("method")
+                    sample_id = int(params.pop("id"))
+                    stage = params.pop("stage")
+                    process = Process(method, **{key: int(value) for key, value in params.items()})
+                    if not 1 <= sample_id <= 64 or stage not in STAGES:
+                        raise ValueError("Invalid experiment")
+                    pool, target = load_real_pool(method)
+                    state = simulate(pool.recipe[sample_id-1], target[sample_id-1], sample_id, process, stage)
+                except (TypeError, KeyError, ValueError):
+                    self._send_json({"error": "공정 조건이나 조성 번호를 확인하세요."}, HTTPStatus.BAD_REQUEST)
+                    return
+                self._send_json(state)
                 return
             if parsed.path == "/api/real":
                 try:

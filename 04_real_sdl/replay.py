@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from process_lab import simulate
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "03_sdl"))
 from llm_agent import make_llm_backend
 from planners import HeteroscedasticGP, _expected_improvement
@@ -45,8 +47,11 @@ def load(name):
 
 
 class ReplayLab:
-    def __init__(self, target):
+    def __init__(self, target, pool=None, process=None):
         self._target = target
+        self.pool = pool
+        self.process = process
+        self.records = {}
         self.seen = {}
 
     def observe(self, batch):
@@ -56,7 +61,20 @@ class ReplayLab:
             type(i) is not int or not 0 <= i < len(self._target) or i in self.seen for i in batch
         ):
             raise ValueError("Expected four distinct untested indices")
-        self.seen.update((i, float(self._target[i])) for i in batch)
+        if self.process is None:
+            self.seen.update((i, float(self._target[i])) for i in batch)
+            return
+        measured = {i: simulate(self.pool.recipe[i], self._target[i], i+1, self.process) for i in batch}
+        self.records.update(measured)
+        self.seen.update((i, result["age"]["hours"]) for i, result in measured.items())
+
+    def evaluation_values(self):
+        if self.process is None:
+            return self._target
+        # Score against the same virtual process after all experimental decisions.
+        return np.array([self.seen[i] if i in self.seen else
+                         simulate(self.pool.recipe[i], ref, i+1, self.process)["age"]["hours"]
+                         for i, ref in enumerate(self._target)])
 
 
 def hot_scores(pool):
@@ -143,12 +161,12 @@ def request_batch(backend, pool, seen, available, scores, blind):
     raise ValueError(f"Invalid model output after three attempts: {calls}")
 
 
-def campaign(pool, target, strategy, seed, backend=None):
+def campaign(pool, target, strategy, seed, backend=None, *, process=None):
     if strategy not in BASELINES + LLMS:
         raise ValueError(strategy)
     if strategy in LLMS and backend is None:
         raise ValueError("LLM strategy requires a CLI backend")
-    lab = ReplayLab(target)
+    lab = ReplayLab(target, pool, process)
     order = np.random.default_rng(seed).permutation(len(target)).tolist()
     aliases = np.random.default_rng([seed, 1]).permutation(len(target)).tolist()
     trace = []
@@ -168,6 +186,15 @@ def campaign(pool, target, strategy, seed, backend=None):
         trace.append({"ids": [i+1 for i in batch], "hours": [lab.seen[i] for i in batch],
                       "best": max(lab.seen.values()), "calls": calls})
 
+        if process is not None:
+            trace[-1]["process"] = [{
+                "mix_error": lab.records[i]["mix"]["deviation"],
+                "thickness_nm": lab.records[i]["coat"]["mean_nm"],
+                "conversion": lab.records[i]["anneal"]["conversion"],
+                "damage": lab.records[i]["anneal"]["damage"],
+            } for i in batch]
+
+    target = lab.evaluation_values()
     top = sorted(lab.seen, key=lab.seen.get, reverse=True)[:3]
     peak = float(target.max())
     best = lab.seen[top[0]]

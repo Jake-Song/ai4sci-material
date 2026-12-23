@@ -2,10 +2,12 @@
 import argparse
 import hashlib
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
+from process_lab import MODEL_VERSION, Process
 from replay import BASELINES, DATA, LLMS, PROVIDERS, campaign, cli_backend, load
 
 
@@ -17,7 +19,7 @@ def next_seed(path, meta, strategy, limit):
         for seed, line in enumerate(f):
             row = json.loads(line)
             expected = dict(meta, seed=seed, strategy=strategy)
-            if seed >= limit or not expected.items() <= row.items():
+            if seed >= limit or row.get("simulator") != meta.get("simulator") or not expected.items() <= row.items():
                 raise ValueError(f"Incompatible previous results in {path}")
             count += 1
     return count
@@ -25,7 +27,9 @@ def next_seed(path, meta, strategy, limit):
 
 def run_group(args, provider=None):
     backend = cli_backend(provider) if provider else None
-    directory = args.out / provider if provider else args.out
+    simulated = getattr(args, "simulate", False)
+    root = args.out / "simulated" if simulated else args.out
+    directory = root / provider if provider else root
     directory.mkdir(parents=True, exist_ok=True)
     strategies = LLMS if backend else BASELINES
     limit = args.llm_seeds if backend else args.seeds
@@ -34,6 +38,11 @@ def run_group(args, provider=None):
         pool, target = load(name)
         digest = hashlib.sha256((DATA / f"{name}.csv").read_bytes()).hexdigest()
         meta = {"dataset": name, "csv_sha256": digest, "model": None}
+        if simulated:
+            config = asdict(Process(name, mix_minutes=args.mix_minutes, volume=args.volume,
+                                    rpm=args.rpm, temperature=args.temperature, minutes=args.minutes))
+            config.pop("seed")  # use the campaign seed
+            meta.update(simulator=MODEL_VERSION, settings=config)
         if backend:
             meta.update(provider=provider, model=backend.model, effort=backend.effort)
         for strategy in strategies:
@@ -46,7 +55,8 @@ def run_group(args, provider=None):
         for path, pool, target, strategy, meta, start in tasks:
             if seed < start:
                 continue
-            result = campaign(pool, target, strategy, seed, backend)
+            kwargs = {"process": Process(seed=seed, **meta["settings"])} if simulated else {}
+            result = campaign(pool, target, strategy, seed, backend, **kwargs)
             result.update(meta)
             with path.open("a" if args.resume or seed else "w") as f:
                 f.write(json.dumps(result, allow_nan=False) + "\n")
@@ -75,6 +85,12 @@ if __name__ == "__main__":
     parser.add_argument("--providers", nargs="+", choices=PROVIDERS, default=list(PROVIDERS))
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--only-llm", action="store_true")
+    parser.add_argument("--simulate", action="store_true", help="Run virtual fabrication under OUT/simulated")
+    parser.add_argument("--mix-minutes", type=int, default=10)
+    parser.add_argument("--volume", type=int, default=60)
+    parser.add_argument("--rpm", type=int, default=3000)
+    parser.add_argument("--temperature", type=int, default=110)
+    parser.add_argument("--minutes", type=int, default=20)
     args = parser.parse_args()
     if len(set(args.providers)) != len(args.providers):
         parser.error("Each provider may only appear once")

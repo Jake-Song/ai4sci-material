@@ -405,6 +405,14 @@ class CampaignAndPlannerTests(unittest.TestCase):
                     self.assertIn('href="/real"', html)
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/real", timeout=5) as resp:
                     self.assertIn("페로브스카이트", resp.read().decode("utf-8"))
+                lab_url = f"http://127.0.0.1:{port}/api/real/lab?method=spin&id=46"
+                with urllib.request.urlopen(lab_url + "&stage=mix", timeout=5) as resp:
+                    self.assertEqual(list(json.load(resp)), ["mix"])
+                with urllib.request.urlopen(lab_url + "&stage=age", timeout=5) as resp:
+                    self.assertGreater(json.load(resp)["age"]["hours"], 0)
+                with self.assertRaises(urllib.error.HTTPError) as invalid:
+                    urllib.request.urlopen(lab_url + "&stage=coat&rpm=0", timeout=5)
+                self.assertEqual(invalid.exception.code, 400)
                 with self.assertRaises(urllib.error.HTTPError) as missing:
                     urllib.request.urlopen(f"http://127.0.0.1:{port}/api/real", timeout=5)
                 self.assertEqual(missing.exception.code, 404)
