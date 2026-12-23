@@ -645,6 +645,7 @@ class ResidualGNNBOPlanner(ConstrainedBOPlanner):
         calibration_interval: int | None = 7,
         pool_size: int = 450,
         name: str = "gnn_bo",
+        hypothesis_author: Any | None = None,
     ) -> None:
         super().__init__(
             seed=seed,
@@ -655,6 +656,18 @@ class ResidualGNNBOPlanner(ConstrainedBOPlanner):
         )
         self.system_key = system_key
         self.gnn: GNNPriorModel = get_gnn_prior(system_key)
+        self.hypothesis_author = hypothesis_author
+
+    def _finalize_action(
+        self,
+        action: Action,
+        history: list[dict[str, Any]],
+        status: LabStatus,
+        surrogate_meta: dict[str, Any],
+    ) -> Action:
+        if self.hypothesis_author is None:
+            return action
+        return self.hypothesis_author.author(action, history, status, surrogate_meta)
 
     def _fit_residual_gp(
         self,
@@ -763,42 +776,64 @@ class ResidualGNNBOPlanner(ConstrainedBOPlanner):
         data = extract_debiased_dataset(history)
 
         if self._should_calibrate(status, data):
-            return [
-                Action(
-                    kind="calibrate",
-                    hypothesis="Reset accumulated sensor drift before it creates false optima",
-                    rationale=(
-                        f"runs_since_calibration={status.runs_since_calibration}, "
-                        f"est_drift_rate={data['est_drift_rate']:.3f}/run"
-                    ),
-                    risk="Spends 2 cost units without sampling a new recipe",
-                )
-            ]
+            act = Action(kind="calibrate")
+            meta = {
+                "stage": "calibrate",
+                "runs_since_calibration": status.runs_since_calibration,
+                "est_drift_rate": round(float(data["est_drift_rate"]), 4),
+            }
+            return [self._finalize_action(act, history, status, meta)]
 
         # Warm-up: first half Sobol (coverage), second half GNN-screened diverse high-prior regions
         n_seen = len(data["x_all"])
         if n_seen < self.warmup_runs or len(data["x_ok"]) < 3:
             if n_seen < max(3, self.warmup_runs // 2):
-                return super().propose(history, status, batch_size=batch_size)
+                actions: list[Action] = []
+                rem = status.budget_remaining
+                for _ in range(batch_size * 25):
+                    if len(actions) >= batch_size:
+                        break
+                    u = self.sobol.draw(1).squeeze(0).tolist()
+                    rec = unit_to_simplex_recipe(u, "fast")
+                    if is_recipe_safe(rec) and _can_afford_recipe(rec, status) and ACTION_COSTS["fast"] <= rem + 1e-9:
+                        gnn_score = float(self.gnn.predict_recipes([rec])[0])
+                        act = self._finalize_action(
+                            Action(kind="experiment", recipe=rec),
+                            history,
+                            status,
+                            {
+                                "stage": "sobol_warmup",
+                                "warmup_index": n_seen + len(actions) + 1,
+                                "warmup_total": self.warmup_runs,
+                                "gnn_prior": round(gnn_score, 4),
+                            },
+                        )
+                        actions.append(act)
+                        rem -= ACTION_COSTS["fast"]
+                return actions
+
             picks = self.top_gnn_prior_candidates(status, top_k=batch_size, exclude_vecs=data["x_all"])
-            actions: list[Action] = []
+            actions = []
             rem = status.budget_remaining
             for item in picks:
-                rec: Recipe = item["recipe"]
+                rec = item["recipe"]
                 if ACTION_COSTS[rec.fidelity] <= rem + 1e-9:
-                    actions.append(
-                        Action(
-                            kind="experiment",
-                            recipe=rec,
-                            hypothesis="GNN-guided warmup in high-prior chemical basin",
-                            rationale=f"gnn_prior={item['gnn_prior']:.3f} (Sim-to-Real verification)",
-                            risk="GNN prior may have Sim-to-Real bias or miss failure boundary",
-                        )
+                    act = self._finalize_action(
+                        Action(kind="experiment", recipe=rec),
+                        history,
+                        status,
+                        {
+                            "stage": "gnn_warmup",
+                            "gnn_prior": round(float(item["gnn_prior"]), 4),
+                            "warmup_index": n_seen + len(actions) + 1,
+                            "warmup_total": self.warmup_runs,
+                        },
                     )
+                    actions.append(act)
                     rem -= ACTION_COSTS[rec.fidelity]
             if actions:
                 return actions
-            return super().propose(history, status, batch_size=batch_size)
+            return []
 
         # Final precise confirmation using Residual GNN+GP posterior LCB
         if 4.0 <= status.budget_remaining <= 5.5:
@@ -816,18 +851,19 @@ class ResidualGNNBOPlanner(ConstrainedBOPlanner):
                 base = pool[int(idx)]
                 rec = Recipe(base.x_a, base.x_b, base.x_c, base.temperature, base.hold_time, "precise")
                 if is_recipe_safe(rec) and _can_afford_recipe(rec, status):
-                    return [
-                        Action(
-                            kind="experiment",
-                            recipe=rec,
-                            hypothesis="Confirm top Residual GNN+GP candidate with precise measurement",
-                            rationale=(
-                                f"pred={mean[int(idx)]:.3f}±{std[int(idx)]:.3f}, "
-                                f"gnn={prior_raw[int(idx)]:.3f}, P(feas)={p_feas[int(idx)]:.2f}"
-                            ),
-                            risk="Final 4-cost verification",
-                        )
-                    ]
+                    act = self._finalize_action(
+                        Action(kind="experiment", recipe=rec),
+                        history,
+                        status,
+                        {
+                            "stage": "final_precise_confirmation",
+                            "pred_mean": round(float(mean[int(idx)]), 4),
+                            "pred_std": round(float(std[int(idx)]), 4),
+                            "gnn_prior": round(float(prior_raw[int(idx)]), 4),
+                            "p_feasible": round(float(p_feas[int(idx)]), 4),
+                        },
+                    )
+                    return [act]
 
         recs = self.recommend_candidates(history, status, top_k=max(batch_size, 3))
         actions = []
@@ -850,27 +886,35 @@ class ResidualGNNBOPlanner(ConstrainedBOPlanner):
             if not _can_afford_recipe(rec, status) or ACTION_COSTS[fidelity] > rem + 1e-9:
                 rec = Recipe(base.x_a, base.x_b, base.x_c, base.temperature, base.hold_time, "fast")
             if _can_afford_recipe(rec, status) and ACTION_COSTS[rec.fidelity] <= rem + 1e-9:
-                actions.append(
-                    Action(
-                        kind="experiment",
-                        recipe=rec,
-                        hypothesis="Optimize Sim-to-Real residual over GNN prior",
-                        rationale=(
-                            f"pred={item['pred_mean']:.3f}±{item['pred_std']:.3f}, "
-                            f"gnn={item['gnn_prior']:.3f} (a={item['prior_scale']:.2f}), "
-                            f"P(feas)={item['p_feasible']:.2f}, cEI={item['cei']:.4f}"
-                        ),
-                        risk=(
-                            "Near failure boundary" if item["p_feasible"] < 0.75
-                            else "Possible Sim-to-Real residual shift"
-                        ),
-                    )
+                act = self._finalize_action(
+                    Action(kind="experiment", recipe=rec),
+                    history,
+                    status,
+                    {
+                        "stage": "residual_gnn_bo",
+                        "pred_mean": round(float(item["pred_mean"]), 4),
+                        "pred_std": round(float(item["pred_std"]), 4),
+                        "gnn_prior": round(float(item["gnn_prior"]), 4),
+                        "prior_scale": round(float(item["prior_scale"]), 3),
+                        "p_feasible": round(float(item["p_feasible"]), 4),
+                        "cei": round(float(item["cei"]), 5),
+                        "best_pred": round(float(item["best_pred"]), 4),
+                    },
                 )
+                actions.append(act)
                 rem -= ACTION_COSTS[rec.fidelity]
         return actions
 
 
-def make_planner(name: str, seed: int = 0, system_key: str = "search") -> Planner:
+def make_planner(
+    name: str,
+    seed: int = 0,
+    system_key: str = "search",
+    hypothesis_provider: str | None = None,
+    effort: str = "low",
+    model: str | None = None,
+    trace_path: Any | None = None,
+) -> Planner:
     if name == "random":
         return RandomPlanner(seed=seed)
     if name == "sobol":
@@ -880,15 +924,42 @@ def make_planner(name: str, seed: int = 0, system_key: str = "search") -> Planne
     if name == "bo_uncalibrated":
         return ConstrainedBOPlanner(seed=seed, calibration_interval=None, name="bo_uncalibrated")
     if name == "gnn_bo":
-        return ResidualGNNBOPlanner(system_key=system_key, seed=seed, calibration_interval=7, name="gnn_bo")
+        author = None
+        if hypothesis_provider and hypothesis_provider != "none":
+            from llm_agent import HYPOTHESIS_JSON_SCHEMA, LLMHypothesisAuthor, make_llm_backend
+
+            backend = make_llm_backend(
+                provider=hypothesis_provider,
+                model=model,
+                effort=effort,
+                seed=seed,
+                json_schema=HYPOTHESIS_JSON_SCHEMA,
+            )
+            author = LLMHypothesisAuthor(backend=backend, trace_path=trace_path)
+        return ResidualGNNBOPlanner(
+            system_key=system_key,
+            seed=seed,
+            calibration_interval=7,
+            name="gnn_bo",
+            hypothesis_author=author,
+        )
     if name == "hybrid_llm":
         from llm_agent import HybridLLMPlanner
 
-        return HybridLLMPlanner(system_key=system_key, seed=seed, provider="mock")
-    if name == "hybrid_agy":
+        return HybridLLMPlanner(system_key=system_key, seed=seed, provider="mock", trace_path=trace_path)
+    if name in ("hybrid_agy", "hybrid_claude", "hybrid_codex"):
         from llm_agent import HybridLLMPlanner
 
-        return HybridLLMPlanner(system_key=system_key, seed=seed, provider="agy")
+        provider = name.split("_", 1)[1]
+        return HybridLLMPlanner(
+            system_key=system_key,
+            seed=seed,
+            provider=provider,
+            model=model,
+            effort=effort,
+            trace_path=trace_path,
+        )
     raise ValueError(
-        f"Unknown planner: {name!r}. Choose from random, sobol, bo, bo_uncalibrated, gnn_bo, hybrid_llm, hybrid_agy."
+        f"Unknown planner: {name!r}. Choose from random, sobol, bo, bo_uncalibrated, "
+        "gnn_bo, hybrid_llm, hybrid_agy, hybrid_claude, hybrid_codex."
     )

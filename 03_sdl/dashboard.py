@@ -10,6 +10,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
+import sys
+import time
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +22,7 @@ from typing import Any
 
 from benchmark import _build_ternary_field
 from lab import SYSTEMS, estimate_system_optimum
+from llm_agent import CLI_MODEL_PRESETS
 from orchestrator import summarize_campaign
 from schema import Observation
 
@@ -106,6 +111,8 @@ def discover_campaigns(root: Path) -> list[dict[str, Any]]:
             (cand / "ledger.jsonl").stat().st_mtime,
             (cand / "state.json").stat().st_mtime,
         )
+        executed_count = len(ok_vals) + failed_count
+        valid_yield = (len(ok_vals) / executed_count) if executed_count else 0.0
         items.append({
             "id": rel_id,
             "planner": meta.get("planner", "unknown"),
@@ -114,6 +121,7 @@ def discover_campaigns(root: Path) -> list[dict[str, Any]]:
             "steps": len(ledger_rows),
             "ok_count": len(ok_vals),
             "failed_count": failed_count,
+            "valid_yield": round(valid_yield, 6),
             "budget_spent": round(budget_spent, 2),
             "budget_total": round(budget_total, 2),
             "best_measured": round(max(ok_vals), 4) if ok_vals else None,
@@ -123,7 +131,15 @@ def discover_campaigns(root: Path) -> list[dict[str, Any]]:
             "mtime": mtime,
         })
 
-    items.sort(key=lambda item: item["mtime"], reverse=True)
+    items.sort(
+        key=lambda item: (
+            item["valid_yield"],
+            item["recommended_true_value"] if item["recommended_true_value"] is not None else -1.0,
+            item["best_measured"] if item["best_measured"] is not None else -1.0,
+            item["mtime"],
+        ),
+        reverse=True,
+    )
     return items
 
 
@@ -247,6 +263,207 @@ def load_campaign_payload(root: Path, campaign_id: str, reveal_oracle: bool = Fa
     }
 
 
+def launch_campaign_process(root: Path, payload: dict[str, Any]) -> dict[str, Any]:
+    """Spawn a new SDL campaign subprocess in the background under `root`."""
+    provider = str(payload.get("provider", "agy"))
+    if provider not in CLI_MODEL_PRESETS:
+        raise ValueError(f"Unsupported provider {provider!r}. Choose from {list(CLI_MODEL_PRESETS)}")
+    mode = str(payload.get("mode", "gnn_bo"))
+    if mode not in ("gnn_bo", "hybrid"):
+        raise ValueError("mode must be 'gnn_bo' (BO decision + LLM hypothesis) or 'hybrid' (LLM decision)")
+    effort = str(payload.get("effort", CLI_MODEL_PRESETS[provider]["effort"]))
+    if effort not in ("none", "low", "medium", "high", "xhigh", "max"):
+        raise ValueError(f"Unsupported effort: {effort!r}")
+    system_key = str(payload.get("system", "search"))
+    if system_key not in SYSTEMS:
+        raise ValueError(f"Unsupported system: {system_key!r}")
+    budget = float(payload.get("budget", 25.0))
+    if not (4.0 <= budget <= 120.0):
+        raise ValueError("budget must be between 4 and 120")
+    seed = int(payload.get("seed", 42))
+    if payload.get("model"):
+        model = str(payload["model"])
+    elif provider == "agy" and effort in ("low", "medium", "high", "xhigh"):
+        model = f"gemini-4-neon-{effort}"
+    else:
+        model = CLI_MODEL_PRESETS[provider]["model"]
+
+    stamp = time.strftime("%H%M%S")
+    prefix = "gnn_bo" if mode == "gnn_bo" else "hybrid"
+    sweep_id = f"effort_{effort}"
+    cid = f"{sweep_id}/{prefix}_{provider}_{effort}_s{seed}_{stamp}"
+    out_dir = (root.resolve() / cid).resolve()
+    if not out_dir.is_relative_to(root.resolve()):
+        raise ValueError("Invalid output path")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    names = _load_sweep_names(root)
+    if sweep_id not in names:
+        names[sweep_id] = f"effort {effort}"
+        _save_sweep_names(root, names)
+
+    if mode == "gnn_bo":
+        cmd = [
+            sys.executable,
+            str(ROOT_DIR / "orchestrator.py"),
+            "run",
+            str(out_dir),
+            "--planner",
+            "gnn_bo",
+            "--hypothesis-provider",
+            provider,
+            "--model",
+            model,
+            "--effort",
+            effort,
+            "--system",
+            system_key,
+            "--seed",
+            str(seed),
+            "--budget",
+            str(budget),
+        ]
+    else:
+        cmd = [
+            sys.executable,
+            str(ROOT_DIR / "llm_agent.py"),
+            str(out_dir),
+            "--provider",
+            provider,
+            "--model",
+            model,
+            "--effort",
+            effort,
+            "--system",
+            system_key,
+            "--seed",
+            str(seed),
+            "--budget",
+            str(budget),
+        ]
+
+    root.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir.parent / f".{out_dir.name}.log"
+    log_file = log_path.open("w", encoding="utf-8")
+    proc = subprocess.Popen(cmd, stdout=log_file, stderr=subprocess.STDOUT)
+    return {
+        "id": cid,
+        "pid": proc.pid,
+        "provider": provider,
+        "model": model,
+        "effort": effort,
+        "mode": mode,
+        "system": system_key,
+        "budget": budget,
+        "seed": seed,
+    }
+
+
+def _load_sweep_names(root: Path) -> dict[str, str]:
+    meta_path = root.resolve() / "sweeps.json"
+    if not meta_path.exists():
+        return {}
+    try:
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_sweep_names(root: Path, names: dict[str, str]) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    (root.resolve() / "sweeps.json").write_text(
+        json.dumps(names, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def discover_sweeps(root: Path, campaigns: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Group campaigns by their top-level sweep directory under `root`."""
+    items = discover_campaigns(root) if campaigns is None else campaigns
+    custom_names = _load_sweep_names(root)
+    groups: dict[str, list[dict[str, Any]]] = {}
+
+    for item in items:
+        cid = str(item["id"])
+        parts = Path(cid).parts
+        sweep_id = parts[0] if len(parts) > 1 else "_default"
+        groups.setdefault(sweep_id, []).append(item)
+
+    sweeps: list[dict[str, Any]] = []
+    for sweep_id, members in groups.items():
+        default_name = "기타 실험" if sweep_id == "_default" else sweep_id.replace("_", " ")
+        name = custom_names.get(sweep_id, default_name)
+        done_count = sum(1 for m in members if m["finished"])
+        best_true_vals = [float(m["recommended_true_value"]) for m in members if m["recommended_true_value"] is not None]
+        best_yield = max((float(m["valid_yield"]) for m in members), default=0.0)
+        sweeps.append({
+            "sweep_id": sweep_id,
+            "name": name,
+            "count": len(members),
+            "done_count": done_count,
+            "running_count": len(members) - done_count,
+            "best_true": round(max(best_true_vals), 4) if best_true_vals else None,
+            "best_yield": round(best_yield, 6),
+            "deletable": sweep_id != "_default",
+            "campaigns": members,
+        })
+
+    sweeps.sort(key=lambda s: (s["sweep_id"] == "_default", s["name"].lower()))
+    return sweeps
+
+
+def rename_sweep(root: Path, sweep_id: str, new_name: str) -> dict[str, str]:
+    """Update the display name of a sweep in `sweeps.json`."""
+    cleaned = new_name.strip()
+    if not sweep_id or not cleaned:
+        raise ValueError("sweep_id and non-empty name are required")
+    if len(cleaned) > 80:
+        raise ValueError("Sweep name must be <= 80 characters")
+    if sweep_id != "_default":
+        root_resolved = root.resolve()
+        target = (root_resolved / sweep_id).resolve()
+        if target == root_resolved or not target.is_relative_to(root_resolved) or not target.is_dir():
+            raise FileNotFoundError(f"Sweep not found: {sweep_id}")
+    names = _load_sweep_names(root)
+    names[sweep_id] = cleaned
+    _save_sweep_names(root, names)
+    return {"sweep_id": sweep_id, "name": cleaned}
+
+
+def delete_sweep_dir(root: Path, sweep_id: str) -> str:
+    """Safely delete an entire sweep directory (and its metadata entry) inside `root`."""
+    if not sweep_id or sweep_id in (".", "_default"):
+        raise ValueError("Cannot delete default or root directory")
+    root_resolved = root.resolve()
+    target = (root_resolved / sweep_id).resolve()
+    if target == root_resolved or not target.is_relative_to(root_resolved):
+        raise ValueError("Invalid sweep path outside root")
+    if not target.is_dir():
+        raise FileNotFoundError(f"Sweep not found: {sweep_id}")
+    shutil.rmtree(target)
+    names = _load_sweep_names(root)
+    if sweep_id in names:
+        names.pop(sweep_id, None)
+        _save_sweep_names(root, names)
+    return sweep_id
+
+
+def delete_campaign_dir(root: Path, campaign_id: str) -> str:
+    """Safely delete one SDL campaign directory inside `root`."""
+    if not campaign_id or campaign_id == ".":
+        raise ValueError("Cannot delete root directory")
+    root_resolved = root.resolve()
+    target = (root_resolved / campaign_id).resolve()
+    if target == root_resolved or not target.is_relative_to(root_resolved):
+        raise ValueError("Invalid campaign path outside root")
+    if not (target / "state.json").exists():
+        raise FileNotFoundError(f"Campaign not found: {campaign_id}")
+    shutil.rmtree(target)
+    log_path = root_resolved / f".{target.name}.log"
+    if log_path.exists():
+        log_path.unlink(missing_ok=True)
+    return campaign_id
+
+
 def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
     class DashboardHandler(BaseHTTPRequestHandler):
         def _send_json(self, data: Any, status: int = HTTPStatus.OK) -> None:
@@ -272,8 +489,16 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
             if parsed.path in ("/", "/index.html"):
                 self._send_html(TEMPLATE_PATH.read_text(encoding="utf-8"))
                 return
+            if parsed.path == "/api/presets":
+                self._send_json({"presets": CLI_MODEL_PRESETS, "systems": list(SYSTEMS)})
+                return
             if parsed.path == "/api/campaigns":
-                self._send_json({"root": str(root.resolve()), "campaigns": discover_campaigns(root)})
+                campaigns = discover_campaigns(root)
+                self._send_json({
+                    "root": str(root.resolve()),
+                    "campaigns": campaigns,
+                    "sweeps": discover_sweeps(root, campaigns),
+                })
                 return
             if parsed.path == "/api/campaign":
                 params = urllib.parse.parse_qs(parsed.query)
@@ -290,6 +515,68 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
                 self._send_json(payload)
                 return
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path != "/api/launch":
+                self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                payload = json.loads(raw)
+                launched = launch_campaign_process(root, payload)
+            except (ValueError, json.JSONDecodeError) as err:
+                self._send_json({"error": str(err)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(launched, status=HTTPStatus.ACCEPTED)
+
+        def do_PATCH(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path != "/api/sweep":
+                self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                payload = json.loads(raw)
+                updated = rename_sweep(root, str(payload.get("sweep_id", "")), str(payload.get("name", "")))
+            except (ValueError, json.JSONDecodeError) as err:
+                self._send_json({"error": str(err)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            except FileNotFoundError as err:
+                self._send_json({"error": str(err)}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_json(updated)
+
+        def do_DELETE(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed.query)
+            if parsed.path == "/api/sweep":
+                sid = (params.get("id") or [""])[0]
+                try:
+                    deleted = delete_sweep_dir(root, sid)
+                except ValueError as err:
+                    self._send_json({"error": str(err)}, status=HTTPStatus.BAD_REQUEST)
+                    return
+                except FileNotFoundError as err:
+                    self._send_json({"error": str(err)}, status=HTTPStatus.NOT_FOUND)
+                    return
+                self._send_json({"deleted": deleted})
+                return
+            if parsed.path != "/api/campaign":
+                self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            cid = (params.get("id") or [""])[0]
+            try:
+                deleted = delete_campaign_dir(root, cid)
+            except ValueError as err:
+                self._send_json({"error": str(err)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            except FileNotFoundError as err:
+                self._send_json({"error": str(err)}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_json({"deleted": deleted})
 
         def log_message(self, format: str, *args: Any) -> None:
             return

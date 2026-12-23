@@ -290,6 +290,9 @@ class Campaign:
         batch_size: int = 1,
         max_rounds: int = 120,
         system_optimum: float | None = None,
+        hypothesis_provider: str | None = None,
+        effort: str = "low",
+        model: str | None = None,
     ) -> dict[str, Any]:
         """Run a full closed-loop campaign with a built-in planner."""
         self.start(
@@ -299,7 +302,20 @@ class Campaign:
             planner_name=planner_name,
             batch_size=batch_size,
         )
-        planner = make_planner(planner_name, seed=seed, system_key=system_key)
+        trace_path = (
+            self.out / "llm_trace.jsonl"
+            if (hypothesis_provider and hypothesis_provider != "none") or planner_name.startswith("hybrid_")
+            else None
+        )
+        planner = make_planner(
+            planner_name,
+            seed=seed,
+            system_key=system_key,
+            hypothesis_provider=hypothesis_provider,
+            effort=effort,
+            model=model,
+            trace_path=trace_path,
+        )
         for _ in range(max_rounds):
             _, lab = self.load_meta_and_lab()
             status = lab.status()
@@ -431,13 +447,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("run_dir", type=Path)
     p_run.add_argument(
         "--planner",
-        choices=("random", "sobol", "bo", "bo_uncalibrated", "gnn_bo", "hybrid_llm", "hybrid_agy"),
+        choices=(
+            "random",
+            "sobol",
+            "bo",
+            "bo_uncalibrated",
+            "gnn_bo",
+            "hybrid_llm",
+            "hybrid_agy",
+            "hybrid_claude",
+            "hybrid_codex",
+        ),
         default="gnn_bo",
     )
     p_run.add_argument("--system", choices=list(SYSTEMS), default="search")
     p_run.add_argument("--seed", type=int, default=42)
     p_run.add_argument("--budget", type=float, default=DEFAULT_BUDGET)
     p_run.add_argument("--batch", type=int, default=1)
+    p_run.add_argument(
+        "--hypothesis-provider",
+        choices=("none", "agy", "claude", "codex", "openai", "gemini", "anthropic"),
+        default="none",
+        help="Optional LLM backend to author scientific hypotheses for gnn_bo steps",
+    )
+    p_run.add_argument("--effort", choices=("none", "low", "medium", "high", "xhigh", "max"), default="low")
+    p_run.add_argument("--model", default=None)
 
     return parser
 
@@ -497,6 +531,9 @@ def main(argv: list[str] | None = None) -> None:
             seed=args.seed,
             budget=args.budget,
             batch_size=args.batch,
+            hypothesis_provider=None if args.hypothesis_provider == "none" else args.hypothesis_provider,
+            effort=args.effort,
+            model=args.model,
         )
         print(json.dumps({k: v for k, v in summary.items() if k != "cost_curve"}, indent=2))
         return

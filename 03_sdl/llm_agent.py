@@ -63,19 +63,52 @@ For "calibrate", omit or set "recipe": null. For "bo_candidate"/"gnn_candidate",
 "candidate_rank" (1-indexed) and the chosen "recipe" fields."""
 
 
+HYPOTHESIS_SYSTEM_PROMPT = """You are the scientific hypothesis author for a Self-Driving Lab (SDL).
+Layer 1 (GNN prior) and Layer 2 (Residual GP-BO) have selected the next laboratory action.
+Given the public experiment ledger (no hidden ground truth), live lab status, the selected action,
+and the surrogate statistics, write a clear, concise, falsifiable scientific explanation in Korean:
+- hypothesis: what physical/experimental outcome is expected from this specific recipe or calibration
+- rationale: why this choice makes sense compared to previous ledger outcomes and surrogate metrics
+- risk: main experimental or modeling risk (noise, failure boundary, Sim-to-Real bias, drift, or cost)
+
+Respond ONLY with a valid JSON object:
+{"hypothesis": "...", "rationale": "...", "risk": "..."}"""
+
+HYPOTHESIS_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["hypothesis", "rationale", "risk"],
+    "properties": {
+        "hypothesis": {"type": "string"},
+        "rationale": {"type": "string"},
+        "risk": {"type": "string"},
+    },
+}
+
 DECISION_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
-    "required": ["action", "choice_mode", "hypothesis", "rationale", "risk"],
+    "additionalProperties": False,
+    "required": [
+        "action",
+        "choice_mode",
+        "candidate_rank",
+        "fidelity",
+        "recipe",
+        "hypothesis",
+        "rationale",
+        "risk",
+    ],
     "properties": {
         "action": {"type": "string", "enum": ["experiment", "calibrate"]},
         "choice_mode": {
             "type": "string",
             "enum": ["bo_candidate", "gnn_candidate", "custom_recipe", "calibrate"],
         },
-        "candidate_rank": {"type": "integer", "minimum": 1},
-        "fidelity": {"type": "string", "enum": ["fast", "precise"]},
+        "candidate_rank": {"type": ["integer", "null"], "minimum": 1},
+        "fidelity": {"type": ["string", "null"], "enum": ["fast", "precise", None]},
         "recipe": {
             "type": ["object", "null"],
+            "additionalProperties": False,
             "properties": {
                 "x_a": {"type": "number"},
                 "x_b": {"type": "number"},
@@ -90,6 +123,37 @@ DECISION_JSON_SCHEMA: dict[str, Any] = {
         "risk": {"type": "string"},
     },
 }
+
+CLI_MODEL_PRESETS: dict[str, dict[str, str]] = {
+    "agy": {
+        "bin": "agy",
+        "model": "gemini-4-neon-low",
+        "effort": "low",
+        "label": "agy (Neon, low)",
+    },
+    "claude": {
+        "bin": "claude",
+        "model": "claude-opus-5-6",
+        "effort": "low",
+        "label": "claude (Opus 5.6, low)",
+    },
+    "codex": {
+        "bin": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "low",
+        "label": "codex (Astra 6.3, low)",
+    },
+}
+
+
+def _resolve_cli_bin(name: str) -> str:
+    found = shutil.which(name)
+    if found:
+        return found
+    for candidate in (Path.home() / ".local" / "bin" / name,):
+        if candidate.exists():
+            return str(candidate)
+    raise FileNotFoundError(f"CLI binary {name!r} not found in PATH or ~/.local/bin.")
 
 
 class LLMBackend(Protocol):
@@ -112,18 +176,19 @@ class AgyCLIBackend:
         agy_bin: str = "agy",
         timeout_seconds: int = 90,
         use_json_schema: bool = True,
+        json_schema: dict[str, Any] | None = None,
     ) -> None:
         self.provider = "agy"
-        self.model = model
-        self.effort = effort
-        self.agy_bin = agy_bin
+        self.effort = effort or CLI_MODEL_PRESETS["agy"]["effort"]
+        if model is None and self.effort in ("low", "medium", "high", "xhigh"):
+            self.model = f"gemini-4-neon-{self.effort}"
+        else:
+            self.model = model or CLI_MODEL_PRESETS["agy"]["model"]
+        self.agy_bin = _resolve_cli_bin(agy_bin)
         self.timeout_seconds = int(timeout_seconds)
         self.use_json_schema = use_json_schema
+        self.json_schema = DECISION_JSON_SCHEMA if json_schema is None else json_schema
         self.last_metadata: dict[str, Any] = {}
-        if shutil.which(self.agy_bin) is None:
-            raise FileNotFoundError(
-                f"Antigravity CLI {self.agy_bin!r} not found in PATH. Install `agy` or pass --agy-bin."
-            )
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         prompt = (
@@ -147,7 +212,7 @@ class AgyCLIBackend:
         if self.effort:
             cmd.extend(["--effort", self.effort])
         if self.use_json_schema:
-            cmd.extend(["--json-schema", json.dumps(DECISION_JSON_SCHEMA, separators=(",", ":"))])
+            cmd.extend(["--json-schema", json.dumps(self.json_schema, separators=(",", ":"))])
 
         with tempfile.TemporaryDirectory(prefix="sdl_agy_isolated_") as tmp_dir:
             done = subprocess.run(
@@ -168,6 +233,8 @@ class AgyCLIBackend:
         if envelope.get("status") not in (None, "SUCCESS"):
             raise RuntimeError(f"agy CLI status={envelope.get('status')}: {envelope}")
         self.last_metadata = {
+            "model": self.model,
+            "effort": self.effort,
             "conversation_id": envelope.get("conversation_id"),
             "duration_seconds": envelope.get("duration_seconds"),
             "usage": envelope.get("usage"),
@@ -177,6 +244,206 @@ class AgyCLIBackend:
             return out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)
         resp = envelope.get("response", "")
         return resp if isinstance(resp, str) else json.dumps(resp, ensure_ascii=False)
+
+
+class ClaudeCLIBackend:
+    """Runs Claude Code CLI (`claude -p`) non-interactively using subscription login (Opus 5.6, low).
+
+    Strips `ANTHROPIC_API_KEY` from the subprocess environment so Claude Code uses the local
+    subscription auth, disables all tools (`--tools ""`), and runs in an isolated empty temp dir.
+    """
+
+    def __init__(
+        self,
+        model: str | None = None,
+        effort: str | None = "low",
+        claude_bin: str = "claude",
+        timeout_seconds: int = 90,
+        use_json_schema: bool = True,
+        json_schema: dict[str, Any] | None = None,
+    ) -> None:
+        self.provider = "claude"
+        self.model = model or CLI_MODEL_PRESETS["claude"]["model"]
+        self.effort = effort or CLI_MODEL_PRESETS["claude"]["effort"]
+        self.claude_bin = _resolve_cli_bin(claude_bin)
+        self.timeout_seconds = int(timeout_seconds)
+        self.use_json_schema = use_json_schema
+        self.json_schema = DECISION_JSON_SCHEMA if json_schema is None else json_schema
+        self.last_metadata: dict[str, Any] = {}
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        prompt = (
+            "IMPORTANT: Do NOT call any tools or read any files. "
+            "Base your response strictly on the JSON context below and return ONLY the JSON object.\n\n"
+            f"Context JSON:\n{user_prompt}"
+        )
+        cmd = [
+            self.claude_bin,
+            "-p",
+            prompt,
+            "--model",
+            self.model,
+            "--effort",
+            self.effort,
+            "--output-format",
+            "json",
+            "--system-prompt",
+            system_prompt,
+            "--tools",
+            "",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+        ]
+        if self.use_json_schema:
+            cmd.extend(["--json-schema", json.dumps(self.json_schema, separators=(",", ":"))])
+
+        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+        with tempfile.TemporaryDirectory(prefix="sdl_claude_isolated_") as tmp_dir:
+            done = subprocess.run(
+                cmd,
+                cwd=tmp_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_seconds + 20,
+            )
+        if done.returncode != 0:
+            err = (done.stderr or done.stdout).strip()[-500:]
+            raise RuntimeError(f"claude CLI failed (exit {done.returncode}): {err}")
+
+        lines = [line.strip() for line in done.stdout.splitlines() if line.strip().startswith("{")]
+        if not lines:
+            raise RuntimeError(f"claude CLI returned no JSON envelope: {done.stdout[:300]}")
+        envelope = json.loads(lines[-1])
+        if envelope.get("is_error"):
+            raise RuntimeError(f"claude CLI error: {envelope.get('result')}")
+
+        duration_ms = envelope.get("duration_ms")
+        self.last_metadata = {
+            "model": self.model,
+            "effort": self.effort,
+            "session_id": envelope.get("session_id"),
+            "duration_seconds": round(float(duration_ms) / 1000.0, 3) if duration_ms is not None else None,
+            "usage": envelope.get("usage"),
+        }
+        if "structured_output" in envelope and envelope["structured_output"] is not None:
+            out = envelope["structured_output"]
+            return out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)
+        resp = envelope.get("result", "")
+        return resp if isinstance(resp, str) else json.dumps(resp, ensure_ascii=False)
+
+
+class CodexCLIBackend:
+    """Runs Codex CLI (`codex exec`) non-interactively (Astra 6.3, low) in an isolated temp dir."""
+
+    def __init__(
+        self,
+        model: str | None = None,
+        effort: str | None = "low",
+        codex_bin: str = "codex",
+        timeout_seconds: int = 90,
+        use_json_schema: bool = True,
+        json_schema: dict[str, Any] | None = None,
+    ) -> None:
+        self.provider = "codex"
+        self.model = model or CLI_MODEL_PRESETS["codex"]["model"]
+        self.effort = effort or CLI_MODEL_PRESETS["codex"]["effort"]
+        self.codex_bin = _resolve_cli_bin(codex_bin)
+        self.timeout_seconds = int(timeout_seconds)
+        self.use_json_schema = use_json_schema
+        self.json_schema = DECISION_JSON_SCHEMA if json_schema is None else json_schema
+        self.last_metadata: dict[str, Any] = {}
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        import time
+
+        prompt = (
+            f"{system_prompt}\n\n"
+            "IMPORTANT: Do NOT call any tools, read any files, or run any shell commands. "
+            "Base your response strictly on the JSON context below and return ONLY the JSON object.\n\n"
+            f"Context JSON:\n{user_prompt}"
+        )
+        t0 = time.perf_counter()
+        with tempfile.TemporaryDirectory(prefix="sdl_codex_isolated_") as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            out_file = tmp_path / "last_message.txt"
+            cmd = [
+                self.codex_bin,
+                "exec",
+                "--model",
+                self.model,
+                "--effort",
+                self.effort,
+                "--ephemeral",
+                "--skip-git-repo-check",
+                "--no-subagents",
+                "--sandbox",
+                "read-only",
+                "--json",
+                "-C",
+                tmp_dir,
+                "-o",
+                str(out_file),
+            ]
+            if self.use_json_schema:
+                schema_file = tmp_path / "schema.json"
+                schema_file.write_text(json.dumps(self.json_schema), encoding="utf-8")
+                cmd.extend(["--output-schema", str(schema_file)])
+            cmd.append(prompt)
+
+            done = subprocess.run(
+                cmd,
+                cwd=tmp_dir,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_seconds + 20,
+            )
+            elapsed = round(time.perf_counter() - t0, 3)
+
+            thread_id = None
+            usage = None
+            last_text = ""
+            error_msg = None
+            for line in done.stdout.splitlines():
+                line = line.strip()
+                if not line.startswith("{"):
+                    continue
+                try:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                ev_type = ev.get("type")
+                if ev_type == "thread.started":
+                    thread_id = ev.get("thread_id")
+                elif ev_type == "item.completed":
+                    item = ev.get("item") or {}
+                    if item.get("type") == "agent_message" and item.get("text"):
+                        last_text = str(item["text"])
+                elif ev_type == "turn.completed":
+                    usage = ev.get("usage")
+                elif ev_type in ("turn.failed", "error"):
+                    err = ev.get("error")
+                    error_msg = err.get("message") if isinstance(err, dict) else ev.get("message")
+
+            if out_file.exists():
+                file_text = out_file.read_text(encoding="utf-8").strip()
+                if file_text:
+                    last_text = file_text
+
+        if done.returncode != 0 or error_msg:
+            detail = error_msg or (done.stderr or done.stdout).strip()[-500:]
+            raise RuntimeError(f"codex CLI failed (exit {done.returncode}): {detail}")
+        if not last_text:
+            raise RuntimeError("codex CLI returned empty message")
+
+        self.last_metadata = {
+            "model": self.model,
+            "effort": self.effort,
+            "thread_id": thread_id,
+            "duration_seconds": elapsed,
+            "usage": usage,
+        }
+        return last_text
 
 
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 45) -> dict[str, Any]:
@@ -406,7 +673,10 @@ def make_llm_backend(
     seed: int = 0,
     effort: str | None = "low",
     agy_bin: str = "agy",
+    claude_bin: str = "claude",
+    codex_bin: str = "codex",
     timeout_seconds: int = 90,
+    json_schema: dict[str, Any] | None = None,
 ) -> LLMBackend:
     if provider == "agy":
         return AgyCLIBackend(
@@ -414,6 +684,23 @@ def make_llm_backend(
             effort=effort,
             agy_bin=agy_bin,
             timeout_seconds=timeout_seconds,
+            json_schema=json_schema,
+        )
+    if provider == "claude":
+        return ClaudeCLIBackend(
+            model=model,
+            effort=effort,
+            claude_bin=claude_bin,
+            timeout_seconds=timeout_seconds,
+            json_schema=json_schema,
+        )
+    if provider == "codex":
+        return CodexCLIBackend(
+            model=model,
+            effort=effort,
+            codex_bin=codex_bin,
+            timeout_seconds=timeout_seconds,
+            json_schema=json_schema,
         )
     if provider == "mock":
         return MockSupervisorBackend(seed=seed)
@@ -423,7 +710,9 @@ def make_llm_backend(
         return GeminiBackend(model=model or "gemini-2.5-flash", api_key=api_key)
     if provider == "anthropic":
         return AnthropicBackend(model=model or "claude-sonnet-4-20250514", api_key=api_key)
-    raise ValueError(f"Unknown LLM provider: {provider!r}. Choose from agy, mock, openai, gemini, anthropic.")
+    raise ValueError(
+        f"Unknown LLM provider: {provider!r}. Choose from agy, claude, codex, mock, openai, gemini, anthropic."
+    )
 
 
 def parse_llm_json(raw_text: str) -> dict[str, Any]:
@@ -477,6 +766,64 @@ def decision_to_action(
         fidelity=fidelity,  # type: ignore[arg-type]
     )
     return Action(kind="experiment", recipe=recipe, hypothesis=hypothesis, rationale=rationale, risk=risk)
+
+
+class LLMHypothesisAuthor:
+    """Uses an LLM backend (e.g. `agy -p`) to formulate scientific hypotheses for GNN+BO actions."""
+
+    def __init__(self, backend: LLMBackend, trace_path: Path | None = None) -> None:
+        self.backend = backend
+        self.trace_path = trace_path
+
+    def _log(self, entry: dict[str, Any]) -> None:
+        if self.trace_path is None:
+            return
+        self.trace_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.trace_path.open("a") as stream:
+            stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def author(
+        self,
+        action: Action,
+        history: list[dict[str, Any]],
+        status: LabStatus,
+        surrogate_meta: dict[str, Any] | None = None,
+    ) -> Action:
+        ctx = {
+            "lab_status": status.to_dict(),
+            "recent_ledger": history[-10:],
+            "selected_action": {
+                "kind": action.kind,
+                "recipe": action.recipe.to_dict() if action.recipe is not None else None,
+            },
+            "surrogate_metrics": surrogate_meta or {},
+        }
+        raw = self.backend.complete(HYPOTHESIS_SYSTEM_PROMPT, json.dumps(ctx, ensure_ascii=False))
+        parsed = parse_llm_json(raw)
+        hyp = str(parsed.get("hypothesis", "")).strip()
+        rat = str(parsed.get("rationale", "")).strip()
+        risk = str(parsed.get("risk", "")).strip()
+        entry: dict[str, Any] = {
+            "provider": self.backend.provider,
+            "safety_ok": True,
+            "decision": {
+                "action": action.kind,
+                "choice_mode": (surrogate_meta or {}).get("stage", "gnn_bo"),
+                "hypothesis": hyp,
+                "rationale": rat,
+                "risk": risk,
+            },
+        }
+        if hasattr(self.backend, "last_metadata") and getattr(self.backend, "last_metadata"):
+            entry["backend_meta"] = getattr(self.backend, "last_metadata")
+        self._log(entry)
+        return Action(
+            kind=action.kind,
+            recipe=action.recipe,
+            hypothesis=hyp,
+            rationale=rat,
+            risk=risk,
+        )
 
 
 class HybridLLMPlanner:
@@ -656,8 +1003,12 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(description="Run 4-layer Hybrid SDL (GNN + Residual BO + LLM + Safety)")
     parser.add_argument("run_dir", type=Path)
-    parser.add_argument("--provider", choices=("agy", "mock", "openai", "gemini", "anthropic"), default="agy")
-    parser.add_argument("--model", default=None)
+    parser.add_argument(
+        "--provider",
+        choices=("agy", "claude", "codex", "mock", "openai", "gemini", "anthropic"),
+        default="agy",
+    )
+    parser.add_argument("--model", default=None, help="Override preset model (defaults: agy=gemini-4-neon-low, claude=claude-opus-5-6, codex=gpt-6.3-astra)")
     parser.add_argument("--effort", choices=("none", "low", "medium", "high", "xhigh", "max"), default="low")
     parser.add_argument("--agy-bin", default="agy")
     parser.add_argument("--timeout", type=int, default=90)

@@ -118,11 +118,15 @@ $$
 .venv/bin/python 03_sdl/benchmark.py --system search --output outputs/sdl/search --workers 4
 .venv/bin/python 03_sdl/benchmark.py --system sealed --output outputs/sdl/sealed --workers 4
 
-# 4계층 Hybrid LLM Supervisor 실행 (API 키 없이 agy CLI 비대화형 모드 기본 지원)
-.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/agy_run --provider agy --effort low --system search --seed 42
-.venv/bin/python 03_sdl/orchestrator.py run outputs/sdl/agy_auto --planner hybrid_agy --system search --seed 42
-.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_mock --provider mock --system search --seed 42
-.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/llm_live --provider gemini --model gemini-2.5-flash --system search --seed 42
+# 4계층 Hybrid LLM 실행 (API 키 없이 로컬 CLI 기본 지원: agy=Neon, claude=Opus 5.6, codex=Astra 6.3, 기본 effort=low)
+# (A) 최종 의사결정=GNN+BO, 가설·근거·리스크 수립=LLM
+.venv/bin/python 03_sdl/orchestrator.py run outputs/sdl/bo_agy    --planner gnn_bo --hypothesis-provider agy    --effort low --system search --seed 42 --budget 25
+.venv/bin/python 03_sdl/orchestrator.py run outputs/sdl/bo_claude --planner gnn_bo --hypothesis-provider claude --effort low --system search --seed 42 --budget 25
+.venv/bin/python 03_sdl/orchestrator.py run outputs/sdl/bo_codex  --planner gnn_bo --hypothesis-provider codex  --effort low --system search --seed 42 --budget 25
+# (B) 최종 의사결정·가설 모두 LLM이 직접 지휘
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/hybrid_agy    --provider agy    --effort low --system search --seed 42 --budget 25
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/hybrid_claude --provider claude --effort low --system search --seed 42 --budget 25
+.venv/bin/python 03_sdl/llm_agent.py outputs/sdl/hybrid_codex  --provider codex  --effort low --system search --seed 42 --budget 25
 
 # 대화형 / 외부 코딩 에이전트 턴제 실행 (Layer-1 GNN + Layer-2 Residual BO 조언 포함)
 .venv/bin/python 03_sdl/orchestrator.py start outputs/sdl/manual --system search --seed 42

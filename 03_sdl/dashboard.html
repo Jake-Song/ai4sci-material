@@ -13,7 +13,26 @@ aside small{color:#9ab6b4;font-size:12px;display:block}
 .aside-help{font-size:12px;color:#b8d1cf;background:#19393a;padding:9px 10px;border-radius:9px;line-height:1.45}
 .controls{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#19393a}
 .controls label{display:flex;align-items:center;justify-content:space-between;font-size:13px;cursor:pointer}
-.camp-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1}
+.launcher{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:10px;background:#1b3f40;border:1px solid #2b5a5b}
+.launcher b{font-size:12.5px;color:white}
+.launcher select,.launcher input[type=number]{width:100%;padding:5px 7px;border-radius:6px;border:1px solid #356768;background:#122c2d;color:white;font:12px monospace}
+.launch-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.launch-btn{cursor:pointer;background:#2ea890;border:0;border-radius:7px;color:#0b2321;font:700 12.5px system-ui,sans-serif;padding:7px 10px;width:100%}
+.launch-btn:hover{background:#45bfa7}
+.launch-msg{font-size:11.5px;color:#b8e0d8;min-height:14px}
+.camp-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1}
+.sweep{border:1px solid #264d4e;border-radius:10px;background:#153233;overflow:hidden}
+.sweep-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 9px;background:#1a3d3e}
+.sweep-toggle{display:flex;align-items:center;gap:6px;background:none;border:0;color:white;cursor:pointer;font:700 12.5px system-ui,sans-serif;text-align:left;flex:1;min-width:0;padding:0}
+.sweep-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sweep-cnt{font:600 11px monospace;color:#9dc4c1;flex-shrink:0}
+.sweep-acts{display:flex;gap:4px;flex-shrink:0}
+.sw-btn{cursor:pointer;background:#122c2d;border:1px solid #356768;border-radius:6px;color:#cfe4e2;font:600 11px monospace;padding:2px 6px}
+.sw-btn:hover{background:#2a5d5e;color:white}
+.sw-del{border-color:#68373c;color:#f3a8a0;background:#2a1d1f}
+.sw-del:hover{background:#8c2b22;color:white;border-color:#c24132}
+.sweep-body{display:flex;flex-direction:column;gap:5px;padding:7px}
+.sweep-body.collapsed{display:none}
 .camp{padding:10px;border-radius:10px;background:#183738;border:1px solid transparent;cursor:pointer;text-align:left;color:inherit;width:100%;font:inherit}
 .camp:hover{border-color:#458882}
 .camp.active{background:#214b4c;border-color:#6bc7bc}
@@ -22,6 +41,7 @@ aside small{color:#9ab6b4;font-size:12px;display:block}
 .camp-sub{font-size:12px;color:#b2cecc;margin-top:4px;display:flex;justify-content:space-between;gap:6px}
 .bar{height:5px;border-radius:99px;background:#0e2324;margin-top:6px;overflow:hidden}
 .bar>i{display:block;height:100%;background:#4bc2b3}
+.head-actions{display:flex;align-items:center;gap:8px}
 
 main{padding:20px 26px 48px;max-width:1200px;width:100%}
 details.guide{background:#eaf3f1;border:1px solid #c6dcd6;border-radius:12px;padding:10px 14px;margin-bottom:14px}
@@ -92,8 +112,36 @@ canvas{width:100%;display:block}
       <small id="rootPath">로딩 중...</small>
     </div>
     <div class="aside-help">
-      <b>실험 캠페인 목록</b><br>
+      <b>실험 캠페인 목록 (성공률 높은 순)</b><br>
       아래 항목 1개 = AI가 주어진 예산 안에서 처음부터 끝까지 실험을 진행한 <b>1회 캠페인 전체 기록</b>입니다. 클릭해서 비교해 보세요.
+    </div>
+    <div class="launcher">
+      <b>새 실험 시작 (LLM 선택)</b>
+      <select id="launchProvider" aria-label="LLM 모델 선택">
+        <option value="agy" selected>agy · Gemini Neon (low)</option>
+        <option value="claude">claude · Opus 5.6 (low)</option>
+        <option value="codex">codex · Astra 6.3 (low)</option>
+      </select>
+      <div class="launch-row">
+        <select id="launchMode" aria-label="실행 모드">
+          <option value="gnn_bo" selected>BO 결정 + LLM 가설</option>
+          <option value="hybrid">LLM 직접 지휘</option>
+        </select>
+        <select id="launchEffort" aria-label="Effort">
+          <option value="low" selected>effort: low</option>
+          <option value="medium">effort: medium</option>
+          <option value="high">effort: high</option>
+        </select>
+      </div>
+      <div class="launch-row">
+        <select id="launchSystem" aria-label="소재계">
+          <option value="search" selected>소재계 A (search)</option>
+          <option value="sealed">소재계 B (sealed)</option>
+        </select>
+        <input type="number" id="launchBudget" value="25" min="4" max="120" step="1" aria-label="예산" title="예산">
+      </div>
+      <button class="launch-btn" id="launchBtn">실시간 실험 시작</button>
+      <div class="launch-msg" id="launchMsg"></div>
     </div>
     <div class="controls">
       <label><span>2초 자동 새로고침</span><input type="checkbox" id="autoRefresh" checked></label>
@@ -131,7 +179,9 @@ canvas{width:100%;display:block}
           <h2 id="campTitle"></h2>
           <div class="meta-line" id="campMeta"></div>
         </div>
-        <div id="campStatusBadge"></div>
+        <div class="head-actions">
+          <div id="campStatusBadge"></div>
+        </div>
       </header>
 
       <div class="kpis">
@@ -197,11 +247,14 @@ let selectedId = null;
 let currentData = null;
 let activeFilter = 'all';
 let plottedDots = [];
+const openSweeps = new Set(); // All sweeps start collapsed by default
 
 const PLANNER_LABELS = {
-  hybrid_agy: 'LLM(agy) + GNN + BO',
+  hybrid_agy: 'LLM(agy·Neon) + GNN + BO',
+  hybrid_claude: 'LLM(claude·Opus 5.6) + GNN + BO',
+  hybrid_codex: 'LLM(codex·Astra 6.3) + GNN + BO',
   hybrid_llm: 'LLM(mock) + GNN + BO',
-  gnn_bo: 'GNN 사전예측 + BO',
+  gnn_bo: 'GNN+BO 결정 + LLM 가설',
   bo: 'BO (영점보정 O)',
   bo_uncalibrated: 'BO (영점보정 X)',
   sobol: '균등탐색 (Sobol)',
@@ -423,9 +476,11 @@ function renderFeed(data){
       ? `<div class="llm-meta" style="background:#fff2dd;color:#854d0e">안전 차단 사유: ${esc(o.safety_violations.join(' | '))}</div>` : '';
 
     const tr = o.llm_trace;
+    const trModel = tr && tr.backend_meta && tr.backend_meta.model ? ` · ${tr.backend_meta.model}` : '';
+    const trEffort = tr && tr.backend_meta && tr.backend_meta.effort ? ` (${tr.backend_meta.effort})` : '';
     const llmHtml = tr ? `
       <div class="llm-meta">
-        LLM 감독관(${esc(tr.provider)}) · 선택 방식: ${esc(tr.choice_mode || '-')}${tr.candidate_rank ? ' #' + tr.candidate_rank : ''}
+        LLM(${esc(tr.provider)}${esc(trModel)}${esc(trEffort)}) · 단계: ${esc(tr.choice_mode || '-')}${tr.candidate_rank ? ' #' + tr.candidate_rank : ''}
         ${tr.retries ? ` · 안전 재시도 ${tr.retries}회` : ''}
         ${tr.backend_meta && tr.backend_meta.duration_seconds ? ` · 추론 시간 ${Number(tr.backend_meta.duration_seconds).toFixed(2)}초` : ''}
       </div>` : '';
@@ -505,6 +560,7 @@ async function refresh(){
   const listData = await res.json();
   el('rootPath').textContent = listData.root;
   const camps = listData.campaigns || [];
+  const sweeps = listData.sweeps || [];
   if(!camps.length){
     el('campList').innerHTML = '';
     el('emptyState').style.display = 'block';
@@ -514,18 +570,53 @@ async function refresh(){
   if(!selectedId || !camps.some(c => c.id === selectedId)){
     selectedId = camps[0].id;
   }
-  el('campList').innerHTML = camps.map(c => {
-    const pct = c.budget_total > 0 ? Math.min(100, c.budget_spent / c.budget_total * 100) : 0;
-    const tag = c.finished ? '완료' : '진행중';
-    const pName = PLANNER_LABELS[c.planner] || c.planner;
+  el('campList').innerHTML = sweeps.map(sw => {
+    const isOpen = openSweeps.has(sw.sweep_id);
+    const arrow = isOpen ? '▾' : '▸';
+    const bestStr = sw.best_true != null ? `최고 ${sw.best_true.toFixed(3)}` : `${sw.count}개`;
+    const bodyHtml = sw.campaigns.map((c, idx) => {
+      const pct = c.budget_total > 0 ? Math.min(100, c.budget_spent / c.budget_total * 100) : 0;
+      const tag = c.finished ? '완료' : '진행중';
+      const pName = PLANNER_LABELS[c.planner] || c.planner;
+      const yldPct = c.valid_yield != null ? (c.valid_yield * 100).toFixed(1) + '%' : '-';
+      const shortId = c.id.includes('/') ? c.id.split('/').slice(1).join('/') : c.id;
+      return `
+        <button class="camp ${c.id === selectedId ? 'active' : ''}" data-id="${esc(c.id)}">
+          <div class="camp-top"><span class="camp-id" title="${esc(c.id)}">${idx + 1}. ${esc(shortId)}</span><span>성공률 ${yldPct}</span></div>
+          <div class="camp-sub"><span>${esc(pName)}</span><span>${tag} · ${c.steps}스텝</span></div>
+          <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+        </button>`;
+    }).join('');
     return `
-      <button class="camp ${c.id === selectedId ? 'active' : ''}" data-id="${esc(c.id)}">
-        <div class="camp-top"><span class="camp-id" title="${esc(c.id)}">${esc(c.id)}</span><span>${tag}</span></div>
-        <div class="camp-sub"><span>${esc(pName)}</span><span>${c.steps}스텝</span></div>
-        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      </button>`;
+      <div class="sweep">
+        <div class="sweep-head">
+          <button class="sweep-toggle" data-sw="${esc(sw.sweep_id)}" title="클릭해서 접기/펼치기">
+            <span>${arrow}</span>
+            <span class="sweep-name">${esc(sw.name)}</span>
+            <span class="sweep-cnt">(${sw.count} · ${bestStr})</span>
+          </button>
+          <div class="sweep-acts">
+            <button class="sw-btn" data-rename-sw="${esc(sw.sweep_id)}" data-cur-name="${esc(sw.name)}" title="스윕 이름 수정">✎</button>
+            ${sw.deletable ? `<button class="sw-btn sw-del" data-del-sw="${esc(sw.sweep_id)}" data-cur-name="${esc(sw.name)}" title="스윕 전체 삭제">×</button>` : ''}
+          </div>
+        </div>
+        <div class="sweep-body ${isOpen ? '' : 'collapsed'}">${bodyHtml}</div>
+      </div>`;
   }).join('');
 
+  el('campList').querySelectorAll('.sweep-toggle').forEach(btn => {
+    btn.onclick = () => {
+      const sid = btn.dataset.sw;
+      if(openSweeps.has(sid)) openSweeps.delete(sid); else openSweeps.add(sid);
+      refresh();
+    };
+  });
+  el('campList').querySelectorAll('[data-rename-sw]').forEach(btn => {
+    btn.onclick = () => renameSweepUI(btn.dataset.renameSw, btn.dataset.curName);
+  });
+  el('campList').querySelectorAll('[data-del-sw]').forEach(btn => {
+    btn.onclick = () => deleteSweepUI(btn.dataset.delSw, btn.dataset.curName);
+  });
   el('campList').querySelectorAll('.camp').forEach(btn => {
     btn.onclick = () => { selectedId = btn.dataset.id; refresh(); };
   });
@@ -536,6 +627,61 @@ async function refresh(){
     renderCampaign(await cRes.json());
   }
 }
+
+async function renameSweepUI(sweepId, curName){
+  const next = window.prompt('새 스윕 이름을 입력하세요:', curName || sweepId);
+  if(next == null || !next.trim()) return;
+  const res = await fetch('/api/sweep', {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({sweep_id: sweepId, name: next.trim()}),
+  });
+  if(!res.ok){
+    const err = await res.json().catch(() => ({}));
+    window.alert('이름 수정 실패: ' + (err.error || res.status));
+    return;
+  }
+  await refresh();
+}
+
+async function deleteSweepUI(sweepId, curName){
+  if(!window.confirm(`스윕 "${curName || sweepId}"과 그 안의 모든 캠페인 기록을 삭제할까요? (되돌릴 수 없습니다)`)) return;
+  const res = await fetch(`/api/sweep?id=${encodeURIComponent(sweepId)}`, {method: 'DELETE'});
+  if(!res.ok){
+    const err = await res.json().catch(() => ({}));
+    window.alert('스윕 삭제 실패: ' + (err.error || res.status));
+    return;
+  }
+  openSweeps.delete(sweepId);
+  if(selectedId && selectedId.startsWith(sweepId + '/')) selectedId = null;
+  await refresh();
+}
+
+el('launchBtn').onclick = async () => {
+  const msg = el('launchMsg');
+  msg.textContent = '캠페인 시작 중...';
+  try {
+    const res = await fetch('/api/launch', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        provider: el('launchProvider').value,
+        mode: el('launchMode').value,
+        effort: el('launchEffort').value,
+        system: el('launchSystem').value,
+        budget: Number(el('launchBudget').value || 25),
+        seed: 42,
+      }),
+    });
+    const out = await res.json();
+    if(!res.ok) throw new Error(out.error || '실행 실패');
+    selectedId = out.id;
+    msg.textContent = `시작됨: ${out.id} (${out.model}, ${out.effort})`;
+    setTimeout(refresh, 1500);
+  } catch(err){
+    msg.textContent = '오류: ' + err.message;
+  }
+};
 
 el('revealOracle').onchange = refresh;
 el('newestFirst').onchange = () => currentData && renderFeed(currentData);

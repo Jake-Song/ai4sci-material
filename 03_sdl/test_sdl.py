@@ -242,7 +242,7 @@ class CampaignAndPlannerTests(unittest.TestCase):
             out = backend.complete("SYS", '{"hello": 1}')
 
         cmd = captured["cmd"]
-        self.assertEqual(cmd[0], "agy")
+        self.assertTrue(cmd[0].endswith("agy"))
         self.assertIn("-p", cmd)
         self.assertIn("--output-format", cmd)
         self.assertIn("json", cmd)
@@ -255,6 +255,105 @@ class CampaignAndPlannerTests(unittest.TestCase):
         parsed = llm_agent.parse_llm_json(out)
         self.assertEqual(parsed["action"], "experiment")
         self.assertEqual(backend.last_metadata["conversation_id"], "conv-123")
+
+    def test_claude_and_codex_cli_backends_defaults_and_isolation(self):
+        # 1) ClaudeCLIBackend defaults: Opus 5.6 + effort low + strips ANTHROPIC_API_KEY
+        claude_env_seen = {}
+        claude_cmd_seen = []
+
+        def fake_claude_run(cmd, cwd, env, capture_output, text, timeout):
+            claude_cmd_seen.extend(cmd)
+            claude_env_seen.update(env)
+            body = json.dumps({
+                "is_error": False,
+                "session_id": "sess-1",
+                "duration_ms": 950,
+                "structured_output": {
+                    "hypothesis": "Opus 가설",
+                    "rationale": "Opus 근거",
+                    "risk": "Opus 리스크",
+                },
+            })
+            return mock.Mock(returncode=0, stdout=body + "\n", stderr="")
+
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "stale-key"}, clear=False), \
+             mock.patch.object(llm_agent, "_resolve_cli_bin", return_value="/usr/local/bin/claude"), \
+             mock.patch.object(llm_agent.subprocess, "run", side_effect=fake_claude_run):
+            cb = llm_agent.ClaudeCLIBackend(json_schema=llm_agent.HYPOTHESIS_JSON_SCHEMA)
+            res = cb.complete("SYS", '{"step": 1}')
+
+        self.assertEqual(cb.model, "claude-opus-5-6")
+        self.assertEqual(cb.effort, "low")
+        self.assertIn("--model", claude_cmd_seen)
+        self.assertIn("claude-opus-5-6", claude_cmd_seen)
+        self.assertIn("--effort", claude_cmd_seen)
+        self.assertIn("low", claude_cmd_seen)
+        self.assertIn("--tools", claude_cmd_seen)
+        self.assertNotIn("ANTHROPIC_API_KEY", claude_env_seen)
+        self.assertEqual(llm_agent.parse_llm_json(res)["hypothesis"], "Opus 가설")
+
+        # 2) CodexCLIBackend defaults: Astra 6.3 + effort low + output-schema file
+        codex_cmd_seen = []
+
+        def fake_codex_run(cmd, cwd, capture_output, text, timeout):
+            codex_cmd_seen.extend(cmd)
+            out_idx = cmd.index("-o") + 1
+            Path(cmd[out_idx]).write_text(
+                json.dumps({"hypothesis": "Astra 가설", "rationale": "Astra 근거", "risk": "Astra 리스크"}),
+                encoding="utf-8",
+            )
+            stdout = (
+                '{"type":"thread.started","thread_id":"th-1"}\n'
+                '{"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":5}}\n'
+            )
+            return mock.Mock(returncode=0, stdout=stdout, stderr="")
+
+        with mock.patch.object(llm_agent, "_resolve_cli_bin", return_value="/usr/local/bin/codex"), \
+             mock.patch.object(llm_agent.subprocess, "run", side_effect=fake_codex_run):
+            xb = llm_agent.CodexCLIBackend(json_schema=llm_agent.HYPOTHESIS_JSON_SCHEMA)
+            res2 = xb.complete("SYS", '{"step": 1}')
+
+        self.assertEqual(xb.model, "gpt-6.3-astra")
+        self.assertEqual(xb.effort, "low")
+        self.assertIn("exec", codex_cmd_seen)
+        self.assertIn("gpt-6.3-astra", codex_cmd_seen)
+        self.assertIn("--effort", codex_cmd_seen)
+        self.assertIn("low", codex_cmd_seen)
+        self.assertIn("--output-schema", codex_cmd_seen)
+        self.assertEqual(xb.last_metadata["thread_id"], "th-1")
+        self.assertEqual(llm_agent.parse_llm_json(res2)["hypothesis"], "Astra 가설")
+
+    def test_gnn_bo_has_no_hardcoded_templates_and_uses_llm_hypothesis_author(self):
+        status = sdl_lab.VirtualLab("search", seed=42).status()
+        plain = planners.ResidualGNNBOPlanner(system_key="search", seed=42)
+        act_plain = plain.propose([], status, batch_size=1)[0]
+        self.assertEqual(act_plain.hypothesis, "")
+        self.assertEqual(act_plain.rationale, "")
+        self.assertEqual(act_plain.risk, "")
+
+        class FakeAuthorBackend:
+            provider = "agy"
+
+            def complete(self, system_prompt: str, user_prompt: str) -> str:
+                ctx = json.loads(user_prompt)
+                self.last_ctx = ctx
+                return json.dumps({
+                    "hypothesis": "LLM이 세운 맞춤 가설",
+                    "rationale": "이전 이력과 GNN 예측 근거",
+                    "risk": "초기 측정 노이즈 위험",
+                })
+
+        with tempfile.TemporaryDirectory() as tmp:
+            trace = Path(tmp) / "llm_trace.jsonl"
+            backend = FakeAuthorBackend()
+            author = llm_agent.LLMHypothesisAuthor(backend=backend, trace_path=trace)
+            with_llm = planners.ResidualGNNBOPlanner(system_key="search", seed=42, hypothesis_author=author)
+            act_llm = with_llm.propose([], status, batch_size=1)[0]
+            self.assertEqual(act_llm.hypothesis, "LLM이 세운 맞춤 가설")
+            self.assertEqual(act_llm.rationale, "이전 이력과 GNN 예측 근거")
+            self.assertEqual(act_llm.risk, "초기 측정 노이즈 위험")
+            self.assertEqual(act_llm.recipe, act_plain.recipe)
+            self.assertTrue(trace.exists())
 
     def test_dashboard_discovery_oracle_toggle_and_http_endpoints(self):
         import threading
@@ -311,6 +410,41 @@ class CampaignAndPlannerTests(unittest.TestCase):
                 ) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                     self.assertEqual(len(body["observations"]), 3)
+                # Delete via HTTP DELETE endpoint and confirm removal
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/campaign?id=demo_hybrid", method="DELETE"
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                    self.assertEqual(body["deleted"], "demo_hybrid")
+                self.assertEqual(dashboard.discover_campaigns(root), [])
+                with self.assertRaises(ValueError):
+                    dashboard.delete_campaign_dir(root, "../outside")
+
+                # Sweep grouping, rename (PATCH /api/sweep), and delete (DELETE /api/sweep)
+                sweep_camp = orchestrator.Campaign(root / "effort_low" / "run_a")
+                sweep_camp.start(system_key="search", seed=42, budget=10.0, planner_name="gnn_bo")
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/campaigns", timeout=5) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                    self.assertEqual(body["sweeps"][0]["sweep_id"], "effort_low")
+                    self.assertEqual(body["sweeps"][0]["name"], "effort low")
+
+                patch_req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/sweep",
+                    data=json.dumps({"sweep_id": "effort_low", "name": "My Custom Sweep"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="PATCH",
+                )
+                with urllib.request.urlopen(patch_req, timeout=5) as resp:
+                    self.assertEqual(json.loads(resp.read().decode("utf-8"))["name"], "My Custom Sweep")
+                self.assertEqual(dashboard.discover_sweeps(root)[0]["name"], "My Custom Sweep")
+
+                del_sw_req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/sweep?id=effort_low", method="DELETE"
+                )
+                with urllib.request.urlopen(del_sw_req, timeout=5) as resp:
+                    self.assertEqual(json.loads(resp.read().decode("utf-8"))["deleted"], "effort_low")
+                self.assertEqual(dashboard.discover_sweeps(root), [])
             finally:
                 server.shutdown()
                 server.server_close()
