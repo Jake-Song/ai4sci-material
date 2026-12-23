@@ -394,7 +394,7 @@ class CampaignAndPlannerTests(unittest.TestCase):
                 dashboard.load_campaign_payload(root, "../outside", reveal_oracle=False)
 
             # Live HTTP server check
-            server = dashboard.create_server(root, host="127.0.0.1", port=0)
+            server = dashboard.create_server(root, host="127.0.0.1", port=0, real_root=root / "real")
             port = server.server_address[1]
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -402,6 +402,12 @@ class CampaignAndPlannerTests(unittest.TestCase):
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
                     html = resp.read().decode("utf-8")
                     self.assertIn("03_sdl · LIVE DASHBOARD", html)
+                    self.assertIn('href="/real"', html)
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/real", timeout=5) as resp:
+                    self.assertIn("페로브스카이트", resp.read().decode("utf-8"))
+                with self.assertRaises(urllib.error.HTTPError) as missing:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/api/real", timeout=5)
+                self.assertEqual(missing.exception.code, 404)
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/campaigns", timeout=5) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                     self.assertEqual(body["campaigns"][0]["id"], "demo_hybrid")

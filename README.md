@@ -179,3 +179,41 @@ $$
 - `VirtualLab`과 `dft_proxy_performance`는 빠른 CPU 재현을 위한 합성 물리·이론 모델입니다. 실제 DFT DB(Materials Project 등)나 실제 습식·고상 실험실의 비정형 오류(기포, 피펫 막힘, 시료 오염, 비동기 장비 지연)를 그대로 대변하지는 않습니다.
 - 위 표의 `hybrid_llm` 수치는 API 키 없이 재현 가능한 오프라인 규칙 기반 `mock` 감독관으로 측정한 값입니다. 실제 상용/오픈 LLM의 추론 품질·환각률·비용은 `--provider gemini|openai|anthropic`으로 별도 평가해야 합니다.
 - 사전 예측 모델(GNN)이 현실과 강하게 어긋나는 소재계에서는 사전 예측의 편향이 초반 탐색을 끌어당길 수 있으므로, 잔차 스케일 수축(shrinkage)과 실험 검증이 필수입니다.
+
+# 04 실제 페로브스카이트 열화 실험 재현
+
+[논문 부록](https://pmc.ncbi.nlm.nih.gov/articles/PMC8044090/)의 드롭 캐스팅(`drop`)과 스핀 코팅(`spin`) 데이터에서 조성 64개 중 12개를 측정할 때 얼마나 안정적인 박막을 찾는지 비교합니다. 목표값은 85°C에서 흡광도가 20% 감소하기까지 걸린 시간(T80)의 조성별 평균입니다. 표의 `T85`는 85°C에서 측정한 T80을 뜻합니다.
+
+같은 시드에서는 모든 방법이 같은 4개 조성으로 시작합니다. 이후 4개씩 두 번 선택하며, 선택 전에는 해당 후보의 85°C 측정값을 숨깁니다. 고온 측정치는 `drop`에 100°C와 140°C, `spin`에 140°C가 있습니다.
+
+| 방법 | 선택에 쓰는 정보 |
+|---|---|
+| `random`, `hot` | 무작위 선택 또는 고온 측정 순위의 평균 |
+| `bo`, `mf_bo` | 조성과 관측한 목표값을 이용한 기대 개선량 순위. `mf_bo`는 고온 측정치도 입력에 포함 |
+| `llm`, `llm_bo` | CLI 모델이 조성, 고온 측정치, 관측한 목표값을 보고 선택. `llm_bo`에는 `bo` 순위도 제공 |
+| `blind_llm`, `blind_llm_bo` | 같은 조건에서 원소와 성분 이름을 A–F로 대체하고 소재명을 숨김 |
+
+```sh
+# 저장소에 포함된 CSV로 기준 실험 재개
+.venv/bin/python 04_real_sdl/benchmark.py --seeds 256 --resume
+
+# 로그인된 CLI 3개로 공통 시드 1개 실행
+.venv/bin/python 04_real_sdl/benchmark.py --only-llm --llm-seeds 1 --providers codex claude agy --resume
+
+# 웹 대시보드에서 코팅 방식, 전략, 라운드별 측정 결과 비교
+# http://127.0.0.1:8765/real
+.venv/bin/python 03_sdl/dashboard.py --real-root outputs/real_sdl --port 8765
+
+# 모든 방법이 완료한 공통 시드만 비교
+.venv/bin/python 04_real_sdl/compare.py > outputs/real_sdl/comparison.md
+
+# 테스트와 선택적 원본 엑셀 재집계
+.venv/bin/python -m unittest discover -s 04_real_sdl -v
+uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
+```
+
+모델과 추론 강도는 [03_sdl의 CLI 설정](03_sdl/llm_agent.py)을 사용합니다. 세 CLI에 보내는 표에는 익명화한 후보 ID를 사용합니다. 시드는 초기 조성과 ID 배치를 고정하며 모델 응답은 실행마다 달라질 수 있습니다. 시드당 CLI별 8개 실험과 최소 16회 호출이 발생합니다. `--providers`로 실행할 CLI를 선택할 수 있습니다.
+
+결과는 `outputs/real_sdl/`과 그 아래 `codex/`, `claude/`, `agy/`에 나누어 저장합니다. `--resume`은 입력 CSV 해시, 모델, 추론 강도, 전략, 시드를 확인하고 완료된 실험을 건너뜁니다. 생략하면 같은 경로의 결과를 덮어씁니다. 시드를 늘릴 때는 `--llm-seeds`에 누적 목표 수를 지정합니다.
+
+`hit`은 선택한 12개에 전체 상위 3개 중 하나 이상이 포함됐는지, `regret`은 전체 최고 T80과 선택한 최고 T80의 차이(시간)를 나타냅니다. 모델 간 비교에는 같은 데이터셋과 공통 시드를 사용합니다.

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1218">
+<title>실제 소재 실험 비교 · SDL</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --page:#0c1218;--panel:#141e27;--raised:#1c2935;--track:#31404d;
+  --ink:#edf4fa;--muted:#a9bdcc;--line:#2a3a47;--edge:#405463;
+  --green:#65e4bf;--wash:#163e3b;
+}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:#101c24;color:var(--ink);border-bottom:1px solid var(--line)}
+nav,main{width:min(1216px,94%);margin:auto}
+nav,.flex,.actions,.brand,.line,.tools,.score,.legend,.details,.measure{display:flex;align-items:center;gap:12px}
+nav{height:62px;gap:26px}
+.brand{font-size:16px;font-weight:700;letter-spacing:.4px;margin-right:16px}
+nav a{color:var(--muted);text-decoration:none;display:flex;align-items:center;height:100%;font-weight:600;font-size:13px;border-bottom:3px solid transparent;padding-top:3px}
+nav a:hover,nav [aria-current]{color:var(--ink);border-color:var(--green)}
+main{padding:25px 0 44px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.8px}
+h2{font-size:18px;letter-spacing:-.4px}
+h3{font-size:16px}
+p,small,.legend,.dim{font-size:13px;color:var(--muted)}
+.title,.line,.score,.tools,.details{justify-content:space-between}
+button,select{font:inherit;font-size:13px;cursor:pointer;color:inherit;background:var(--raised);border:1px solid var(--edge);padding:8px 13px;border-radius:8px}
+button:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+#refresh{display:flex;align-items:center;gap:7px;font-weight:600}
+#status{font-size:12px;color:var(--muted)}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 22px}
+article,section{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #0002}
+article{padding:16px 20px}
+.dot{width:10px;height:10px;background:var(--accent);display:inline-block;border-radius:50%;flex:none}
+article h3{display:flex;align-items:center;gap:8px}
+.score{margin:9px 0}
+.score b{font-size:29px;line-height:1.25}
+.score b span{font-size:17px;color:var(--muted);font-weight:500}
+.score small{margin-left:8px}
+.track{height:6px;border-radius:6px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:6px}
+article .line:last-child{margin-top:10px;font-size:12px;color:var(--muted)}
+.switch{display:flex;gap:3px;padding:3px;background:var(--raised);border-radius:10px}
+.switch button{background:none;border:none;padding:7px 16px;font-weight:600;color:var(--muted)}
+.switch button[aria-pressed=true]{background:var(--wash);color:var(--green);box-shadow:inset 0 0 0 1px #35796a}
+.tools{margin:14px 0}
+.grid{display:grid;grid-template-columns:1.34fr 1fr;gap:16px;align-items:start}
+section{min-width:0;overflow:hidden}
+.pad{padding:18px 20px}
+.pad p{margin-top:4px}
+.rows{width:100%;overflow:auto}
+.row{display:grid;grid-template-columns:1fr 1.35fr 1.75fr .82fr .58fr;align-items:center;gap:12px;min-width:530px;font-size:13px;padding:8px 20px;text-align:right}
+button.row{border:0;border-radius:0;border-top:1px solid #23313c;width:100%;background:var(--panel)}
+button.row:focus-visible{outline-offset:-3px}
+button.row:hover{background:#203240}
+button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(--green);font-weight:650}
+.row span:first-child,.row span:nth-child(2){text-align:left}
+.row span:first-child{display:flex;align-items:center;gap:8px}
+.row .dot{width:7px;height:7px}
+.row.head{font-size:12px;color:var(--muted);background:var(--raised)}
+.row.sep{border-top:1px solid var(--edge)}
+.measure{justify-content:flex-end;gap:6px}
+.measure span{min-width:52px;text-align:right!important}
+.bar{height:7px;background:var(--track);flex:1;border-radius:4px;overflow:hidden}
+.bar i{display:block;background:var(--accent);height:100%;border-radius:4px}
+.hit{color:var(--green);font-weight:700}
+#detail{padding:19px 21px}
+#detail h2{display:flex;align-items:center;gap:9px}
+.details{flex-wrap:wrap}
+.method{margin-top:9px}
+.tag{padding:4px 9px;border-radius:6px;background:var(--wash);color:var(--green);font-weight:600;font-size:12px}
+.misses{background:var(--raised);color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0;padding:15px 0;border-block:1px solid var(--line);gap:10px}
+.numbers b{display:block;font-size:21px;margin-top:2px}
+.numbers small{font-size:12px}
+.round{margin:14px 0}
+.round strong{font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}
+.tile{border:1px solid var(--line);padding:8px 0;border-radius:8px;background:var(--raised);text-align:center}
+.tile b{display:block;font-size:15px}
+.tile small{font:12px ui-monospace,monospace}
+.top{background:var(--wash);border-color:#3aa789;color:#8df1d1}
+.top small{color:inherit}
+.rec{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.rec b{font:600 14px monospace}
+.legend{font-size:12px;margin-top:9px}
+footer{margin:18px 0;color:var(--muted);font-size:12px}
+footer a{color:var(--green)}
+#notice{margin:25px 0}
+@media(max-width:1030px){.grid{grid-template-columns:1fr}#summary{gap:8px}article{padding:12px}.score b{font-size:24px}.score{flex-wrap:wrap;gap:3px}.model{font-size:11px}}
+@media(max-width:750px){nav{gap:15px;height:55px}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
+@media(max-width:520px){
+.row{min-width:0;grid-template-columns:1fr 1.2fr 1.1fr 1fr .7fr;gap:4px;font-size:12px;padding:10px 8px}
+.row.head{font-size:11px}
+.row span:first-child{gap:4px}
+.bar{display:none}
+.measure span{min-width:0}
+}
+@media(max-width:365px){.row .dot{display:none}.row{font-size:11px;padding:9px 5px}.row.head{font-size:10px}.tile small{font-size:10px}}
+</style>
+<header><nav>
+<div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
+<a href="/">03 가상 실험</a><a href="/real" aria-current="page">04 실제 소재 실험</a></nav></header>
+<main>
+<div class="flex title">
+<div><h1>페로브스카이트 내구성 탐색</h1><p>64개 조성 중 12개를 선택해 85°C에서 가장 오래 견디는 박막을 찾습니다.</p></div>
+<div class="actions"><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
+</div>
+<p id="notice">결과를 불러오는 중…</p>
+<div id="results" hidden>
+<div id="summary"></div>
+<div class="tools"><div><h2>전략별 측정 결과</h2><p id="sample"></p></div>
+<div class="flex"><div class="switch"><button data-set="drop">드롭 캐스팅</button><button data-set="spin">스핀 코팅</button></div>
+<select id="seed" aria-label="공통 시드"></select></div></div>
+<div class="grid">
+<section><div class="pad"><div class="line"><h3 id="dataset"></h3><small id="peak"></small></div>
+<p>행을 선택하면 3라운드의 측정 기록을 볼 수 있습니다.</p></div>
+<div class="rows"><div class="row head"><span>모델</span><span>전략</span><span>최고 T80 (h)</span><span>격차 (h)</span><span>상위 3</span></div><div id="table"></div></div></section>
+<section id="detail" aria-live="polite"></section></div>
+<footer>각 값은 흡광도가 20% 감소하기까지 걸린 평균 시간(T80)입니다. 격차는 전체 최고값에서 선택한 최고값을 뺀 시간입니다.<br>
+‘익명’은 LLM에 보여 주는 표에서 성분명을 A–F로 바꾼다는 뜻입니다. BO는 성분명 없이 수치로 순위를 계산합니다. 상단은 두 코팅 방식과 네 전략을 합산합니다. &nbsp; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8044090/" target="_blank" rel="noopener">논문 원문 ↗</a></footer>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const providers = {codex:'Codex',claude:'Claude',agy:'agy',baseline:'기준'};
+const colors = {codex:'#53dbba',claude:'#ff9e77',agy:'#9eaaff',baseline:'#97acbc'};
+const names = {llm:'LLM',llm_bo:'LLM + BO',blind_llm:'익명 LLM',blind_llm_bo:'익명 LLM + BO',random:'무작위',hot:'고온 순위',bo:'BO',mf_bo:'MF-BO'};
+const methods = {
+  llm:'LLM은 64개 조성의 성분명, 배합량, 고온 수명을 봅니다. 85°C 수명은 이미 시험한 조성만 공개합니다. BO 순위 없이 다음 후보 4개를 고릅니다.',
+  llm_bo:'LLM이 실제 성분명과 배합량, 측정값을 보고 BO 추천 순위를 참고해 다음 후보 4개를 고릅니다.',
+  blind_llm:'LLM에는 성분명을 A–F로 바꾼 표를 보여 줍니다. LLM이 배합량과 측정값을 보고 다음 후보 4개를 고릅니다.',
+  blind_llm_bo:'LLM이 보는 표에서만 성분명을 A–F로 바꿉니다. BO는 배합량과 85°C 측정값으로 순위를 계산하고, LLM이 이 순위와 표를 보고 다음 후보 4개를 고릅니다.',
+  random:'아직 측정하지 않은 후보 중 4개를 무작위로 고릅니다.',
+  hot:'고온 시험에서 수명이 긴 순서로 4개를 고릅니다. 온도가 두 가지일 때는 두 순위의 평균을 씁니다.',
+  bo:'베이지안 최적화(BO)가 배합량과 지금까지 측정한 85°C 수명으로 기대 개선량을 계산해 상위 4개를 고릅니다. 성분명은 사용하지 않습니다.',
+  mf_bo:'BO가 배합량과 85°C 측정값에 고온 시험 결과까지 반영해 기대 개선량이 가장 큰 4개를 고릅니다.'
+};
+const labels = {drop:'드롭 캐스팅',spin:'스핀 코팅'};
+const num = n => n.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const seconds = r => r.rounds.reduce((s,x)=>s+x.seconds,0);
+const hitCount = rows => rows.filter(r=>r.hit).length;
+const dot = '<i class="dot"></i>';
+let data, dataset='drop', selection='codex:llm';
+const key = r => r.provider+':'+r.strategy;
+function summary(){
+  $('summary').replaceChildren();
+  for (const provider of ['codex','claude','agy']){
+    const groups = ['drop','spin'].map(d=>data.datasets[d].runs.filter(r=>r.provider===provider));
+    const rows = groups.flat(), hits = hitCount(rows);
+    const article = document.createElement('article');
+    article.style.setProperty('--accent',colors[provider]);
+    article.innerHTML = '<div class="line"><h3>'+dot+providers[provider]+'</h3><small class="model"></small></div>'+
+      '<div class="score"><div><b>'+hits+'<span> / '+rows.length+'</span></b><small>상위 3 진입</small></div><small>평균 CLI '+num(rows.reduce((s,r)=>s+seconds(r),0)/rows.length)+'초</small></div>'+
+      '<div class="track"><i style="width:'+100*hits/rows.length+'%"></i></div>'+
+      '<div class="line"><span>드롭 '+hitCount(groups[0])+' / '+groups[0].length+'</span><span>스핀 '+hitCount(groups[1])+' / '+groups[1].length+'</span></div>';
+    article.querySelector('.model').textContent=rows[0].model;
+    $('summary').append(article);
+  }
+}
+function render(){
+  const d=data.datasets[dataset];
+  const rows=d.runs.filter(r=>r.seed===Number($('seed').value));
+  document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===dataset));
+  $('sample').textContent='공통 시드 '+data.count+'개 기준'+(data.count===1?' · 시드가 하나여서 모델 순위를 확정하기 어렵습니다.':'');
+  $('dataset').textContent=labels[dataset]+' · 85°C';
+  $('peak').textContent='전체 최고 '+num(d.peak)+' h';
+  $('table').replaceChildren();
+  for (const provider of Object.keys(providers)){
+    rows.filter(r=>r.provider===provider).forEach((r,i)=>{
+      const btn=document.createElement('button');
+      btn.className='row'+(i?'':' sep');
+      btn.style.setProperty('--accent',colors[provider]);
+      btn.dataset.key=key(r);
+      btn.innerHTML='<span>'+dot+providers[provider]+'</span><span>'+names[r.strategy]+'</span>'+
+        '<span class="measure"><i class="bar"><i style="width:'+100*r.best/d.peak+'%"></i></i><span>'+num(r.best)+'</span></span>'+
+        '<span>'+num(r.regret)+'</span><span class="'+(r.hit?'hit':'dim')+'">'+(r.hit?'발견':'–')+'</span>';
+      btn.onclick=()=>{selection=key(r); show(r,d); if(matchMedia('(max-width:1030px)').matches)$('detail').scrollIntoView({block:'nearest'});};
+      $('table').append(btn);
+    });
+  }
+  show(rows.find(r=>key(r)===selection),d);
+}
+function show(r,d){
+  document.querySelectorAll('button.row').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===selection));
+  $('detail').style.setProperty('--accent',colors[r.provider]);
+  const rounds=r.rounds.map((step,i)=>{
+    const tiles=step.ids.map((id,j)=>{
+      const rank=d.top.indexOf(id)+1;
+      return '<div class="tile '+(rank?'top':'')+'"><small>#'+Number(id)+(rank?' · '+rank+'위':'')+'</small><b>'+num(step.hours[j])+'</b></div>';
+    }).join('');
+    return '<div class="round"><div class="line"><strong>'+ (i+1)+'라운드'+(i?'':' · 공통 시작')+'</strong><small>'+ (step.seconds?'CLI '+num(step.seconds)+'초':'')+'</small></div><div class="tiles">'+tiles+'</div></div>';
+  }).join('');
+  $('detail').innerHTML='<div class="details"><h2>'+dot+providers[r.provider]+' · '+names[r.strategy]+'</h2><span class="tag '+(r.hit?'':'misses')+'">'+(r.hit?'상위 3 진입':'상위 3 미진입')+'</span></div>'+
+    '<p class="method">'+methods[r.strategy]+'</p>'+
+    '<div class="numbers"><div><small>최고 T80 (h)</small><b>'+num(r.best)+'</b></div><div><small>격차 (h)</small><b>'+num(r.regret)+'</b></div><div><small>CLI 시간 (초)</small><b>'+(seconds(r)?num(seconds(r)):'–')+'</b></div></div>'+
+    '<h3>라운드별 조성 ID와 T80 (h)</h3>'+rounds+
+    '<div class="line rec"><strong>최종 추천 조성</strong><b>'+r.recommended.map(id=>'#'+Number(id)).join(' · ')+'</b></div>'+
+    '<p class="legend">초록색 칸은 64개 조성 중 상위 3개에 든 조성입니다.</p>';
+}
+async function refresh(){
+  $('refresh').disabled=true;
+  try{
+    const response=await fetch('/api/real');
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    data=result;
+    const seed=Number($('seed').value);
+    $('seed').replaceChildren(...Array.from({length:data.count},(_,i)=>new Option('시드 '+i,i)));
+    $('seed').value=Math.min(seed,data.count-1);
+    summary(); render();
+    $('notice').hidden=true; $('results').hidden=false;
+    $('status').textContent=new Date().toLocaleTimeString('ko-KR')+' 조회';
+  }catch(e){
+    $('notice').hidden=false; $('notice').textContent='결과를 표시할 수 없습니다. '+e.message;
+    $('results').hidden=true;
+  }finally{$('refresh').disabled=false}
+}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{dataset=b.dataset.set;render()});
+$('seed').onchange=render;
+$('refresh').onclick=refresh;
+refresh();
+</script>
+</html>

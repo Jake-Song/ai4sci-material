@@ -28,6 +28,10 @@ from schema import Observation
 
 ROOT_DIR = Path(__file__).resolve().parent
 TEMPLATE_PATH = ROOT_DIR / "dashboard.html"
+REAL_DIR = ROOT_DIR.parent / "04_real_sdl"
+sys.path.insert(0, str(REAL_DIR))
+from compare import dashboard_data
+sys.path.pop(0)
 
 _SYSTEM_FIELD_CACHE: dict[str, dict[str, Any]] = {}
 
@@ -464,7 +468,7 @@ def delete_campaign_dir(root: Path, campaign_id: str) -> str:
     return campaign_id
 
 
-def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
+def make_handler(root: Path, real_root: Path) -> type[BaseHTTPRequestHandler]:
     class DashboardHandler(BaseHTTPRequestHandler):
         def _send_json(self, data: Any, status: int = HTTPStatus.OK) -> None:
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -488,6 +492,17 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path in ("/", "/index.html"):
                 self._send_html(TEMPLATE_PATH.read_text(encoding="utf-8"))
+                return
+            if parsed.path in ("/real", "/real/"):
+                self._send_html((REAL_DIR / "dashboard.html").read_text(encoding="utf-8"))
+                return
+            if parsed.path == "/api/real":
+                try:
+                    self._send_json(dashboard_data(real_root))
+                except FileNotFoundError:
+                    self._send_json({"error": "비교에 필요한 실험 결과가 아직 없습니다."}, HTTPStatus.NOT_FOUND)
+                except (ValueError, KeyError, IndexError, TypeError):
+                    self._send_json({"error": "결과 형식이나 실험 조건이 일치하지 않습니다."}, HTTPStatus.CONFLICT)
                 return
             if parsed.path == "/api/presets":
                 self._send_json({"presets": CLI_MODEL_PRESETS, "systems": list(SYSTEMS)})
@@ -584,18 +599,20 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
     return DashboardHandler
 
 
-def create_server(root: Path, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), make_handler(root))
+def create_server(root: Path, host: str = "127.0.0.1", port: int = 8765,
+                  real_root: Path = Path("outputs/real_sdl")) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), make_handler(root, real_root))
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Local real-time web dashboard for 03_sdl campaigns")
     parser.add_argument("--root", type=Path, default=Path("outputs/sdl"), help="Directory containing SDL campaigns")
+    parser.add_argument("--real-root", type=Path, default=Path("outputs/real_sdl"), help="04_real_sdl results")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
 
-    server = create_server(args.root, host=args.host, port=args.port)
+    server = create_server(args.root, host=args.host, port=args.port, real_root=args.real_root)
     url = f"http://{args.host}:{args.port}"
     print(f"SDL Dashboard running at {url} (watching {args.root.resolve()})", flush=True)
     print("Press Ctrl+C to stop.", flush=True)
