@@ -3,37 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>가상 공정 실험 비교 · SDL</title>
+<title>01 · 박막 내구성 탐색 | SDL Lab</title>
 <style>
-*{box-sizing:border-box}
-:root{
-  color-scheme:dark;
-  --page:#0c1218;--panel:#141e27;--raised:#1c2935;--track:#31404d;
-  --ink:#edf4fa;--muted:#a9bdcc;--line:#2a3a47;--edge:#405463;
-  --green:#65e4bf;--wash:#163e3b;
-}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
-header{background:#101c24;color:var(--ink);border-bottom:1px solid var(--line)}
-nav,main{width:min(1216px,94%);margin:auto}
-nav,.flex,.actions,.brand,.line,.tools,.score,.legend,.details,.measure{display:flex;align-items:center;gap:12px}
-nav{height:62px;gap:26px}
-.brand{font-size:16px;font-weight:700;letter-spacing:.4px;margin-right:16px}
-nav a{color:var(--muted);text-decoration:none;display:flex;align-items:center;height:100%;font-weight:600;font-size:13px;border-bottom:3px solid transparent;padding-top:3px}
-nav a:hover,nav [aria-current]{color:var(--ink);border-color:var(--green)}
-main{padding:25px 0 44px}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.8px}
-h2{font-size:18px;letter-spacing:-.4px}
+__LAYOUT__
+.flex,.actions,.line,.tools,.score,.legend,.details,.measure{display:flex;align-items:center;gap:12px}
+.actions{flex-wrap:wrap;gap:8px}
+#status{margin-left:auto}
 h3{font-size:16px}
 p,small,.legend,.dim{font-size:13px;color:var(--muted)}
-.title,.line,.score,.tools,.details{justify-content:space-between}
-button,select{font:inherit;font-size:13px;cursor:pointer;color:inherit;background:var(--raised);border:1px solid var(--edge);padding:8px 13px;border-radius:8px}
-button:hover,select:hover{border-color:var(--green)}
-:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+.line,.score,.tools,.details{justify-content:space-between}
 #refresh{display:flex;align-items:center;gap:7px;font-weight:600}
 #status{font-size:12px;color:var(--muted)}
 #summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 22px}
-article,section{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #0002}
+article,section{box-shadow:0 2px 4px #0002}
 article{padding:16px 20px}
 .dot{width:10px;height:10px;background:var(--accent);display:inline-block;border-radius:50%;flex:none}
 article h3{display:flex;align-items:center;gap:8px}
@@ -46,10 +28,10 @@ article h3{display:flex;align-items:center;gap:8px}
 article .line:last-child{margin-top:10px;font-size:12px;color:var(--muted)}
 .switch{display:flex;gap:3px;padding:3px;background:var(--raised);border-radius:10px}
 .switch button{background:none;border:none;padding:7px 16px;font-weight:600;color:var(--muted)}
-.switch button[aria-pressed=true]{background:var(--wash);color:var(--green);box-shadow:inset 0 0 0 1px #35796a}
+.switch button[aria-pressed=true]{background:var(--wash);color:var(--mint);box-shadow:inset 0 0 0 1px #35796a}
 .tools{margin:14px 0}
 .grid{display:grid;grid-template-columns:1.34fr 1fr;gap:16px;align-items:start}
-section{min-width:0;overflow:hidden}
+section{overflow:hidden}
 .pad{padding:18px 20px}
 .pad p{margin-top:4px}
 .rows{width:100%;overflow:auto}
@@ -57,7 +39,7 @@ section{min-width:0;overflow:hidden}
 button.row{border:0;border-radius:0;border-top:1px solid #23313c;width:100%;background:var(--panel)}
 button.row:focus-visible{outline-offset:-3px}
 button.row:hover{background:#203240}
-button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(--green);font-weight:650}
+button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(--mint);font-weight:650}
 .row span:first-child,.row span:nth-child(2){text-align:left}
 .row span:first-child{display:flex;align-items:center;gap:8px}
 .row .dot{width:7px;height:7px}
@@ -67,12 +49,12 @@ button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(
 .measure span{min-width:52px;text-align:right!important}
 .bar{height:7px;background:var(--track);flex:1;border-radius:4px;overflow:hidden}
 .bar i{display:block;background:var(--accent);height:100%;border-radius:4px}
-.hit{color:var(--green);font-weight:700}
+.hit{color:var(--mint);font-weight:700}
 #detail{padding:19px 21px}
 #detail h2{display:flex;align-items:center;gap:9px}
 .details{flex-wrap:wrap}
 .method{margin-top:9px}
-.tag{padding:4px 9px;border-radius:6px;background:var(--wash);color:var(--green);font-weight:600;font-size:12px}
+.tag{padding:4px 9px;border-radius:6px;background:var(--wash);color:var(--mint);font-weight:600;font-size:12px}
 .misses{background:var(--raised);color:var(--muted)}
 .numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0;padding:15px 0;border-block:1px solid var(--line);gap:10px}
 .numbers b{display:block;font-size:21px;margin-top:2px}
@@ -81,7 +63,7 @@ button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(
 .round strong{font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}
 .tile{color:inherit;text-decoration:none;border:1px solid var(--line);padding:8px 0;border-radius:8px;background:var(--raised);text-align:center}
-.tile:hover{border-color:var(--green)}
+.tile:hover{border-color:var(--mint)}
 .tile b{display:block;font-size:15px}
 .tile small{font:12px ui-monospace,monospace}
 .top{background:var(--wash);border-color:#3aa789;color:#8df1d1}
@@ -90,16 +72,16 @@ button.row[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(
 .rec b{font:600 14px monospace}
 .legend{font-size:12px;margin-top:9px}
 footer{margin:18px 0;color:var(--muted);font-size:12px}
-footer a{color:var(--green)}
+footer a{color:var(--mint)}
 #notice{margin:25px 0}
 .guide{padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:20px}
-.guide summary{color:var(--green);cursor:pointer;font-weight:600}
+.guide summary{color:var(--mint);cursor:pointer;font-weight:600}
 .feedback{font-size:12px;color:var(--muted);margin-top:7px}
-.feedback summary{cursor:pointer;color:var(--green)}
+.feedback summary{cursor:pointer;color:var(--mint)}
 .feedback p{margin:7px 0;line-height:1.6}
 .guide p{margin:8px 0 3px;max-width:96ch}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}#summary{gap:8px}article{padding:12px}.score b{font-size:24px}.score{flex-wrap:wrap;gap:3px}.model{font-size:11px}}
-@media(max-width:750px){nav{gap:11px;height:55px}.brand{font-size:0!important;gap:0!important}.brand{margin:0;font-size:14px;gap:6px}nav a{font-size:12px}.title,.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.actions{width:100%;justify-content:space-between;flex-wrap:wrap}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}main{padding-top:18px}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.brand svg{width:22px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
+@media(max-width:750px){.tools{align-items:flex-start;flex-direction:column}#summary{grid-template-columns:1fr}article{padding:12px 16px}.row{gap:6px;padding:9px 12px;min-width:455px}.tools .flex{width:100%;justify-content:space-between}.pad,#detail{padding:14px}.numbers b{font-size:18px}.tile b{font-size:13px}.switch button{padding:7px 9px}.tile small{font-size:11px}.grid{display:flex;flex-direction:column}.grid section{width:100%}.model{font-size:12px}}
 @media(max-width:520px){
 .row{min-width:0;grid-template-columns:1fr 1.2fr 1.1fr 1fr .7fr;gap:4px;font-size:12px;padding:10px 8px}
 .row.head{font-size:11px}
@@ -108,16 +90,16 @@ footer a{color:var(--green)}
 .measure span{min-width:0}
 }
 @media(max-width:365px){.row .dot{display:none}.row{font-size:11px;padding:9px 5px}.row.head{font-size:10px}.tile small{font-size:10px}}
-nav{overflow-x:auto}nav>*{flex-shrink:0}
+
 </style>
-<header><nav>
-<div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
-__NAV__</nav></header>
+__NAV__
 <main>
-<div class="flex title">
-<div><h1>페로브스카이트 내구성 탐색 · 가상 실험</h1><p id="intro">64개 조성 중 12개를 골라 가상 실험실에서 제조하고 85°C에서 모의 수명(T80)을 측정합니다.</p></div>
-<div class="actions"><select id="mode" aria-label="공정 선택 방식"><option value="fixed">고정 공정</option><option value="joint">조성 + 공정 공동 탐색</option></select><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
+<div class="page-heading">
+<div><h1>페로브스카이트 박막 내구성 탐색</h1>
+<p id="intro">64개 조성 중 12개를 골라 가상 실험실에서 제조하고 85°C에서 모의 수명(T80)을 측정합니다.</p></div>
+<div class="page-actions"><a class="related" href="/real/lab">가상 실험실 →</a></div>
 </div>
+<div class="actions"><select id="mode" aria-label="공정 선택 방식"><option value="fixed">고정 공정</option><option value="joint">조성 + 공정 공동 탐색</option></select><span id="status" role="status"></span><button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>새로고침</button></div>
 <p id="notice">결과를 불러오는 중…</p>
 <div id="results" hidden>
 <div id="summary"></div>
@@ -163,7 +145,7 @@ const requestedMode=new URLSearchParams(location.search).get('mode');
 let joint=false;
 $('mode').onchange=()=>{location.href='/real?mode='+$('mode').value};
 function configureJoint(){
-  document.querySelector('a[href="/real/lab"]').href='/real/lab?version=film-v2';
+  document.querySelector(".related").href='/real/lab?version=film-v2';
   $('intro').textContent='조성과 공정을 함께 골라 4개씩 세 번 제조합니다. 같은 조성도 다른 공정으로 다시 시험할 수 있습니다.';
   const notes=document.querySelectorAll('.guide p');
   notes[0].textContent='각 조성에 혼합 시간, 도포량, 열처리 온도와 시간을 조합합니다. 스핀은 회전 속도도 선택합니다. 첫 4개 조합은 모든 전략이 공유합니다.';
@@ -248,7 +230,7 @@ function show(r,d){
     '<div class="numbers"><div><small>최고 T80 (h)</small><b>'+num(r.best)+'</b></div><div><small>격차 (h)</small><b>'+num(r.regret)+'</b></div><div><small>CLI 시간 (초)</small><b>'+(seconds(r)?num(seconds(r)):'–')+'</b></div></div>'+
     '<h3>라운드별 '+(joint?'조성 # · 공정 P':'조성 ID')+'와 모의 T80 (h)</h3><p class="legend">시료를 누르면 같은 조건으로 가상 공정 4단계를 재현합니다.</p>'+rounds+
     '<div class="line rec"><strong>최종 추천</strong><b>'+recommended.map(pair=>label(...pair)).join(' / ')+'</b></div>'+
-    '<a class="legend" style="color:var(--green)" href="'+labURL(bestId,bestProfile)+'">추천 1순위 '+label(bestId,bestProfile)+' 가상 실험 →</a>'+
+    '<a class="legend" style="color:var(--mint)" href="'+labURL(bestId,bestProfile)+'">추천 1순위 '+label(bestId,bestProfile)+' 가상 실험 →</a>'+
     '<p class="legend">초록색은 전체 '+(joint?'조합':'조성')+' 중 1~3위입니다. 최고 수명의 '+num(100*r.best/d.peak)+'%에 도달했습니다.</p>';
 }
 async function refresh(){

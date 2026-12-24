@@ -4,13 +4,13 @@
 
 | 실험 | 코드와 결과 | 대시보드 |
 |---|---|---|
-| 04 · 박막 공정과 조성 탐색 | [가상 실험](04_real_sdl/) | [전략 비교](http://127.0.0.1:8765/real) · [가상 실험실](http://127.0.0.1:8765/real/lab) |
-| 05 · OC20 흡착 에너지 예측 | [파일럿과 추론 강도 비교](05_property/README.md) · [공간 구조](05_property/SPATIAL.md) | [에너지](http://127.0.0.1:8765/property) · [공간 구조](http://127.0.0.1:8765/property/spatial) |
-| 06 · 가설 기반 탐색 | [설계와 결과](06_hypothesis/README.md) | [가설 검증](http://127.0.0.1:8765/hypothesis) |
+| 01 · 박막 공정과 조성 탐색 | [가상 실험](labs/01_real_sdl/) | [전략 비교](http://127.0.0.1:8765/real) · [가상 실험실](http://127.0.0.1:8765/real/lab) |
+| 02 · OC20 흡착 에너지 예측 | [파일럿과 추론 강도 비교](labs/02_property/README.md) · [공간 구조](labs/02_property/SPATIAL.md) | [에너지](http://127.0.0.1:8765/property) · [공간 구조](http://127.0.0.1:8765/property/spatial) |
+| 03 · 가설 기반 탐색 | [설계와 결과](labs/03_hypothesis/README.md) | [가설 검증](http://127.0.0.1:8765/hypothesis) |
 
 ## 환경과 대시보드
 
-04와 [대시보드 서버](dashboard.py)는 루트 가상환경을 사용합니다. 05와 06은 FAIR-Chem과 PyTorch 버전을 고정한 별도 환경을 공유합니다. 결과와 캐시는 `outputs/`에 저장합니다.
+01과 [대시보드 서버](dashboard.py)는 루트 가상환경을 사용합니다. 02와 03은 FAIR-Chem과 PyTorch 버전을 고정한 별도 환경을 공유합니다. 결과와 캐시는 `outputs/`에 저장합니다.
 
 ```sh
 test -x .venv/bin/python || uv venv --python 3.11 .venv
@@ -18,7 +18,9 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python dashboard.py --port 8765
 ```
 
-첫 화면은 04입니다. 새 체크아웃에서는 아래 04 기준 전략을 실행하고 05·06 재생 명령으로 보고서를 생성하세요. 05·06 재생에는 Codex 호출이 필요 없습니다.
+상단 탭에서 01 박막, 02 물성, 03 가설을 선택합니다. 01의 **가상 실험실**과 02의 **공간 구조**는 각 실험 제목 옆 링크로 열 수 있습니다.
+
+새 체크아웃에서는 아래 01 기준 전략을 실행하고 02·03 재생 명령으로 보고서를 생성하세요. 02·03 재생에는 Codex 호출이 필요 없습니다.
 
 ## 테스트
 
@@ -26,23 +28,23 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m unittest discover -s 04_real_sdl -v
-outputs/property/.venv/bin/python -m unittest discover -s 05_property -v
-outputs/property/.venv/bin/python -m unittest discover -s 06_hypothesis -v
+.venv/bin/python -m unittest discover -s labs/01_real_sdl -v
+outputs/property/.venv/bin/python -m unittest discover -s labs/02_property -v
+outputs/property/.venv/bin/python -m unittest discover -s labs/03_hypothesis -v
 ```
 
 ## 공통 코드
 
-- [CLI 제공자](common/llm.py)와 [Codex 실행기](common/codex.py)가 모델 설정, 격리 실행, 요청 식별과 응답 검증을 담당합니다. 04는 관측마다 새 응답을 받고 05·06은 요청별 캐시와 보관 기록을 지원합니다.
+- [CLI 제공자](common/llm.py)와 [Codex 실행기](common/codex.py)가 모델 설정, 격리 실행, 요청 식별과 응답 검증을 담당합니다. 01은 관측마다 새 응답을 받고 02·03은 요청별 캐시와 보관 기록을 지원합니다.
 - [OC20](common/oc20.py)과 [원자 구조](common/geometry.py)에서 검증 자료 로딩, 주기 경계 거리, eSCN 추론과 캐시를 공유합니다. [수치 계산 설정](common/runtime.py)은 모델 라이브러리를 읽기 전에 적용합니다.
 - [결과 저장](common/artifacts.py)과 [화면 메뉴](common/navigation.py)는 보고서와 대시보드에서 공유합니다. 실험별 목표 함수, 후보 선정 규칙과 채점 기준은 각 실험에 둡니다.
 - [논문 메모](papers/)에는 소재 탐색 관련 연구를 정리했습니다.
 
-# 04 페로브스카이트 박막 가상 실험
+# 01 페로브스카이트 박막 가상 실험
 
 ## 조성과 공정 공동 탐색
 
-`--joint`를 지정하면 [공동 탐색 전략](04_real_sdl/joint.py)이 매 라운드에 **조성 번호와 공정 번호를 한 쌍으로** 4개씩 선택합니다. 예를 들어 스핀 코팅의 같은 조성을 3,000 rpm과 4,000 rpm으로 시험하면 예산 2개를 씁니다. 이미 측정한 조합의 중복 선택은 차단합니다.
+`--joint`를 지정하면 [공동 탐색 전략](labs/01_real_sdl/joint.py)이 매 라운드에 **조성 번호와 공정 번호를 한 쌍으로** 4개씩 선택합니다. 예를 들어 스핀 코팅의 같은 조성을 3,000 rpm과 4,000 rpm으로 시험하면 예산 2개를 씁니다. 이미 측정한 조합의 중복 선택은 차단합니다.
 
 | 조절 변수 | 선택 가능한 값 |
 |---|---|
@@ -59,9 +61,9 @@ outputs/property/.venv/bin/python -m unittest discover -s 06_hypothesis -v
 
 ```sh
 # 기준 전략으로 실행한 뒤 같은 시드에 CLI 실험 추가
-.venv/bin/python 04_real_sdl/benchmark.py --joint --seeds 256 --resume
-.venv/bin/python 04_real_sdl/benchmark.py --joint --only-llm --llm-seeds 1 --providers codex claude agy --resume
-.venv/bin/python 04_real_sdl/compare.py --out outputs/real_sdl/joint --baselines-only
+.venv/bin/python labs/01_real_sdl/benchmark.py --joint --seeds 256 --resume
+.venv/bin/python labs/01_real_sdl/benchmark.py --joint --only-llm --llm-seeds 1 --providers codex claude agy --resume
+.venv/bin/python labs/01_real_sdl/compare.py --out outputs/real_sdl/joint --baselines-only
 
 # http://127.0.0.1:8766/real?mode=joint
 .venv/bin/python dashboard.py --real-root outputs/real_sdl --port 8766
@@ -86,21 +88,21 @@ outputs/property/.venv/bin/python -m unittest discover -s 06_hypothesis -v
 
 ```sh
 # 저장소에 포함된 CSV로 기준 실험 재개
-.venv/bin/python 04_real_sdl/benchmark.py --seeds 256 --resume
+.venv/bin/python labs/01_real_sdl/benchmark.py --seeds 256 --resume
 
 # 로그인된 CLI 3개로 공통 시드 1개 실행
-.venv/bin/python 04_real_sdl/benchmark.py --only-llm --llm-seeds 1 --providers codex claude agy --resume
+.venv/bin/python labs/01_real_sdl/benchmark.py --only-llm --llm-seeds 1 --providers codex claude agy --resume
 
 # 웹 대시보드에서 코팅 방식, 전략, 라운드별 측정 결과 비교
 # http://127.0.0.1:8765/real
 .venv/bin/python dashboard.py --real-root outputs/real_sdl --port 8765
 
 # 모든 방법이 완료한 공통 시드만 비교
-.venv/bin/python 04_real_sdl/compare.py > outputs/real_sdl/simulated/comparison.md
+.venv/bin/python labs/01_real_sdl/compare.py > outputs/real_sdl/simulated/comparison.md
 
 # 테스트와 선택적 원본 엑셀 재집계
-.venv/bin/python -m unittest discover -s 04_real_sdl -v
-uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
+.venv/bin/python -m unittest discover -s labs/01_real_sdl -v
+uv run --no-project --with openpyxl==3.1.5 python labs/01_real_sdl/prepare.py
 ```
 
 모델과 추론 강도는 [공통 CLI 설정](common/llm.py)을 사용합니다. 세 CLI에 보내는 표에는 익명화한 후보 ID를 사용합니다. 시드는 초기 조성과 ID 배치를 고정하며 모델 응답은 실행마다 달라질 수 있습니다. 시드당 CLI별 8개 실험과 최소 16회 호출이 발생합니다. `--providers`로 실행할 CLI를 선택할 수 있습니다.
@@ -109,7 +111,7 @@ uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
 
 `hit`은 선택한 12개에 전체 상위 3개 중 하나 이상이 포함됐는지, `regret`은 전체 최고 T80과 선택한 최고 T80의 차이(시간)를 나타냅니다. 모델 간 비교에는 같은 데이터셋과 공통 시드를 사용합니다.
 
-## 04 가상 실험실
+## 01 가상 실험실
 
 대시보드에서 [박막 가상 실험실](http://127.0.0.1:8765/real/lab)을 열거나, 전략별 라운드에서 조성 번호를 눌러 같은 시드와 공정 조건을 불러옵니다. 첫 화면은 선택한 조건으로 실험을 한 번 실행한 결과입니다. **처음부터**를 누르면 현재 설정으로 배합부터 한 단계씩 진행할 수 있습니다. 시드를 고정하고 온도만 바꾸면 동일한 배합과 박막에서 열처리 효과를 비교할 수 있습니다. 실험 기록은 브라우저 탭의 메모리에 최근 12건까지 남고 페이지를 새로고침하면 사라집니다.
 
@@ -124,10 +126,10 @@ uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
 
 ```sh
 # 네 가지 기준 전략은 모든 공통 시드로 별도 집계
-.venv/bin/python 04_real_sdl/compare.py --baselines-only > outputs/real_sdl/simulated/baselines.md
+.venv/bin/python labs/01_real_sdl/compare.py --baselines-only > outputs/real_sdl/simulated/baselines.md
 
 # 다른 조건은 별도 경로에 저장
-.venv/bin/python 04_real_sdl/benchmark.py --seeds 8 --mix-minutes 10 \
+.venv/bin/python labs/01_real_sdl/benchmark.py --seeds 8 --mix-minutes 10 \
   --volume 60 --rpm 3000 --temperature 130 --minutes 20 --out outputs/anneal130
 ```
 
@@ -135,31 +137,31 @@ uv run --no-project --with openpyxl==3.1.5 python 04_real_sdl/prepare.py
 
 ---
 
-# 05 촉매 흡착 에너지 예측
+# 02 촉매 흡착 에너지 예측
 
-[실험 설계와 결과](05_property/README.md) · [웹 대시보드](http://127.0.0.1:8765/property) · [오프라인 보고서](outputs/property/pilot/report.html)
+[실험 설계와 결과](labs/02_property/README.md) · [웹 대시보드](http://127.0.0.1:8765/property) · [오프라인 보고서](outputs/property/pilot/report.html)
 
-[후속 실험](05_property/SPATIAL.md)은 Codex와 eSCN이 같은 원자 배치를 다르게 표현했을 때 일관되게 예측하는지 확인합니다. [공간 구조 화면](http://127.0.0.1:8765/property/spatial)에서는 실제 배치가 다른 두 구조의 에너지도 비교할 수 있습니다.
+[후속 실험](labs/02_property/SPATIAL.md)은 Codex와 eSCN이 같은 원자 배치를 다르게 표현했을 때 일관되게 예측하는지 확인합니다. [공간 구조 화면](http://127.0.0.1:8765/property/spatial)에서는 실제 배치가 다른 두 구조의 에너지도 비교할 수 있습니다.
 
 OC20의 원자 구조 64건에서 Meta eSCN, Codex, eSCN + Codex, Random Forest, 가우시안 프로세스(GP)가 각각 한 시점의 에너지(eV)를 예측합니다. 다섯 방법을 같은 DFT 계산값으로 채점합니다. RF와 GP의 학습 예시를 8건에서 2,048건까지 늘린 결과도 따로 확인할 수 있습니다.
 
-기록된 예측으로 보고서를 다시 만들려면 다음 명령을 실행합니다. 첫 실행에 공개 데이터 30 MiB가 필요하며 Codex를 호출하지 않습니다. 기존 SDL 서버가 실행 중이면 대시보드에서 **05 물성**을 선택합니다.
+기록된 예측으로 보고서를 다시 만들려면 다음 명령을 실행합니다. 첫 실행에 공개 데이터 30 MiB가 필요하며 Codex를 호출하지 않습니다. 기존 SDL 서버가 실행 중이면 대시보드에서 **02 물성**을 선택합니다.
 
 ```sh
 test -x outputs/property/.venv/bin/python || uv venv --python 3.11 outputs/property/.venv
-uv pip install --python outputs/property/.venv/bin/python -r 05_property/requirements.txt
-outputs/property/.venv/bin/python 05_property/replay.py
-outputs/property/.venv/bin/python 05_property/spatial.py --replay
+uv pip install --python outputs/property/.venv/bin/python -r labs/02_property/requirements.txt
+outputs/property/.venv/bin/python labs/02_property/replay.py
+outputs/property/.venv/bin/python labs/02_property/spatial.py --replay
 ```
 
 ---
 
-# 06 가설 기반 촉매 탐색
+# 03 가설 기반 촉매 탐색
 
-[설계와 결과](06_hypothesis/README.md) · [웹 대시보드](http://127.0.0.1:8765/hypothesis) · [오프라인 보고서](outputs/hypothesis/report.html)
+[설계와 결과](labs/03_hypothesis/README.md) · [웹 대시보드](http://127.0.0.1:8765/hypothesis) · [오프라인 보고서](outputs/hypothesis/report.html)
 
 OC20의 CH 흡착 구조 500개에서 eSCN 단독, BO 보정, Codex 결과 해석, Codex 가설 기반 탐색을 같은 관측 예산으로 비교합니다. 관측마다 기존 DFT 계산값을 공개하고, 추가로 탐색할 영역을 무작위로 고른 경우도 비교합니다.
 
 ```sh
-outputs/property/.venv/bin/python 06_hypothesis/benchmark.py --replay
+outputs/property/.venv/bin/python labs/03_hypothesis/benchmark.py --replay
 ```

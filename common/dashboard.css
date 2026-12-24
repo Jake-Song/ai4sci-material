@@ -1,0 +1,56 @@
+/* Embedded in every report so downloads keep the same layout. */
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --page:#0c1218;--panel:#141e27;--raised:#1c2935;--track:#31404d;
+  --ink:#edf4fa;--muted:#a9bdcc;--line:#2a3a47;--edge:#405463;
+  --mint:#65e4bf;--wash:#163e3b;
+}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font:14px/1.55 system-ui,"Malgun Gothic",sans-serif;
+  word-break:keep-all;font-variant-numeric:tabular-nums;
+}
+header{background:#101c24;border-bottom:1px solid var(--line)}
+nav,main{width:min(1216px,94%);margin:auto}
+nav,.brand,.page-heading,.page-actions{display:flex;align-items:center}
+nav{height:62px;gap:28px}
+.brand{gap:11px;margin-right:14px;font-size:16px;font-weight:700;letter-spacing:.4px}
+nav a{
+  display:flex;align-items:center;height:100%;padding-top:3px;
+  border-bottom:3px solid transparent;font-size:14px;font-weight:600;
+  color:var(--muted);text-decoration:none;white-space:nowrap;
+}
+nav a:hover,nav a[aria-current]{color:var(--ink);border-color:var(--mint)}
+main{padding:26px 0 44px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,30px);line-height:1.35;letter-spacing:-.8px;text-wrap:balance}
+h2{font-size:18px;letter-spacing:-.4px}
+p,small{color:var(--muted);font-size:13px}
+.page-heading{gap:16px;justify-content:space-between;margin-bottom:20px}
+.page-heading p{margin-top:6px;text-wrap:pretty}
+.page-actions{gap:10px;flex-shrink:0;flex-wrap:wrap}
+section,aside,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0}
+button,select,.related{
+  font:inherit;font-size:13px;cursor:pointer;color:inherit;max-width:100%;
+  background:var(--raised);border:1px solid var(--edge);padding:7px 12px;border-radius:8px;
+}
+.page-actions button,.page-actions a{display:inline-flex;align-items:center;min-height:38px}
+.page-actions .related{background:var(--wash);color:var(--mint);border-color:#356b61;font-weight:650;text-decoration:none;gap:9px}
+.page-actions .related:hover{background:#1c4c46;border-color:var(--mint)}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+@media(max-width:860px){
+  .page-heading{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:16px}
+}
+@media(max-width:760px){
+  nav{height:54px;gap:20px}
+  .brand{gap:7px;margin-right:4px;font-size:14px}
+  .brand svg{width:23px}
+  nav a{font-size:13px}
+  main{padding-top:18px}
+  h2{font-size:16px}
+  .page-actions{gap:8px}
+  button,select,.related{font-size:12px;padding:6px 9px}
+}
+@media(max-width:360px){.brand span{display:none}}

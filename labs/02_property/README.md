@@ -1,12 +1,12 @@
-# 05 · 원자 구조로 흡착 에너지 예측하기
+# 02 · 원자 구조로 흡착 에너지 예측하기
 
-**Codex가 원자 배치만으로 에너지를 얼마나 잘 맞히는가? 이미 eSCN 예측이 있을 때 Codex의 수정이 오차를 더 줄이는가?** 같은 구조에 대해 다섯 방법이 각각 eV 단위의 숫자 한 개를 내고, 고정된 DFT 계산값으로 채점한다. 후보 선택, 공정 시뮬레이션, 다음 실험 제안은 없다. 04의 데이터는 사용하지 않는다.
+**Codex가 원자 배치만으로 에너지를 얼마나 잘 맞히는가? 이미 eSCN 예측이 있을 때 Codex의 수정이 오차를 더 줄이는가?** 같은 구조에 대해 다섯 방법이 각각 eV 단위의 숫자 한 개를 내고, 고정된 DFT 계산값으로 채점한다. 후보 선택, 공정 시뮬레이션, 다음 실험 제안은 없다. 01의 데이터는 사용하지 않는다.
 
-[웹 대시보드](http://127.0.0.1:8765/property) · [오프라인 HTML](../outputs/property/pilot/report.html) · [기록된 예측과 요청 해시](data/pilot.json)
+[웹 대시보드](http://127.0.0.1:8765/property) · [오프라인 HTML](../../outputs/property/pilot/report.html) · [기록된 예측과 요청 해시](data/pilot.json)
 
 ### 2026-12-24 · Codex 추론 강도 비교
 
-[기본 실험 max](../outputs/property/max/pilot/report.html) · [공간 실험 max](../outputs/property/max/spatial/report.html) · [조건별 차이](../outputs/property/max/comparison.json) · [응답 기록](data/max.json)
+[기본 실험 max](../../outputs/property/max/pilot/report.html) · [공간 실험 max](../../outputs/property/max/spatial/report.html) · [조건별 차이](../../outputs/property/max/comparison.json) · [응답 기록](data/max.json)
 
 기존 low 요청 80개의 해시를 검증한 뒤 gpt-6.3-astra의 effort를 max로 바꿔 다시 실행했다. 같은 CLI 0.180.0, 예시, 질의 묶음과 프롬프트를 사용했고 eSCN·RF·GP 예측은 고정했다. 원본과 재호출은 서로 다른 캐시를 사용했다. 아래 파일럿과 [공간 실험](SPATIAL.md)의 기존 수치는 low 기준이다.
 
@@ -28,18 +28,18 @@
 - 32쌍은 배치 변화가 큰 사례로 DFT 차이 중앙값이 3.22 eV였다. 순서를 바꾼 재평가는 같은 쌍이다. 작은 차이의 판별력은 추가 검증이 필요하다.
 - 채점한 80개 응답의 추론 토큰은 low 7,435개, max 1,645,439개였다. 병렬 처리 중 취소한 중복 호출 2건의 사용량은 제외했다.
 
-전용 환경에서 `outputs/property/.venv/bin/python 05_property/effort.py --replay`로 두 조건의 요청 해시를 검증하고 보고서를 재생한다. `--replay`를 빼면 max 캐시에 없는 요청을 실제로 실행한다.
+전용 환경에서 `outputs/property/.venv/bin/python labs/02_property/effort.py --replay`로 두 조건의 요청 해시를 검증하고 보고서를 재생한다. `--replay`를 빼면 max 캐시에 없는 요청을 실제로 실행한다.
 
 ### 후속 실험 · 공간 구조 이해
 
-[실험 설계와 결과](SPATIAL.md) · [웹 대시보드](http://127.0.0.1:8765/property/spatial) · [오프라인 HTML](../outputs/property/spatial/report.html)
+[실험 설계와 결과](SPATIAL.md) · [웹 대시보드](http://127.0.0.1:8765/property/spatial) · [오프라인 HTML](../../outputs/property/spatial/report.html)
 
-같은 원자 배치 64건에 원자 순서 변경, 회전, 평행 이동을 적용하고 좌표·거리 정보도 단계적으로 제거했다. 추가 32쌍에서는 조성이 같은 두 배치 중 에너지가 낮은 쪽을 고르게 했다. 전용 환경에서 `outputs/property/.venv/bin/python 05_property/spatial.py --replay`로 보고서를 재생할 수 있다.
+같은 원자 배치 64건에 원자 순서 변경, 회전, 평행 이동을 적용하고 좌표·거리 정보도 단계적으로 제거했다. 추가 32쌍에서는 조성이 같은 두 배치 중 에너지가 낮은 쪽을 고르게 했다. 전용 환경에서 `outputs/property/.venv/bin/python labs/02_property/spatial.py --replay`로 보고서를 재생할 수 있다.
 
 ## 한 건이 흘러가는 과정
 
 1. [OC20 S2EF](https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md)의 한 시점에서 격자, 주기 조건, 원소, 원자별 3차원 위치(Å), 표면 구분 태그를 복사한다. 힘, 총에너지, 기준 에너지, 시스템 ID와 프레임 번호는 예측 입력에서 제외한다.
-2. [구조 특징 코드](../common/geometry.py)가 구조에서 원소별 개수, 원자번호 평균, 흡착종 내부 거리, 표면까지의 최근접 거리 통계, 3 Å 이내의 흡착종·촉매 원자쌍 수를 계산한다. 거리는 주기 경계를 고려한다. 입력에 없는 원소의 개수는 0이다.
+2. [구조 특징 코드](../../common/geometry.py)가 구조에서 원소별 개수, 원자번호 평균, 흡착종 내부 거리, 표면까지의 최근접 거리 통계, 3 Å 이내의 흡착종·촉매 원자쌍 수를 계산한다. 거리는 주기 경계를 고려한다. 입력에 없는 원소의 개수는 0이다.
 3. 다음 다섯 방법이 모든 평가 구조를 동일한 순서로 예측한다. 평가 중 정답이나 이전 묶음의 오차를 알려 주지 않는다.
 
 | 방법 | 평가 구조에서 보는 정보 | 학습과 예측 방식 |
@@ -96,17 +96,17 @@ MAE      = mean(abs(E_prediction − E_target))        [eV]
 
 ## 실행
 
-저장소 루트에서 실행한다. 기존 01~04 환경은 유지하고 별도의 Linux x86-64, Python 3.11, CPU 환경을 사용한다.
+저장소 루트에서 실행한다. 01과 별도로 Linux x86-64, Python 3.11, CPU 환경을 사용한다.
 
 ~~~sh
 test -x outputs/property/.venv/bin/python || uv venv --python 3.11 outputs/property/.venv
-uv pip install --python outputs/property/.venv/bin/python -r 05_property/requirements.txt
+uv pip install --python outputs/property/.venv/bin/python -r labs/02_property/requirements.txt
 ~~~
 
 **기록한 결과 재생**은 Codex 계정과 모델 가중치 없이 가능하다. 첫 실행에서 공개 OC20 원본 세 파일의 앞부분 각 10 MiB를 받아 SHA-256으로 검사한다. [재생 코드](replay.py)가 원본 구조, 기준값, 16개 요청의 프롬프트·옵션·스키마 해시를 대조하고 보고서를 생성한다. 저장해 둔 예측을 사용하므로 모델의 새 응답을 검증하는 과정은 포함하지 않는다.
 
 ~~~sh
-outputs/property/.venv/bin/python 05_property/replay.py
+outputs/property/.venv/bin/python labs/02_property/replay.py
 # 생성된 outputs/property/pilot/report.html을 열거나 기존 SDL 서버를 사용
 .venv/bin/python dashboard.py --port 8765
 ~~~
@@ -114,9 +114,9 @@ outputs/property/.venv/bin/python 05_property/replay.py
 **직접 추론**에는 Codex CLI 로그인이 필요하다. [공식 가중치](https://dl.fbaipublicfiles.com/opencatalystproject/models/2023_03/s2ef/escn_l4_m2_lay12_2M_s2ef.pt) 약 145 MB를 내려받는다. 캐시에 없는 Codex 요청은 공개 학습 예시와 평가 구조를 전송하고 사용량을 소모한다. 최초 파일럿의 16회 요청에서 입력 478,024토큰, 출력 2,268토큰을 사용했다.
 
 ~~~sh
-outputs/property/.venv/bin/python 05_property/benchmark.py --curve 8 32 128 512 2048
-outputs/property/.venv/bin/python 05_property/benchmark.py --without-codex --output outputs/property/offline
-outputs/property/.venv/bin/python -m unittest discover -s 05_property -v
+outputs/property/.venv/bin/python labs/02_property/benchmark.py --curve 8 32 128 512 2048
+outputs/property/.venv/bin/python labs/02_property/benchmark.py --without-codex --output outputs/property/offline
+outputs/property/.venv/bin/python -m unittest discover -s labs/02_property -v
 ~~~
 
 - 기본값은 학습 예시 32건, 검증 분할당 32건, 한 번에 8건이다. --shots 0은 학습 예시 없이 eSCN과 두 Codex 방식을 비교하며 RF·GP는 빠진다. --curve는 RF·GP의 별도 추가 학습량을 지정한다.

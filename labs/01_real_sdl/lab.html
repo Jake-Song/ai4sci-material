@@ -3,27 +3,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1218">
-<title>박막 가상 실험실 · SDL</title>
+<title>01 · 박막 가상 실험실 | SDL Lab</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0c1218;--panel:#141e27;--edge:#2a3a47;--soft:#a9bdcc;--mint:#65e4bf;--blue:#94baff;--orange:#ffad81}
-body{margin:0;background:var(--bg);color:#edf4fa;font:14px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
-main,nav{width:min(1216px,94%);margin:auto}
-header{background:#101c24;border-bottom:1px solid var(--edge)}
-nav,.row,.pair,.actions,.step{display:flex;align-items:center;gap:12px}
-nav{height:62px;gap:26px}
-nav a{color:var(--soft);text-decoration:none;display:flex;align-items:center;height:100%;border-bottom:3px solid transparent;font-weight:600;font-size:13px}
-nav a:hover,nav [aria-current]{color:white;border-color:var(--mint)}
-nav b{font-size:16px;letter-spacing:.4px}
-main{padding:24px 0 45px}
-h1,h2,p{margin:0}
-h1{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.7px}
-h2{font-size:17px}
-p,small,.muted{color:var(--soft);font-size:13px}
+__LAYOUT__
+:root{--blue:#94baff;--orange:#ffad81}
+.row,.pair,.actions,.step{display:flex;align-items:center;gap:12px}
+p,small,.muted{color:var(--muted);font-size:13px}
 .row{justify-content:space-between;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:294px 1fr;gap:16px;align-items:start;margin:20px 0 16px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-section,aside{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;min-width:0}
+section,aside{padding:18px}
 section{display:flex;flex-direction:column;gap:10px}
 .step{gap:9px}
 .step b{font:600 13px monospace;color:var(--mint);padding:5px 7px;background:#163e3b;border-radius:6px}
@@ -36,9 +25,7 @@ output{color:var(--mint);font-weight:650}
 input,select,button{font:inherit;color:inherit;border:1px solid #405463;background:#1c2935;border-radius:8px;padding:8px;min-width:0;width:100%;margin-top:4px}
 input[type=range]{margin:6px 0 0;padding:0;accent-color:var(--mint);display:block}
 .pair>*{flex:1;min-width:0}
-button,select{cursor:pointer}
 button{font-weight:650;font-size:13px}
-button:hover,select:hover{border-color:var(--mint)}
 button:disabled{opacity:.5;cursor:default}
 .primary{background:var(--mint);color:#08251e;border-color:transparent}
 .actions{gap:6px}
@@ -46,7 +33,7 @@ button:disabled{opacity:.5;cursor:default}
 #status{margin:12px 0 0;color:var(--mint);min-height:20px}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
 td,th{padding:4px 5px;border-bottom:1px solid var(--edge)}
-th{font-weight:500;color:var(--soft)}
+th{font-weight:500;color:var(--muted)}
 td:first-child,th:first-child{text-align:left}
 #film{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:100%;max-width:198px;aspect-ratio:1;margin:auto}
 #film i{border-radius:2px}
@@ -56,20 +43,23 @@ td:first-child,th:first-child{text-align:left}
 .chart{width:100%;display:block;margin:auto 0}
 .chart svg{display:block;width:100%;font:11px system-ui;overflow:visible}
 .card{min-height:300px}
-.wait{display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--soft)}
+.wait{display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--muted)}
 .note{margin-top:15px;line-height:1.75}
 .list{overflow:auto}
 #history{min-width:690px}
 #history td{padding:8px 5px}
 mark{color:var(--mint);background:#163e3b;border-radius:6px;padding:5px 9px;font-size:12px}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:repeat(3,1fr)}.actions{max-width:450px}.card{min-height:260px}}
-@media(max-width:730px){.controls{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}nav{gap:14px}nav b{display:none}nav a{font-size:12px}.grid{gap:12px}main{padding-top:16px}section,aside{padding:14px}.card{min-height:230px}}
-nav{overflow-x:auto}nav>*{flex-shrink:0}
+@media(max-width:730px){.controls{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.grid{gap:12px}section,aside{padding:14px}.card{min-height:230px}}
+
 </style>
-<header><nav><b>SDL Lab</b>__NAV__</nav></header>
+__NAV__
 <main>
-<div class="row"><h1>페로브스카이트 박막 가상 실험실</h1><mark id="version">모의 실험 · 85°C</mark></div>
-<p>같은 조성에서 공정 조건을 바꿔 박막 상태와 수명 변화를 비교하세요. 조성과 기준 수명은 논문 실측값이며 공정 효과는 가정한 값입니다.</p>
+<div class="page-heading">
+<div><h1>페로브스카이트 박막 가상 실험실</h1>
+<p>공정 조건을 바꿔 같은 조성의 박막 상태와 수명을 비교하세요. 조성과 기준 수명은 논문 실측값이며 공정 효과는 가정한 값입니다.</p></div>
+<div class="page-actions"><mark id="version">모의 실험 · 85°C</mark><a class="related" href="/real">← 전략 비교</a></div>
+</div>
 <div class="grid">
 <aside>
 <div class="row"><h2>공정 설정</h2><small>시료 1개</small></div>
@@ -107,7 +97,7 @@ const $=id=>document.getElementById(id), form=$('config'), f=form.elements;
 const params=new URLSearchParams(location.search);
 const version=params.get('version')==='film-v2'?'film-v2':'film-v1';
 $('version').textContent=version+' · 85°C';
-if(version==='film-v2')document.querySelector('a[href="/real"]').href='/real?mode=joint';
+if(version==='film-v2')document.querySelectorAll('a[href="/real"]').forEach(a=>a.href='/real?mode=joint');
 for(let i=1;i<=64;i++)f.namedItem('id').add(new Option('#'+i,i));
 for(const key of ['id','method','seed','mix_minutes','volume','rpm','temperature','minutes']){
   const field=f.namedItem(key), initial=field.value;

@@ -1,4 +1,4 @@
-"""Metrics and self-contained report for the 05 spatial controls."""
+"""Metrics and self-contained report for the spatial controls."""
 from __future__ import annotations
 
 import csv

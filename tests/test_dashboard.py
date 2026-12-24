@@ -1,6 +1,7 @@
 """Exercise the dashboard on a temporary loopback port."""
 
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -10,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import dashboard
-from common.navigation import PAGES
+from common.navigation import PARENTS, TABS, with_navigation
 
 
 class DashboardTests(unittest.TestCase):
@@ -35,12 +36,10 @@ class DashboardTests(unittest.TestCase):
 
     def test_navigation_and_static_reports(self):
         self.assertEqual(self.get("/"), self.get("/real"))
-        self.assertEqual(set(PAGES), set(dashboard.LIVE) | set(dashboard.REPORTS))
+        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis"])
+        self.assertEqual(set(TABS) | set(PARENTS), set(dashboard.LIVE) | set(dashboard.REPORTS))
         for page in dashboard.LIVE:
-            html = self.get(page)
-            self.assertIn(f'href="{page}" aria-current="page"', html)
-            for url in PAGES:
-                self.assertIn(f'href="{url}"', html)
+            self.check_layout(page, self.get(page))
         for page in dashboard.REPORTS.copy():
             path = self.root / (page.replace("/", "-") + ".html")
             with patch.dict(dashboard.REPORTS, {page: path}):
@@ -48,6 +47,33 @@ class DashboardTests(unittest.TestCase):
                 path.write_text("보고서")
                 self.assertEqual(self.get(page + "/"), "보고서")
         self.check_status("/api/campaigns", 404)
+
+    def check_layout(self, page, html):
+        nav = html.split("<nav ", 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(re.findall(r'<a href="([^"]+)"', nav), list(TABS))
+        self.assertEqual(nav.count("aria-current="), 1)
+        parent = PARENTS.get(page, page)
+        state = "location" if page in PARENTS else "page"
+        self.assertIn(f'href="{parent}" aria-current="{state}"', nav)
+        self.assertNotIn("__LAYOUT__", html)
+        body = html.split("<main>", 1)[1].split("</main>", 1)[0]
+        for child, owner in PARENTS.items():
+            if page == owner:
+                self.assertIn(f'href="{child}"', body)
+            elif page == child:
+                self.assertIn(f'href="{owner}"', body)
+            else:
+                self.assertNotIn(f'href="{child}"', body)
+
+    def test_report_templates(self):
+        labs = dashboard.ROOT / "labs"
+        for page, template in {
+            "/property": "02_property/report.html",
+            "/property/spatial": "02_property/spatial.html",
+            "/hypothesis": "03_hypothesis/report.html",
+        }.items():
+            with self.subTest(page=page):
+                self.check_layout(page, with_navigation((labs / template).read_text(), page))
 
     def test_real_lab_and_comparison(self):
         url = "/api/real/lab?method=spin&id=46&stage="

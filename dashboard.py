@@ -11,7 +11,7 @@ from pathlib import Path
 from common.artifacts import OUTPUTS, ROOT
 from common.navigation import with_navigation
 
-REAL_DIR = ROOT / "04_real_sdl"
+REAL_DIR = ROOT / "labs" / "01_real_sdl"
 sys.path.insert(0, str(REAL_DIR))
 from compare import dashboard_data
 from process_lab import MODEL_VERSION, STAGES, Process, simulate

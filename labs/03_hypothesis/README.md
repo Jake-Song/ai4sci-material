@@ -1,6 +1,6 @@
-# 06 · Codex가 제안한 가설로 목표에 더 빨리 도달할까?
+# 03 · Codex가 제안한 가설로 목표에 더 빨리 도달할까?
 
-[오프라인 보고서](../outputs/hypothesis/report.html) · [대시보드](http://127.0.0.1:8765/hypothesis) · [가설별 검증 CSV](../outputs/hypothesis/hypotheses.csv) · [지표 JSON](../outputs/hypothesis/metrics.json)
+[오프라인 보고서](../../outputs/hypothesis/report.html) · [대시보드](http://127.0.0.1:8765/hypothesis) · [가설별 검증 CSV](../../outputs/hypothesis/hypotheses.csv) · [지표 JSON](../../outputs/hypothesis/metrics.json)
 
 ## 2026-12-24 결과
 
@@ -32,7 +32,7 @@ eSCN은 CPU에서 공통 500개 예측을 만드는 데 약 753초가 걸렸다.
 
 목표는 CH가 흡착된 표면에서 현재 구조의 OC20 에너지가 **−0.50 eV에 가까운 후보**를 찾는 것이다. 목표와의 절대 차이가 0.05 eV 이하면 성공이다. 두 값은 탐색을 비교하기 위해 정했으며 특정 반응의 최적 촉매 조건을 뜻하지 않는다.
 
-[OC20 S2EF](https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md) 검증 분할 `val_ood_both`의 고정된 자료를 쓴다. 이 분할은 학습 분포 밖의 흡착종과 촉매를 포함한다. [05와 동일한 원본과 체크포인트](../common/oc20.py)를 사용했다. 05의 기본 비교와 쌍 비교에 쓰인 [시스템 목록](data/excluded_systems.json)을 제외하고 태그 2인 원자가 C 한 개와 H 한 개인 시스템 502개를 확보했다. 각 시스템에서 파일에 처음 등장한 해당 프레임만 사용했다. 시드 606으로 섞은 뒤 500개를 뽑아 서로 겹치지 않는 그룹 5개로 나눴다. 조성과 시스템 ID만으로 골랐고 DFT 값은 선정에 사용하지 않았다.
+[OC20 S2EF](https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md) 검증 분할 `val_ood_both`의 고정된 자료를 쓴다. 이 분할은 학습 분포 밖의 흡착종과 촉매를 포함한다. [02와 동일한 원본과 체크포인트](../../common/oc20.py)를 사용했다. 02의 기본 비교와 쌍 비교에 쓰인 [시스템 목록](data/excluded_systems.json)을 제외하고 태그 2인 원자가 C 한 개와 H 한 개인 시스템 502개를 확보했다. 각 시스템에서 파일에 처음 등장한 해당 프레임만 사용했다. 시드 606으로 섞은 뒤 500개를 뽑아 서로 겹치지 않는 그룹 5개로 나눴다. 조성과 시스템 ID만으로 골랐고 DFT 값은 선정에 사용하지 않았다.
 
 - 그룹마다 후보 100개, 무작위 초기 조건 2개다. 각 전략은 같은 6건에서 시작하며 2건씩 3번 더 관측한다. 첫 성공 이후에도 12건까지 계속한다. 두 건은 동시에 결정하므로 첫 도달 비용은 6, 8, 10, 12건 중 하나다. 미도달은 별도로 집계한다.
 - DFT 관측은 고정된 총에너지에서 같은 행의 기준 에너지를 뺀 값을 공개하는 방식이다. 새 양자역학 계산, 구조 최적화, 합성 실험은 수행하지 않는다. 기존 후보 집합 안에서만 탐색한다.
@@ -62,18 +62,18 @@ D는 두 번째 자리를 **반드시 BO 상위 4개 바깥**에 배정한다. �
 
 ## 실행
 
-저장소 루트에서 [05 전용 환경](../05_property/README.md#실행)을 사용한다. 아래 재생 명령은 저장된 eSCN 예측과 Codex 응답을 이용해 구조, DFT 값, 요청 해시와 선택을 검증한다. OC20 검증 파일의 앞 10 MiB가 캐시에 없으면 최초 한 번 내려받는다.
+저장소 루트에서 [02 전용 환경](../02_property/README.md#실행)을 사용한다. 아래 재생 명령은 저장된 eSCN 예측과 Codex 응답을 이용해 구조, DFT 값, 요청 해시와 선택을 검증한다. OC20 검증 파일의 앞 10 MiB가 캐시에 없으면 최초 한 번 내려받는다.
 
 ```sh
-outputs/property/.venv/bin/python 06_hypothesis/benchmark.py --replay
-outputs/property/.venv/bin/python -m unittest discover -s 06_hypothesis -v
+outputs/property/.venv/bin/python labs/03_hypothesis/benchmark.py --replay
+outputs/property/.venv/bin/python -m unittest discover -s labs/03_hypothesis -v
 ```
 
 실제 추론은 아래와 같이 실행한다. `outputs/hypothesis/cache`에 없는 표본만 계산하거나 호출한다. Codex 로그인이 필요하며 사용량이 발생한다.
 
 ```sh
-outputs/property/.venv/bin/python 06_hypothesis/pool.py
-outputs/property/.venv/bin/python 06_hypothesis/benchmark.py --live --workers 4
+outputs/property/.venv/bin/python labs/03_hypothesis/pool.py
+outputs/property/.venv/bin/python labs/03_hypothesis/benchmark.py --live --workers 4
 ```
 
 [후보와 eSCN 결과](data/pool.json) · [Codex 응답과 사용량](data/calls.json) · [실행 코드](benchmark.py). OC20 원자료의 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 조건에 따라 출처를 표기한다. 구조를 선별하고 특징, 예측값과 상대 에너지를 계산했다.

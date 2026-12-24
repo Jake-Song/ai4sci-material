@@ -1,19 +1,24 @@
-"""One navigation menu for the live lab and archived reports."""
+"""Shared layout for the live dashboard and standalone reports."""
 
-PAGES = {
-    "/real": "04 박막",
-    "/real/lab": "가상 실험실",
-    "/property": "05 물성",
-    "/property/spatial": "공간 구조",
-    "/hypothesis": "06 가설",
-}
+from pathlib import Path
+
+TABS = {"/real": "01 박막", "/property": "02 물성", "/hypothesis": "03 가설"}
+PARENTS = {"/real/lab": "/real", "/property/spatial": "/property"}
+LAYOUT = Path(__file__).with_name("dashboard.css")
+BRAND = """<div class="brand">
+<svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true">
+<path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/>
+<circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg><span>SDL Lab</span></div>"""
 
 
 def with_navigation(html: str, current: str) -> str:
-    if current not in PAGES or html.count("__NAV__") != 1:
+    parent = PARENTS.get(current, current)
+    if parent not in TABS or html.count("__NAV__") != 1 or html.count("__LAYOUT__") != 1:
         raise ValueError(f"Invalid dashboard template for {current}")
     links = []
-    for route, label in PAGES.items():
-        active = ' aria-current="page"' if current == route else ""
+    for route, label in TABS.items():
+        state = "page" if current == route else "location"
+        active = f' aria-current="{state}"' if parent == route else ""
         links.append(f'<a href="{route}"{active}>{label}</a>')
-    return html.replace("__NAV__", "".join(links))
+    header = f'<header><nav aria-label="실험">{BRAND}{"".join(links)}</nav></header>'
+    return html.replace("__LAYOUT__", LAYOUT.read_text(encoding="utf-8")).replace("__NAV__", header)

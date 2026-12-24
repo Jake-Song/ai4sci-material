@@ -93,7 +93,7 @@ class ProviderTests(unittest.TestCase):
 
     def test_report_payload_and_navigation(self):
         with tempfile.TemporaryDirectory() as t:
-            html = "<nav>__NAV__</nav><script>const data=__STUDY__</script>"
+            html = "<style>__LAYOUT__</style>__NAV__<script>const data=__STUDY__</script>"
             write_report(Path(t), html, {"text": "</script>한글"}, "/hypothesis")
             result = (Path(t) / "report.html").read_text()
             self.assertEqual(result.count("</script>"), 1)

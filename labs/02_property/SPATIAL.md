@@ -1,12 +1,12 @@
-# 05 후속 실험 · Codex는 원자의 공간 배치를 구분할까?
+# 02 후속 실험 · Codex는 원자의 공간 배치를 구분할까?
 
-[웹 대시보드](http://127.0.0.1:8765/property/spatial) · [오프라인 HTML](../outputs/property/spatial/report.html) · [예측 기록](data/spatial.json) · [기본 실험](README.md)
+[웹 대시보드](http://127.0.0.1:8765/property/spatial) · [오프라인 HTML](../../outputs/property/spatial/report.html) · [예측 기록](data/spatial.json) · [기본 실험](README.md)
 
 **큰 배치 차이는 상당수 구분했다. 같은 구조의 에너지를 매번 일관되게 예측하는 능력에는 한계가 있었다.** 두 능력을 구분하기 위해 기존 OC20 평가 64건과 독립적인 32쌍을 사용했다. 모든 Codex 호출은 gpt-6.3-astra, effort low, CLI 0.180.0으로 실행했다. 수치 예측과 두 배치 중 하나를 고르는 과제의 점수는 직접 비교할 수 없다.
 
 ## 1. 같은 구조를 다르게 표현하기
 
-[05 파일럿](data/pilot.json)의 Codex 단독 예측과 고정된 Meta eSCN 예측을 기준으로 삼았다. 흡착종·촉매 조성이 기존 분포인 구조 32건과 둘 다 새로운 구조 32건이다. 학습 예시 32건, 한 묶음의 평가 구조 8건 및 시료 순서를 고정했다. 한 묶음 안의 모든 구조에 같은 종류의 변환을 적용했다. 원본 재호출은 요청 해시가 원본과 동일한지 확인하고 별도 캐시에서 새 응답을 수집했다.
+[02 파일럿](data/pilot.json)의 Codex 단독 예측과 고정된 Meta eSCN 예측을 기준으로 삼았다. 흡착종·촉매 조성이 기존 분포인 구조 32건과 둘 다 새로운 구조 32건이다. 학습 예시 32건, 한 묶음의 평가 구조 8건 및 시료 순서를 고정했다. 한 묶음 안의 모든 구조에 같은 종류의 변환을 적용했다. 원본 재호출은 요청 해시가 원본과 동일한지 확인하고 별도 캐시에서 새 응답을 수집했다.
 
 | 조건 | Codex 평균 변화량 | 재호출 대비 추가 변화량 (95% 구간) | eSCN 평균 변화량 | Codex MAE |
 |---|---:|---:|---:|---:|
@@ -53,21 +53,21 @@
 
 ## 재현
 
-[05 전용 환경](README.md#실행)을 사용해 저장소 루트에서 실행한다.
+[02 전용 환경](README.md#실행)을 사용해 저장소 루트에서 실행한다.
 
 ~~~sh
 # 저장된 결과 재생. Codex 호출과 eSCN 추론 없이 원본과 전체 요청 해시 검증
-outputs/property/.venv/bin/python 05_property/spatial.py --replay
+outputs/property/.venv/bin/python labs/02_property/spatial.py --replay
 
 # 기본 실험과 후속 실험 테스트
-outputs/property/.venv/bin/python -m unittest discover -s 05_property -v
+outputs/property/.venv/bin/python -m unittest discover -s labs/02_property -v
 
 # 캐시에 없는 조건은 실제로 추론
-outputs/property/.venv/bin/python 05_property/spatial.py
+outputs/property/.venv/bin/python labs/02_property/spatial.py
 ~~~
 
 기록은 2026-12-24에 생성했다. 최초 실행에서 Codex를 수치 예측 48회, 쌍 비교 16회 호출했다. 입력 1,531,380토큰, 출력 10,444토큰이 사용됐다. 모든 요청은 새 임시 세션에서 처리하고 메모리 읽기, 사용자 설정, 검색과 하위 에이전트를 비활성화했다. 같은 질의 묶음 안에서는 다른 구조가 보인다. 캐시는 outputs/property/cache/spatial-v1에서 재사용한다.
 
-[입력과 변환](spatial_inputs.py) · [구조 쌍 선정](spatial_pairs.py) · [실행과 요청 검증](spatial.py) · [지표 계산](spatial_report.py) · [시료별 예측 CSV](../outputs/property/spatial/predictions.csv) · [구조 쌍 CSV](../outputs/property/spatial/pairs.csv)
+[입력과 변환](spatial_inputs.py) · [구조 쌍 선정](spatial_pairs.py) · [실행과 요청 검증](spatial.py) · [지표 계산](spatial_report.py) · [시료별 예측 CSV](../../outputs/property/spatial/predictions.csv) · [구조 쌍 CSV](../../outputs/property/spatial/pairs.csv)
 
 구조 쌍 CSV의 dft, escn, forward, reverse 열은 원래 A 선택이 0, B 선택이 1이다. 원본은 [Open Catalyst 2020 S2EF](https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md) 자료([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))이며, 구조 표현 변환과 모델 예측을 추가했다.

@@ -1,4 +1,4 @@
-"""Illustrative process model for the 04 replay lab, not a calibrated fabrication model.
+"""Illustrative process model for the film replay lab, not a calibrated fabrication model.
 
 Only the recipe and the coating-specific T80 reference come from the experiment.
 All process settings, kinetics, spatial patterns and noise parameters are synthetic.

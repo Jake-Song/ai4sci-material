@@ -1,4 +1,4 @@
-"""Predefined, paired views of the 05 pilot. The prediction API never sees evaluation labels."""
+"""Predefined, paired views of the energy pilot. The prediction API never sees evaluation labels."""
 from __future__ import annotations
 
 import hashlib
