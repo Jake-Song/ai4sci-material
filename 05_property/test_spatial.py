@@ -8,6 +8,7 @@ import numpy as np
 from ase import Atoms
 
 import codex_predict
+import effort
 import oc20
 import spatial
 import spatial_inputs as inputs
@@ -147,6 +148,32 @@ class PairTests(unittest.TestCase):
 
 
 class SpatialReportTests(unittest.TestCase):
+    @unittest.skipUnless(all((oc20.CACHE / f"oc_05_{s}.tar").is_file() for s in oc20.SHARDS),
+                         "no cached OC20 files")
+    def test_max_replay_preserves_baselines_and_repeated_inputs(self):
+        pilot, examples, views, _ = inputs.prepare()
+        study = json.loads(spatial.ARCHIVE.read_text())
+        selection = pairs.select_pairs()
+        jobs = list(effort.requests(pilot, study, examples, views, selection))
+        answers = json.loads(effort.MAX_RECORD.read_text())
+        p, s = effort.apply_answers(jobs, answers, pilot, study)
+        self.assertEqual(s["escn"], study["escn"])
+        self.assertEqual(s["pairs"]["escn"], study["pairs"]["escn"])
+        for old, new in zip(pilot["rows"], p["rows"], strict=True):
+            for method in ("escn", "rf", "gp"):
+                self.assertEqual(old["predictions"][method], new["predictions"][method])
+        initial = {c["start"]: c["request_sha256"] for c in p["calls"] if c["method"] == "codex"}
+        repeat = {c["start"]: c["request_sha256"] for c in s["calls"] if c["condition"] == "repeat"}
+        self.assertEqual(initial, repeat)
+        result = effort.compare(pilot, study, p, s)
+        self.assertEqual(result["usage"]["max"]["calls"], 80)
+        self.assertAlmostEqual(result["max_minus_low_eV"]["codex"]["max"], 1.004940593)
+        tally = pairs.pair_score(pairs.pair_rows(selection, s["pairs"]))
+        self.assertEqual(tally["both_correct"], 32)
+        answers[0]["meta"]["effort"] = "low"
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            effort.apply_answers(jobs, answers, pilot, study)
+
     def test_repeated_forecasts_measure_noise_separately_from_target_error(self):
         pilot = json.loads(PILOT.read_text())
         record = json.loads(spatial.ARCHIVE.read_text())

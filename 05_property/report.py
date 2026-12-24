@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from html import escape
 from pathlib import Path
 
 import numpy as np
@@ -104,6 +105,11 @@ def build(output: Path) -> None:
     view = {"config": data["config"], "stats": stats, "rows": data["rows"], "curve": curve}
     encoded = json.dumps(view, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     html = Path(__file__).with_name("report.html").read_text()
+    info = ""
+    if data.get("calls"):
+        call = data["calls"][0]
+        info = f'<small>Codex {escape(call["model"])} · {escape(call["effort"])}</small>'
+    html = html.replace("__CODEX_INFO__", info)
     page = output / "report.html"
     tmp = page.with_suffix(".tmp")
     tmp.write_text(html.replace("__BENCHMARK__", encoded.replace("<", "\\u003c")))

@@ -100,6 +100,8 @@ def build(output: Path, pilot: dict, record: dict, views: dict, errors: dict,
                  "batch": pilot["config"]["batch_size"], "shots": pilot["config"]["shots"]})
     encoded = json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("spatial.html").read_text()
+    call = record["calls"][0]
+    html = html.replace("__MODEL__", call["model"]).replace("__EFFORT__", call["effort"])
     page = output / "report.html"
     tmp = page.with_suffix(".tmp")
     tmp.write_text(html.replace("__STUDY__", encoded.replace("<", "\\u003c")))

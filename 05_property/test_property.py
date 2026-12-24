@@ -131,6 +131,13 @@ class CodexTests(unittest.TestCase):
                          "--ignore-user-config", "disabled", "read-only"):
                 self.assertIn(flag, first.args[0])
             self.assertNotIn("resume", first.args[0])
+            _, meta = codex.run_batch("prompt A", 1, "version", effort="max")
+            self.assertEqual(cli.call_count, 3)
+            args = cli.call_args.args[0]
+            self.assertEqual(args[args.index("--effort") + 1], "max")
+            self.assertEqual(meta["effort"], "max")
+            self.assertNotEqual(meta["request_sha256"], a[1]["request_sha256"])
+            self.assertEqual(codex.run_batch("prompt A", 1, "version"), a)
 
     def test_target_changes_cannot_change_model_inputs(self):
         row = demo()

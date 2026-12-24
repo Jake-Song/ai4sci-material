@@ -15,7 +15,7 @@ from predictors import write_json
 MODEL = "gpt-6.3-astra"
 EFFORT = "low"
 OPTIONS = [
-    "--model", MODEL, "--effort", EFFORT, "--ephemeral", "--no-read-memories",
+    "--ephemeral", "--no-read-memories",
     "--ignore-user-config", "--web-search", "disabled", "--no-subagents",
     "--sandbox", "read-only", "--skip-git-repo-check", "--json",
 ]
@@ -85,21 +85,27 @@ def parse_events(stdout: str) -> tuple[dict, dict]:
     return json.loads(answer, object_pairs_hook=_unique), usage
 
 
-def request_spec(prompt: str, count: int, version: str) -> tuple[dict, str]:
+def options(effort: str) -> list[str]:
+    return ["--model", MODEL, "--effort", effort, *OPTIONS]
+
+
+def request_spec(prompt: str, count: int, version: str, *, effort: str = EFFORT) -> tuple[dict, str]:
     keys = [f"q{i + 1}" for i in range(count)]
     schema = {"type": "object", "properties": {k: {"type": "number"} for k in keys},
               "required": keys, "additionalProperties": False}
-    key = hashlib.sha256(json.dumps([version, OPTIONS, schema, prompt]).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([version, options(effort), schema, prompt]).encode()).hexdigest()
     return schema, key
 
 
-def run_batch(prompt: str, count: int, version: str, *, cache_root: Path | None = None) -> tuple[list[float], dict]:
-    schema, key = request_spec(prompt, count, version)
+def run_batch(prompt: str, count: int, version: str, *, cache_root: Path | None = None,
+              effort: str = EFFORT) -> tuple[list[float], dict]:
+    schema, key = request_spec(prompt, count, version, effort=effort)
     keys = schema["required"]
     path = (cache_root or CACHE) / "codex" / (key + ".json")
     if path.exists():
         cached = json.loads(path.read_text(), object_pairs_hook=_unique)
-        if cached["meta"]["request_sha256"] != key:
+        if (cached["meta"]["request_sha256"] != key or cached["meta"]["effort"] != effort
+                or cached["meta"]["model"] != MODEL or cached["meta"]["cli"] != version):
             raise ValueError("Wrong Codex cache entry")
         return validate(cached["predictions"], keys), cached["meta"]
 
@@ -107,8 +113,9 @@ def run_batch(prompt: str, count: int, version: str, *, cache_root: Path | None 
     with tempfile.TemporaryDirectory(prefix="oc20_") as temp:
         spec = Path(temp) / "schema.json"
         spec.write_text(json.dumps(schema))
-        command = ["codex", "exec", *OPTIONS, "-C", temp, "--output-schema", str(spec), "-"]
-        done = subprocess.run(command, cwd=temp, input=prompt, text=True, timeout=300,
+        command = ["codex", "exec", *options(effort), "-C", temp, "--output-schema", str(spec), "-"]
+        done = subprocess.run(command, cwd=temp, input=prompt, text=True,
+                              timeout=1800 if effort == "max" else 300,
                               capture_output=True)
         if done.returncode:
             errors = [x for x in done.stdout.splitlines() if '"error"' in x]
@@ -116,7 +123,7 @@ def run_batch(prompt: str, count: int, version: str, *, cache_root: Path | None 
             raise RuntimeError(f"Codex exit {done.returncode}: {detail[:300]}")
         answer, usage = parse_events(done.stdout)
     values = validate(answer, keys)
-    meta = {"request_sha256": key, "model": MODEL, "effort": EFFORT, "cli": version,
+    meta = {"request_sha256": key, "model": MODEL, "effort": effort, "cli": version,
             "seconds": round(time.monotonic() - start, 3), "usage": usage}
     write_json(path, {"predictions": answer, "meta": meta})
     return values, meta
