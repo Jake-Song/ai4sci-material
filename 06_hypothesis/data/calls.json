@@ -1,0 +1,1082 @@
+{
+  "05d0d47e0581d73448b1399f9ee55911dffde01495545b8a762b3b5d58d4bb68": {
+    "key": "05d0d47e0581d73448b1399f9ee55911dffde01495545b8a762b3b5d58d4bb68",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C–H 거리가 1.09864 Å 이하인 구간에서는 기존 관측 2건처럼 99번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "CH_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11906,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 558,
+      "reasoning_output_tokens": 480
+    },
+    "seconds": 14.477
+  },
+  "0e6ab36b4874a35a659762d52daf631a549bc93000d7fb0dbe60d21574ce3588": {
+    "key": "0e6ab36b4874a35a659762d52daf631a549bc93000d7fb0dbe60d21574ce3588",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "99번과 71번의 GNN 예측값 차이는 0.008 eV였고, 잔차는 각각 −0.616 eV(절댓값 최대)와 +0.082 eV였다. DFT는 목표보다 각각 0.343 eV 낮고 0.347 eV 높아, 둘 다 기존 최접근 사례인 45번(0.221 eV 차이)보다 목표에서 멀고 허용 범위 밖이었다."
+    },
+    "usage": {
+      "input_tokens": 10648,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 795,
+      "reasoning_output_tokens": 673
+    },
+    "seconds": 19.162
+  },
+  "126500e3740791396562da4eff78a1d46c04e64a5b79651979e2dc925f51cb7e": {
+    "key": "126500e3740791396562da4eff78a1d46c04e64a5b79651979e2dc925f51cb7e",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "60번은 잔차(+1.357 eV)와 목표와의 절대차(1.950 eV)가 모두 가장 컸다. 23번은 잔차가 +0.305 eV였고, 목표와의 절대차는 0.106 eV로 이전 최솟값(45번, 0.221 eV)보다 작았지만 허용오차 0.05 eV를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10972,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 793,
+      "reasoning_output_tokens": 678
+    },
+    "seconds": 18.858
+  },
+  "12a5ab93fe4d967da8500e503f571a41f7659e26685227ef5f587331285827a6": {
+    "key": "12a5ab93fe4d967da8500e503f571a41f7659e26685227ef5f587331285827a6",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "ID 1과 94의 잔차는 각각 +0.01472, +0.08329 eV였으며, ID 1의 절대 잔차가 전체에서 가장 작았다. DFT와 목표값의 절대차는 각각 0.06016, 0.45778 eV로, ID 1만 이전 최솟값(ID 30, 0.16331 eV)을 밑돌았고 둘 다 허용치(0.05 eV)를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10660,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 952,
+      "reasoning_output_tokens": 824
+    },
+    "seconds": 22.298
+  },
+  "194955fa29f685fab799fa3c069a0f6be861e2a6292a282a8bc9ae056e7aaaba": {
+    "key": "194955fa29f685fab799fa3c069a0f6be861e2a6292a282a8bc9ae056e7aaaba",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "17번과 27번의 잔차는 각각 −0.17002, −0.06650 eV로 직전 15번(−0.38048 eV)보다 0에 가까웠다. 목표와의 절대차는 각각 0.01731, 0.14865 eV로, 17번만 이전 최솟값(47번, 0.06167 eV)보다 작고 허용 범위(±0.05 eV)에 들었다."
+    },
+    "usage": {
+      "input_tokens": 10665,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 716,
+      "reasoning_output_tokens": 589
+    },
+    "seconds": 18.471
+  },
+  "231bf30ee245e46d5fecdab9b9197c3ba17fd4cc9cff2bc32b6ae5fc4d1947e6": {
+    "key": "231bf30ee245e46d5fecdab9b9197c3ba17fd4cc9cff2bc32b6ae5fc4d1947e6",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "최근 64번과 81번의 잔차는 각각 −0.157, −0.173 eV로 직전 99번(−0.097 eV)보다 GNN의 과대예측 폭이 컸다. 두 DFT 값은 목표보다 각각 0.672, 0.897 eV 낮았고, 가장 가까운 74번도 0.134 eV 차이로 허용 범위를 벗어났다."
+    },
+    "usage": {
+      "input_tokens": 10987,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 678,
+      "reasoning_output_tokens": 560
+    },
+    "seconds": 17.879
+  },
+  "2402e7ac7e6ee19b6911b2573a485952bc28764156edc9b912ecf6e0a0d7af87": {
+    "key": "2402e7ac7e6ee19b6911b2573a485952bc28764156edc9b912ecf6e0a0d7af87",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "관측 중 C–H가 가장 긴 98번처럼, C–H ≥ 1.12206 Å 구간에서 30번(BO 평균 −0.522 eV)의 잔차와 나머지 17개의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "CH_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11910,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 922,
+      "reasoning_output_tokens": 833
+    },
+    "seconds": 22.378
+  },
+  "2789b0f6ad142718f96d6fbddeaaff11555f7d83a0270aa271a363366c41c5bf": {
+    "key": "2789b0f6ad142718f96d6fbddeaaff11555f7d83a0270aa271a363366c41c5bf",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "최근 12번과 38번은 모두 C에 가장 가까운 원소가 S였고, 잔차는 각각 −0.513, −0.497 eV로 이전 최솟값(−0.160 eV)보다 낮았다. 목표와의 절대차는 각각 0.829, 0.628 eV로 이전 최소치(74번, 0.134 eV)와 허용치(0.05 eV)를 모두 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10992,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 610,
+      "reasoning_output_tokens": 488
+    },
+    "seconds": 15.83
+  },
+  "2ae3bf8a2c20974f661b28c9d4d0491d0486de0322840bee3aa97df9b9b0f2b0": {
+    "key": "2ae3bf8a2c20974f661b28c9d4d0491d0486de0322840bee3aa97df9b9b0f2b0",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C_gap이 1.70314 Å 이하인 33번과 지난 실험의 7번처럼 12번의 잔차와 이 구간의 나머지 17개 후보의 잔차 중앙값도 모두 양수일 것으로 예상한다.",
+      "region": "C_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12164,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 586,
+      "reasoning_output_tokens": 503
+    },
+    "seconds": 15.917
+  },
+  "2f963910ca330052fd39ce862ed255b89ca1a4d623cd169479da974f1f04d78b": {
+    "key": "2f963910ca330052fd39ce862ed255b89ca1a4d623cd169479da974f1f04d78b",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "29번과 92번의 잔차(DFT−GNN)는 각각 −0.084, −0.674 eV였으며, 92번의 절대 예측 오차는 12건 중 세 번째로 컸다. 목표와의 절대 차이는 각각 0.256, 0.327 eV였고, 허용 범위(±0.05 eV)에 든 측정은 앞선 17번과 32번뿐이었다."
+    },
+    "usage": {
+      "input_tokens": 10987,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 716,
+      "reasoning_output_tokens": 594
+    },
+    "seconds": 17.711
+  },
+  "30c0e2736c1bc41b333908e0bdab91ad1df2090d919b81732e45740d9bac9e4a": {
+    "key": "30c0e2736c1bc41b333908e0bdab91ad1df2090d919b81732e45740d9bac9e4a",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "1번과 20번의 GNN 예측은 모두 목표 허용 범위 안이었고, 잔차는 각각 +0.01472, +0.14181 eV였다. DFT와 목표의 절대차는 각각 0.06016, 0.17184 eV로, 이전 최솟값(88번, 0.05662 eV)과 허용치(0.05 eV)를 모두 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10830,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 438,
+      "reasoning_output_tokens": 321
+    },
+    "seconds": 12.706
+  },
+  "3b2c543e28cd92979586aad5e5d3954a3dd23fc0197ec1cd75afc1fbab9aff35": {
+    "key": "3b2c543e28cd92979586aad5e5d3954a3dd23fc0197ec1cd75afc1fbab9aff35",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "접촉 수가 2 이하인 영역에서 77번의 잔차는 기존 두 관측의 평균인 +0.19 eV에 가깝고 나머지 33개 후보의 잔차 중앙값도 양수일 것으로 예상한다.",
+      "region": "contacts_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 11902,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 691,
+      "reasoning_output_tokens": 609
+    },
+    "seconds": 19.364
+  },
+  "3e88efbdf1e7f2a9076c6584daff19f06f6975a33ddd3aa25b48384e07b01428": {
+    "key": "3e88efbdf1e7f2a9076c6584daff19f06f6975a33ddd3aa25b48384e07b01428",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "접촉 수가 3개인 두 관측 사례처럼 2개 이하인 영역에서도 39번의 잔차와 나머지 30개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "contacts_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11899,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 791,
+      "reasoning_output_tokens": 716
+    },
+    "seconds": 18.954
+  },
+  "417a6c3aed71ce373171840dbe476f55bb64cbaa77330a674227c04c0eda8743": {
+    "key": "417a6c3aed71ce373171840dbe476f55bb64cbaa77330a674227c04c0eda8743",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "39번(2.27 Å, 양수)과 84번(2.78 Å, 음수)을 참고해 H_gap 상위 구간에서 75번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "H_gap_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12153,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 713,
+      "reasoning_output_tokens": 624
+    },
+    "seconds": 17.723
+  },
+  "44079d6b79fa83ce01fce2c05b5eeb8f91d35c86d7d54d72e09a81c96d6e45f5": {
+    "key": "44079d6b79fa83ce01fce2c05b5eeb8f91d35c86d7d54d72e09a81c96d6e45f5",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "0번과 92번의 잔차는 각각 −0.30333 eV와 +0.11756 eV로, 절댓값은 모두 93번(+0.55313 eV)보다 작았다. 목표와의 절대차는 각각 0.46365 eV와 0.18950 eV였으며, 여전히 93번(0.04638 eV)만 허용 범위(±0.05 eV)에 들었다."
+    },
+    "usage": {
+      "input_tokens": 10819,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 776,
+      "reasoning_output_tokens": 655
+    },
+    "seconds": 18.773
+  },
+  "46ef37a450239afe42400486ed3a76f316faa46365f6e5271a2774bedd41ef46": {
+    "key": "46ef37a450239afe42400486ed3a76f316faa46365f6e5271a2774bedd41ef46",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "30번의 잔차는 −0.08090 eV였고, 48번은 +2.39394 eV로 전체 12건 중 예측 절대오차가 가장 컸다. 목표와의 DFT 절대차는 각각 0.16331 eV와 2.49188 eV로, 모두 이전 최솟값(88번, 0.05662 eV)과 허용치(0.05 eV)를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10996,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 477,
+      "reasoning_output_tokens": 355
+    },
+    "seconds": 14.027
+  },
+  "4f910e47e2b5181edd1e9e78395224a03fc68fecff191ec938cdd92c77c2a2f3": {
+    "key": "4f910e47e2b5181edd1e9e78395224a03fc68fecff191ec938cdd92c77c2a2f3",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C_gap ≤ 1.76774 Å 구간에서 90번의 잔차는 지난 실험의 85번(+0.007 eV)처럼 작은 양수이고 나머지 17개 후보의 잔차 중앙값도 양수일 것으로 예상한다.",
+      "region": "C_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12155,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1306,
+      "reasoning_output_tokens": 1220
+    },
+    "seconds": 28.706
+  },
+  "50a15c8d8ef36ddd4e3fa7c37d8d85e06e47a2387537ffd84798f4725574b356": {
+    "key": "50a15c8d8ef36ddd4e3fa7c37d8d85e06e47a2387537ffd84798f4725574b356",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "최근 96번과 49번의 잔차는 각각 +0.219, +0.163 eV로 이전 최댓값(+0.082 eV)보다 컸다. 목표와의 절대 차이는 각각 0.518, 0.486 eV로 이전 최솟값(45번, 0.221 eV)보다 컸으며 둘 다 허용 범위를 벗어났다."
+    },
+    "usage": {
+      "input_tokens": 10812,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 495,
+      "reasoning_output_tokens": 385
+    },
+    "seconds": 13.6
+  },
+  "5aaaa0374f9d1c7b313250799270a8d0933a604d155cf941a41a440aaf44057b": {
+    "key": "5aaaa0374f9d1c7b313250799270a8d0933a604d155cf941a41a440aaf44057b",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "H_gap 하위 구간에서 최근접 원소가 S인 27번의 잔차는 15번처럼 약 −0.78 eV이고 나머지 후보의 잔차 중앙값도 음수일 것이다.",
+      "region": "H_gap_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11886,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 650,
+      "reasoning_output_tokens": 574
+    },
+    "seconds": 16.068
+  },
+  "5c23d333c426d00ecc3fd14457a0d486ebfbdafd048341ebf27d0059d05b567c": {
+    "key": "5c23d333c426d00ecc3fd14457a0d486ebfbdafd048341ebf27d0059d05b567c",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "88번은 예측 절대오차가 가장 작았고(잔차 −0.00206 eV), 목표와의 차이도 0.05662 eV로 가장 작았지만 허용치 0.05 eV를 넘었다. 15번의 잔차는 +0.08449 eV였고, 목표와의 차이는 0.14757 eV로 8건 중 네 번째로 작았다."
+    },
+    "usage": {
+      "input_tokens": 10669,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 757,
+      "reasoning_output_tokens": 643
+    },
+    "seconds": 19.301
+  },
+  "5c2c5775734cddda679505b6c562dccf3bd82e27ce92123575e45e36807d5bc6": {
+    "key": "5c2c5775734cddda679505b6c562dccf3bd82e27ce92123575e45e36807d5bc6",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "68번과 66번의 잔차는 각각 +0.22615, +0.52805 eV로, 66번의 절대 예측 오차가 전체에서 가장 컸다. 두 DFT 값은 목표보다 각각 0.29231, 0.66795 eV 높았으며, 목표에 가장 가까운 34번도 0.09313 eV 차이로 허용 범위(±0.05 eV)를 벗어났다."
+    },
+    "usage": {
+      "input_tokens": 10818,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 499,
+      "reasoning_output_tokens": 376
+    },
+    "seconds": 13.596
+  },
+  "6159ca8dc99807d932df045972ca565cc672c57baa62ea1eaf8f3135f63d8cc5": {
+    "key": "6159ca8dc99807d932df045972ca565cc672c57baa62ea1eaf8f3135f63d8cc5",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "H_gap이 2.3812 Å 이하인 9번(+0.27 eV)과 28번(+3.43 eV)처럼 73번의 잔차와 이 구간 나머지 17개 후보의 잔차 중앙값도 모두 양수일 것으로 예상한다.",
+      "region": "H_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12381,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1741,
+      "reasoning_output_tokens": 1649
+    },
+    "seconds": 38.2
+  },
+  "62a5acef43d436fce0119782fa5d0f7b79558db7109a4117406776917f718500": {
+    "key": "62a5acef43d436fce0119782fa5d0f7b79558db7109a4117406776917f718500",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "34번과 21번의 잔차는 각각 +0.01373 eV와 +0.19875 eV였다. 목표와의 절대차는 각각 0.11465 eV와 0.17766 eV로 모두 허용 범위를 벗어났으며, 전체 측정 중 93번(0.04638 eV)만 허용 범위에 들었다."
+    },
+    "usage": {
+      "input_tokens": 10984,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 512,
+      "reasoning_output_tokens": 407
+    },
+    "seconds": 14.308
+  },
+  "6ca1e8266449b58241f282f20de99922e5f007b07f73d735a4346535cac0ac70": {
+    "key": "6ca1e8266449b58241f282f20de99922e5f007b07f73d735a4346535cac0ac70",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "38번과 63번의 잔차는 각각 +0.02664 eV와 −0.02081 eV로, 63번의 예측 절대오차가 전체에서 가장 작았다. DFT와 목표값의 절대차는 각각 0.27044 eV와 0.07779 eV로, 63번은 이전 최솟값(51번, 0.12152 eV)보다 작았지만 둘 다 허용치 0.05 eV를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10657,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 584,
+      "reasoning_output_tokens": 453
+    },
+    "seconds": 17.3
+  },
+  "70433ae31dc2de02e78f252fe70ea16b9c4d54ad620136467e8d0d7b3cd78dca": {
+    "key": "70433ae31dc2de02e78f252fe70ea16b9c4d54ad620136467e8d0d7b3cd78dca",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "96번과 34번의 잔차는 각각 +0.219, −0.080 eV로, 34번의 절대 예측 오차가 8건 중 가장 작았다. 목표와의 절대 차이는 각각 0.518, 0.093 eV로 34번만 이전 최솟값(0.221 eV)보다 작았지만, 둘 다 허용치(0.05 eV)를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10652,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 675,
+      "reasoning_output_tokens": 558
+    },
+    "seconds": 16.758
+  },
+  "71acc829262dabbc1ab2adf6a9bd4c7e795b08bb834002c86c8b2019c0586ecf": {
+    "key": "71acc829262dabbc1ab2adf6a9bd4c7e795b08bb834002c86c8b2019c0586ecf",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C_gap이 짧은 7번과 12번의 잔차 부호는 엇갈렸지만, CH가 1.11912 Å 이상인 구간에서는 3번과 20번처럼 75번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "CH_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12399,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 861,
+      "reasoning_output_tokens": 759
+    },
+    "seconds": 20.877
+  },
+  "7668674c67f4059782151b5ac5950fff0fdb106b57b74938352188e9e7bb80ed": {
+    "key": "7668674c67f4059782151b5ac5950fff0fdb106b57b74938352188e9e7bb80ed",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "slab_Z ≤ 26.12 구간에서 31번(+0.689 eV)처럼 85번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 양수일 것으로 예상한다.",
+      "region": "slab_Z_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 11899,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 615,
+      "reasoning_output_tokens": 536
+    },
+    "seconds": 15.818
+  },
+  "7777431b15f67a0dfc8f9b978ca202d31463c0c51ec5f140e5fee662f09d7308": {
+    "key": "7777431b15f67a0dfc8f9b978ca202d31463c0c51ec5f140e5fee662f09d7308",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "접촉 수가 7개인 66번은 17번처럼 잔차가 약 −0.12 eV이고, 접촉 수가 4개 이상인 나머지 후보의 잔차 중앙값도 음수일 것으로 예상한다.",
+      "region": "contacts_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11885,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 868,
+      "reasoning_output_tokens": 787
+    },
+    "seconds": 22.715
+  },
+  "7d0f4b4f26a62eb2dc2166bc50d0f902cade34d0c506b3d230c62c6b49555e42": {
+    "key": "7d0f4b4f26a62eb2dc2166bc50d0f902cade34d0c506b3d230c62c6b49555e42",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "86번과 99번의 잔차는 각각 −0.07950 eV와 −0.00667 eV로, 99번의 절대 예측 오차가 전체에서 가장 작았다. DFT와 목표값의 절대 차이는 각각 0.24647 eV와 0.15424 eV로, 앞선 30·17·32번과 달리 둘 다 허용 범위(±0.05 eV)를 벗어났다."
+    },
+    "usage": {
+      "input_tokens": 10994,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 382,
+      "reasoning_output_tokens": 260
+    },
+    "seconds": 11.032
+  },
+  "80beddfa3b9ccb22335326cf4c52bb46a8e86e84e5bb524ab118be77d052d463": {
+    "key": "80beddfa3b9ccb22335326cf4c52bb46a8e86e84e5bb524ab118be77d052d463",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "90번과 43번의 잔차는 각각 −0.01045 eV와 −0.00548 eV로, 절댓값은 둘 다 이전 8건보다 작았다. DFT와 목표값의 절대 차이는 각각 0.01415 eV와 0.29724 eV였으며, 전체 10건 중 90번만 허용 범위(±0.05 eV)에 들었다."
+    },
+    "usage": {
+      "input_tokens": 10822,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 611,
+      "reasoning_output_tokens": 498
+    },
+    "seconds": 15.441
+  },
+  "8171fd87c6698dfd4c5af9f2787ecc89bd31b262ae8551e2ee16cc3f0644ea42": {
+    "key": "8171fd87c6698dfd4c5af9f2787ecc89bd31b262ae8551e2ee16cc3f0644ea42",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C–H 거리가 1.09682 Å 이하인 구간에서 98번의 잔차는 66·69번 평균인 약 +0.37 eV에 가깝고 나머지 17개 후보의 잔차 중앙값도 양수일 것으로 예상한다.",
+      "region": "CH_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12383,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 405,
+      "reasoning_output_tokens": 316
+    },
+    "seconds": 11.47
+  },
+  "86b26e0bceee0594dacd205c0e611c1fe1a563b8573dfb4ab77400d10c361808": {
+    "key": "86b26e0bceee0594dacd205c0e611c1fe1a563b8573dfb4ab77400d10c361808",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "최근 59번과 99번의 DFT−GNN 잔차는 각각 +0.082 eV와 −0.097 eV였다. 목표와의 절대차는 각각 0.392 eV와 0.322 eV로, 둘 다 기존 최솟값(74번, 0.134 eV)보다 컸고 허용 오차(0.05 eV)를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10821,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 548,
+      "reasoning_output_tokens": 438
+    },
+    "seconds": 15.285
+  },
+  "87053aa53f5078d5209951b260e2500cea820a01603bb4fbe6143fa3cfd8ebd8": {
+    "key": "87053aa53f5078d5209951b260e2500cea820a01603bb4fbe6143fa3cfd8ebd8",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "slab_Z가 26.625 이하인 관측 3건(15·27·87번)처럼 81번의 잔차와 나머지 17개 후보의 잔차 중앙값은 모두 음수일 것이다.",
+      "region": "slab_Z_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12375,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 462,
+      "reasoning_output_tokens": 383
+    },
+    "seconds": 12.983
+  },
+  "8bbf97f7e4358dabec2bb9146fd62aafcc6cc479d6839f0188c492357e611913": {
+    "key": "8bbf97f7e4358dabec2bb9146fd62aafcc6cc479d6839f0188c492357e611913",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "H_gap이 2.37464 Å 이하인 구간에서는 관측된 33번(+0.937 eV)처럼 7번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 양수일 것으로 예상한다.",
+      "region": "H_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 11891,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 465,
+      "reasoning_output_tokens": 381
+    },
+    "seconds": 14.764
+  },
+  "9014be371bdb9173910a40103b22b2e8025810243f110c8f94f601aeadeec063": {
+    "key": "9014be371bdb9173910a40103b22b2e8025810243f110c8f94f601aeadeec063",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "15번은 GNN의 과대예측 폭이 가장 컸고(잔차 −0.15968 eV), 74번은 절대오차가 가장 작았다(잔차 −0.02465 eV). 목표와의 절대차는 15번 0.36445 eV, 74번 0.13385 eV로, 74번은 기존 최솟값(62번 0.20692 eV)을 경신했지만 둘 다 허용 오차 0.05 eV를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10818,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 734,
+      "reasoning_output_tokens": 597
+    },
+    "seconds": 19.128
+  },
+  "946a7a3c22a6e17e242c0debaa2a0e01d9e88e054cc1bee5d6bc55ab62e08025": {
+    "key": "946a7a3c22a6e17e242c0debaa2a0e01d9e88e054cc1bee5d6bc55ab62e08025",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "이전 시험의 99번과 낮은 slab_Z 구간의 96번처럼, slab_Z가 23.93333 이하인 48번의 잔차와 같은 구간 나머지 17개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "slab_Z_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12157,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 958,
+      "reasoning_output_tokens": 868
+    },
+    "seconds": 24.548
+  },
+  "982498f63c11e18e1833d04f8e2b6fa3d06096db42be9392ee5b62120c40f228": {
+    "key": "982498f63c11e18e1833d04f8e2b6fa3d06096db42be9392ee5b62120c40f228",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "접촉 수가 2개 이하인 기존 세 관측(77번 포함)처럼 9번의 잔차와 나머지 32개 후보의 잔차 중앙값도 모두 양수일 것으로 예상한다.",
+      "region": "contacts_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12146,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 781,
+      "reasoning_output_tokens": 707
+    },
+    "seconds": 19.666
+  },
+  "b372078d45fa77830257dcac823a2ae192104f8350597d0aca88f1acb328a06a": {
+    "key": "b372078d45fa77830257dcac823a2ae192104f8350597d0aca88f1acb328a06a",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "표면에 S가 있는 15·48번과 접촉 수가 7인 96번처럼, 접촉 수 4 이상 구간에서 59번의 잔차와 나머지 29개 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "contacts_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12408,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1054,
+      "reasoning_output_tokens": 966
+    },
+    "seconds": 24.903
+  },
+  "bad6d571017f7c5144fc5a7b630f2cf6ad9f1d25299f7dd26129fa44cea95ef4": {
+    "key": "bad6d571017f7c5144fc5a7b630f2cf6ad9f1d25299f7dd26129fa44cea95ef4",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "26번의 잔차는 음수였지만 접촉 수가 4인 관측 3건처럼 58번의 잔차와 접촉 수 4 이상인 나머지 27건의 잔차 중앙값은 모두 양수일 것으로 예상한다.",
+      "region": "contacts_high",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12154,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 781,
+      "reasoning_output_tokens": 696
+    },
+    "seconds": 19.605
+  },
+  "bc6eca2452eedf6ed062b415ca9eca40a25f1a4e1d5c4a0605d108a40af512b5": {
+    "key": "bc6eca2452eedf6ed062b415ca9eca40a25f1a4e1d5c4a0605d108a40af512b5",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "27번과 32번의 잔차는 각각 −0.06650, −0.12620 eV로, 두 DFT 값 모두 GNN 예측보다 목표에 가까웠다. 27번은 목표와 0.14865 eV 차이로 허용 범위를 벗어났고, 32번은 0.01349 eV 차이로 30번에 이어 두 번째로 가까웠다."
+    },
+    "usage": {
+      "input_tokens": 10830,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 628,
+      "reasoning_output_tokens": 516
+    },
+    "seconds": 18.083
+  },
+  "c2d68015d3b778e64d1f995d8b49468fed5fe0fee9fed23203ee2629e6ba0420": {
+    "key": "c2d68015d3b778e64d1f995d8b49468fed5fe0fee9fed23203ee2629e6ba0420",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "58번을 포함해 접촉 수가 4인 관측 5건처럼 60번의 잔차와 접촉 수가 4 이상인 나머지 25개 후보의 잔차 중앙값도 모두 양수일 것으로 예상한다.",
+      "region": "contacts_high",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12396,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 632,
+      "reasoning_output_tokens": 551
+    },
+    "seconds": 15.877
+  },
+  "c6c50d907b0145c937dc83b8d96ee01abbcbf86cdacd31adda569228f4d058fa": {
+    "key": "c6c50d907b0145c937dc83b8d96ee01abbcbf86cdacd31adda569228f4d058fa",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "H_gap이 2.479 Å 이하인 구간에서 27번을 포함한 관측 5건 중 4건처럼 87번의 잔차와 나머지 17개 후보의 잔차 중앙값도 음수일 것이다.",
+      "region": "H_gap_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12131,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 874,
+      "reasoning_output_tokens": 792
+    },
+    "seconds": 20.257
+  },
+  "c6f75376c40e01545cafff16ac3f7411c91b1406cadf1a6bd0ab088eb25a5b49": {
+    "key": "c6f75376c40e01545cafff16ac3f7411c91b1406cadf1a6bd0ab088eb25a5b49",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C_gap이 1.70298 Å 이하인 기존 관측 두 건처럼 26번의 잔차와 같은 구간의 나머지 17개 후보의 잔차 중앙값도 모두 양수일 것으로 예상한다.",
+      "region": "C_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 11906,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 325,
+      "reasoning_output_tokens": 248
+    },
+    "seconds": 10.33
+  },
+  "cb3b9e7d68a2cb4db06e03a45902ae9a3dba0be8c2bdbd873e038273c9b3dd12": {
+    "key": "cb3b9e7d68a2cb4db06e03a45902ae9a3dba0be8c2bdbd873e038273c9b3dd12",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "95번과 93번의 잔차는 각각 +0.00592 eV(절댓값 최소)와 +0.55313 eV였다. DFT와 목표의 절대차는 각각 0.55749 eV와 0.04638 eV로, 93번이 종전 최솟값(51번, 0.12152 eV)을 경신하며 처음으로 허용 범위에 들었다."
+    },
+    "usage": {
+      "input_tokens": 10653,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 648,
+      "reasoning_output_tokens": 534
+    },
+    "seconds": 16.0
+  },
+  "cd9cbe4259587cd691525ff5d355f2efd2cb4f6daaa52c3bc0b2c92275f9c277": {
+    "key": "cd9cbe4259587cd691525ff5d355f2efd2cb4f6daaa52c3bc0b2c92275f9c277",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "99번과 62번의 잔차는 각각 −0.09732, −0.03176 eV로, 62번의 예측 절대오차가 전체에서 가장 작았다. 목표값과 DFT의 절대차는 이전 최솟값 0.44030 eV에서 0.32190, 0.20692 eV로 차례로 줄었지만 둘 다 허용치 0.05 eV를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10655,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 451,
+      "reasoning_output_tokens": 332
+    },
+    "seconds": 14.433
+  },
+  "cf1c6db854f44bb90469070f779ea083f1947aa006c76b4cde0b823469069d94": {
+    "key": "cf1c6db854f44bb90469070f779ea083f1947aa006c76b4cde0b823469069d94",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "66번을 포함한 C–H ≤ 1.09752 Å 구간의 관측 잔차 중앙값(+0.00664 eV)처럼 69번의 잔차와 나머지 17개 후보의 잔차 중앙값도 양수로 예상한다.",
+      "region": "CH_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12158,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1898,
+      "reasoning_output_tokens": 1811
+    },
+    "seconds": 41.069
+  },
+  "d01e167efafdebd863f8165701992ce17d1b00cadeb0f3d6dc9f820dc4637b71": {
+    "key": "d01e167efafdebd863f8165701992ce17d1b00cadeb0f3d6dc9f820dc4637b71",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "88번은 GNN 예측이 목표에 가장 가까웠지만 DFT는 목표보다 0.22431 eV 높았다(잔차 +0.21719 eV). DFT가 허용 범위에 든 것은 앞선 30번(목표 대비 +0.00988 eV)과 17번(목표 대비 +0.01731 eV, 잔차 −0.17002 eV)뿐이었다."
+    },
+    "usage": {
+      "input_tokens": 10662,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 671,
+      "reasoning_output_tokens": 557
+    },
+    "seconds": 17.789
+  },
+  "d0c173e052abff621751c137ed73d36a8a25c04d2560a3657fd1d283f72ff8d5": {
+    "key": "d0c173e052abff621751c137ed73d36a8a25c04d2560a3657fd1d283f72ff8d5",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C_gap 하위 구간에서 39번과 50번처럼 41번의 잔차와 나머지 17개 후보의 잔차 중앙값이 모두 양수일 것으로 예상한다.",
+      "region": "C_gap_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12418,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 712,
+      "reasoning_output_tokens": 641
+    },
+    "seconds": 18.108
+  },
+  "d0f009f2754c4dff63b8daf1821aa9b232d3be4ba1872490bd9b80e96bd2c334": {
+    "key": "d0f009f2754c4dff63b8daf1821aa9b232d3be4ba1872490bd9b80e96bd2c334",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "slab_Z ≤ 26.4에서 31번(+0.689 eV)과 85번(+0.007 eV)처럼 7번의 잔차와 나머지 18개 후보의 잔차 중앙값이 모두 양수일 것으로 예상한다.",
+      "region": "slab_Z_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12402,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 614,
+      "reasoning_output_tokens": 526
+    },
+    "seconds": 15.911
+  },
+  "d7dcdd7406934d8899ac29b507f3a1d9b3e06ec3d06dd5735bc268dc24a27e7e": {
+    "key": "d7dcdd7406934d8899ac29b507f3a1d9b3e06ec3d06dd5735bc268dc24a27e7e",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C–H 거리가 1.09747 Å 이하인 두 관측의 평균 잔차(−0.118 eV)처럼 66번의 잔차와 나머지 17개 후보의 잔차 중앙값도 음수일 것으로 예상한다.",
+      "region": "CH_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 11902,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 996,
+      "reasoning_output_tokens": 912
+    },
+    "seconds": 23.308
+  },
+  "dd4cc9ec703126d009a33bbc1ebc005c8f58a6d355713ec7b848e34aa35ad766": {
+    "key": "dd4cc9ec703126d009a33bbc1ebc005c8f58a6d355713ec7b848e34aa35ad766",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "25번의 잔차는 −0.01095 eV로 절댓값이 전체에서 가장 작았고, 45번의 잔차는 +0.11210 eV였다. 목표와의 절대차는 각각 0.67410 eV와 1.18598 eV로, 이전 최솟값(1번, 0.06016 eV)과 허용치(0.05 eV)를 모두 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10827,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 537,
+      "reasoning_output_tokens": 420
+    },
+    "seconds": 14.724
+  },
+  "e354e364a03da86be38c5606de19012390d803cb77707d821435547ccbd603ec": {
+    "key": "e354e364a03da86be38c5606de19012390d803cb77707d821435547ccbd603ec",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "87번과 H_gap이 가장 가까운 3건 중 2건(98번·60번)처럼 접촉 수 2 이하 구간에서 87번의 잔차와 나머지 27개의 잔차 중앙값이 모두 음수일 것으로 예상한다.",
+      "region": "contacts_low",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12453,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1678,
+      "reasoning_output_tokens": 1592
+    },
+    "seconds": 36.187
+  },
+  "e6cb65cf01c1cce87a3036c8a67b960958aee050e23050b2c3b1fae59bdfb3ab": {
+    "key": "e6cb65cf01c1cce87a3036c8a67b960958aee050e23050b2c3b1fae59bdfb3ab",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "35번은 절대 예측 오차가 가장 작았지만(잔차 +0.01963 eV), DFT는 목표보다 0.60027 eV 높았다. 32번(잔차 −0.12620 eV)은 목표와의 차이가 0.01349 eV로, 앞서 유일하게 허용 범위에 든 17번(0.01731 eV)보다도 작았다."
+    },
+    "usage": {
+      "input_tokens": 10823,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 546,
+      "reasoning_output_tokens": 433
+    },
+    "seconds": 15.161
+  },
+  "e7f5819e877106cdfdb2fce3754daefdf1199873652a6f84cb561d65a17b0d3d": {
+    "key": "e7f5819e877106cdfdb2fce3754daefdf1199873652a6f84cb561d65a17b0d3d",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "13번은 29번처럼 GNN 예측은 음수, DFT는 양수였으며 잔차는 전체 최대인 +2.922 eV, 목표와의 절대차는 1.870 eV였다. 15번의 잔차는 +0.084 eV였고 목표와의 절대차는 0.148 eV로 1번(0.060 eV)에 이어 두 번째로 작았지만 허용치(0.050 eV)를 넘었다."
+    },
+    "usage": {
+      "input_tokens": 10990,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 896,
+      "reasoning_output_tokens": 768
+    },
+    "seconds": 21.247
+  },
+  "eb43e10a0e5240c2bcc9f6009190919bff5f731126b91ea5be6dc43217720e64": {
+    "key": "eb43e10a0e5240c2bcc9f6009190919bff5f731126b91ea5be6dc43217720e64",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "슬랩 평균 원자번호가 낮은 96번과 66번의 양의 잔차를 바탕으로 26.76 이하 구간에서 31번의 잔차는 약 +0.22 eV, 나머지 후보의 잔차 중앙값은 양수로 예상한다.",
+      "region": "slab_Z_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12153,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1077,
+      "reasoning_output_tokens": 983
+    },
+    "seconds": 24.522
+  },
+  "ec9c0979e4ed6612d2afc02ea58c210ae164846d010efaf2d4d93787a44ed817": {
+    "key": "ec9c0979e4ed6612d2afc02ea58c210ae164846d010efaf2d4d93787a44ed817",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "긴 C–H의 30번은 잔차가 음수였지만, 슬래브 평균 원자번호가 21.13333 이하인 구간에서는 80번(+0.303 eV)처럼 60번의 잔차와 나머지 17개의 잔차 중앙값이 모두 양수일 것으로 예상한다.",
+      "region": "slab_Z_low",
+      "sign": "positive"
+    },
+    "usage": {
+      "input_tokens": 12180,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1219,
+      "reasoning_output_tokens": 1117
+    },
+    "seconds": 29.521
+  },
+  "ef276c8a263a32ad3ca2f886a8f4bfd5c4a419b6108f9f2fcce04b7f66559ab1": {
+    "key": "ef276c8a263a32ad3ca2f886a8f4bfd5c4a419b6108f9f2fcce04b7f66559ab1",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "4번은 잔차가 +0.19425 eV였고, 목표와의 절대차는 0.52250 eV로 이전 최솟값(85번, 0.32322 eV)보다 컸다. 74번은 잔차가 −0.02465 eV로 절댓값이 가장 작았고, 목표에도 0.13385 eV 차이로 가장 가까웠지만 허용 범위(±0.05 eV) 밖이었다."
+    },
+    "usage": {
+      "input_tokens": 10656,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 520,
+      "reasoning_output_tokens": 393
+    },
+    "seconds": 15.773
+  },
+  "f1c1e9e5bf987c5bb58e6113a47967cb1d95abf3b8c6c6da9774bdab84c851c2": {
+    "key": "f1c1e9e5bf987c5bb58e6113a47967cb1d95abf3b8c6c6da9774bdab84c851c2",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "최근 64번과 28번의 DFT는 GNN 예측보다 각각 0.08707, 0.05060 eV 낮았다. 목표와의 절대차는 각각 0.16340, 0.06023 eV로, 허용 오차(0.05 eV) 이내인 측정은 여전히 90번(0.01415 eV)뿐이었다."
+    },
+    "usage": {
+      "input_tokens": 10984,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 432,
+      "reasoning_output_tokens": 325
+    },
+    "seconds": 11.985
+  },
+  "fc6c2792bbb79cca83e071a9d103daa754df9d77798b5db44c2ff141c7b44af8": {
+    "key": "fc6c2792bbb79cca83e071a9d103daa754df9d77798b5db44c2ff141c7b44af8",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "interpretation": "69번과 31번의 GNN 예측값은 약 −0.72 eV로 비슷했지만 잔차는 각각 +0.2147 eV와 −0.2306 eV였다. DFT와 목표값의 절대차는 69번이 0.00232 eV로 이전 최솟값(0.09313 eV)을 경신하며 처음 허용 범위에 들었고, 31번은 0.45336 eV였다."
+    },
+    "usage": {
+      "input_tokens": 10987,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 673,
+      "reasoning_output_tokens": 548
+    },
+    "seconds": 16.709
+  },
+  "fd9b165d8f44acfbfe5726a713903fbc77c12dd1fc03dcf7ff5d0164ffbc5e77": {
+    "key": "fd9b165d8f44acfbfe5726a713903fbc77c12dd1fc03dcf7ff5d0164ffbc5e77",
+    "model": "gpt-6.3-astra",
+    "effort": "max",
+    "cli": "codex-cli 0.180.0",
+    "answer": {
+      "hypothesis": "C–H가 짧은 66·69번의 양수 잔차와 긴 쪽 5건의 음수 중앙값을 바탕으로, 1.12105 Å 이상에서 68번의 잔차와 나머지 17개의 잔차 중앙값을 모두 음수로 예상한다.",
+      "region": "CH_high",
+      "sign": "negative"
+    },
+    "usage": {
+      "input_tokens": 12412,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1405,
+      "reasoning_output_tokens": 1310
+    },
+    "seconds": 30.638
+  }
+}

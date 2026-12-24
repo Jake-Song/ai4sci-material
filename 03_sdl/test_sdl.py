@@ -404,6 +404,14 @@ class CampaignAndPlannerTests(unittest.TestCase):
                     self.assertIn("03_sdl · LIVE DASHBOARD", html)
                     self.assertIn('href="/real"', html)
                     self.assertIn('href="/property"', html)
+                    self.assertIn('href="/hypothesis"', html)
+                with mock.patch.object(dashboard, "HYPOTHESIS_REPORT", root / "hypothesis.html"):
+                    with self.assertRaises(urllib.error.HTTPError) as missing_hypothesis:
+                        urllib.request.urlopen(f"http://127.0.0.1:{port}/hypothesis", timeout=5)
+                    self.assertEqual(missing_hypothesis.exception.code, 404)
+                    (root / "hypothesis.html").write_text("<h1>06 가설 검증</h1>", encoding="utf-8")
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/hypothesis/", timeout=5) as resp:
+                        self.assertIn("06 가설 검증", resp.read().decode("utf-8"))
                 with mock.patch.object(dashboard, "PROPERTY_REPORT", root / "report.html"):
                     with self.assertRaises(urllib.error.HTTPError) as missing_report:
                         urllib.request.urlopen(f"http://127.0.0.1:{port}/property", timeout=5)

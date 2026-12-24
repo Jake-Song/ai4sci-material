@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 가설 기반 촉매 탐색</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08131c;color:#eff6fa;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main,nav{max-width:1160px;margin:auto;padding:0 24px}nav,.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{padding-block:20px;color:#92aabe;border-bottom:1px solid #294252;font-size:14px}nav b{margin-right:auto;color:#79e4c8}a{color:inherit;text-decoration:none}
+header{margin:36px 0 24px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.05em;line-height:1.35;margin:7px 0}
+h2{font-size:18px;letter-spacing:-.03em;margin-bottom:6px}p,small,summary{color:#aec2d2}small{font-size:13px}
+em{font-size:12px;font-style:normal;letter-spacing:.1em;font-weight:700;color:#77e4c9}
+section,article{padding:22px;background:#112332;border:1px solid #254153;border-radius:16px;min-width:0}
+section{margin-bottom:16px}.grid{display:grid;gap:14px;grid-template-columns:1.25fr 1fr}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+strong{display:block;color:#85e7d3;font-size:27px;margin:2px 0}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:10px 9px;border-bottom:1px solid #264252}td:first-child,th:first-child{text-align:left;padding-left:0}
+th{color:#9eb7c8;font-weight:500}td:last-child,th:last-child{padding-right:0}.scroll{overflow-x:auto;margin-bottom:12px}
+.flex{justify-content:space-between}select{padding:9px 15px;border-radius:8px;border:1px solid #4b7085;background:#0a1926;color:#d5e8f7;font:inherit}
+#chart svg{width:100%;height:auto;display:block}#rounds{display:grid;gap:12px;margin:14px 0}#rounds article{background:#0c1c29;padding:16px}
+#rounds p{margin:6px 0;color:#d1dfeb}details{margin-top:8px}summary{cursor:pointer}.good{color:#85e7d3}.bad{color:#ffb080}
+footer{padding:10px 0 42px;color:#9fb6c6;font-size:13px}button{font:inherit;color:#89e9d5;background:none;border:1px solid #446774;border-radius:8px;padding:7px 14px;cursor:pointer}
+@media(max-width:940px){.grid{display:block}}@media(max-width:650px){nav,main{padding-inline:14px}.metrics{grid-template-columns:1fr;gap:8px}.metrics article{padding:12px 16px}section{padding:15px}strong{font-size:23px}nav b{width:100%}header{margin-top:22px}}
+</style>
+<nav><b>SDL Lab</b><a href="/">03 실험실</a><a href="/real">04 박막</a><a href="/property">05 물성</a><b style="margin:0">06 가설</b></nav>
+<main>
+<header><em>OC20 · CH / CATALYST &nbsp; + &nbsp; eSCN · CODEX MAX</em>
+<h1>가설을 세우면 목표에 더 빨리 도달할까?</h1>
+<p>CH가 흡착된 500개 구조를 100개씩 나누고 그룹마다 두 가지 초기 조건에서 탐색했습니다. 목표는 −0.50 eV에 가장 가까운 구조입니다.</p></header>
+<div class="metrics" id="metrics"></div>
+<div class="grid"><section><h2>같은 예산으로 찾은 결과</h2><p>목표와의 차이가 0.05 eV 이하면 성공으로 셉니다.</p>
+<div id="table" class="scroll"></div><small>상위 1%는 그룹에서 목표에 가장 가까운 한 건입니다. 평균 도달 시 관측 수는 성공한 탐색만 집계했습니다. 무작위 영역은 같은 시작점에서 100번씩 반복했습니다.</small></section>
+<section><div class="flex"><h2>관측 수에 따른 변화</h2><select id="view" aria-label="그래프 지표"><option>목표 도달률 (%)</option><option>최소 거리 평균 (eV)</option></select></div>
+<div id="chart"></div><small>6건으로 시작해 매번 2건씩 관측합니다. B와 C는 같은 후보를 골라 두 선이 겹칩니다.</small></section></div>
+<section><div class="flex"><h2>실험별 가설 검증</h2><select id="fold" aria-label="그룹과 초기 조건"></select></div>
+<p>두 번째 자리에 BO 상위 4개 밖의 후보를 넣었습니다. 잔차는 DFT에서 eSCN 예측을 뺀 값입니다. 영역 검증에서는 선택한 후보를 빼고 남은 구조의 잔차 중앙값을 사용합니다.</p>
+<div id="detail" class="scroll"></div><div id="rounds"></div>
+<small>해석과 가설은 Codex 응답 원문입니다. 부호 일치는 인과관계를 입증하지 않습니다. C의 관측 이력은 B와 같으며 D의 이력과 다를 수 있습니다.</small></section>
+<section><div class="flex"><h2>비용과 검증 범위</h2><button id="save">전체 기록 JSON ↓</button></div><p id="cost"></p>
+<p>기존 OC20 S2EF 검증 데이터의 계산값을 선택 뒤 공개했습니다. 시간은 병렬로 실행한 개별 호출의 합입니다. 실제 촉매 활성이나 합성 성공률을 측정한 실험은 아닙니다.</p></section>
+<footer>Open Catalyst 2020 · val_ood_both · CC BY 4.0 &nbsp; / &nbsp; eSCN OC20 2M · gpt-6.3-astra · effort max</footer>
+</main>
+<script>
+const data=__STUDY__,{metrics:m,tests,campaigns,rows,budgets,size}=data;
+const $=id=>document.getElementById(id), fmt=x=>x==null?'—':x.toFixed(4), pct=(v,n)=>(v*100/n).toFixed(1)+'%';
+const labels={A:'A · eSCN',B:'B · BO',C:'C · BO + 해석',D:'D · BO + 가설',random:'무작위 영역'};
+const colors={A:'#91baff',B:'#ffbd82',C:'#ffbd82',D:'#6ee4c5',random:'#b9a2eb'};
+function el(tag,content,parent,cls){const e=document.createElement(tag);e.textContent=content;if(cls)e.className=cls;parent.append(e);return e}
+function table(id,cols,lines){
+  const parent=$(id);parent.replaceChildren();const tab=el('table','',parent);
+  for(const [i,line] of [cols,...lines].entries()){
+    const tr=el('tr','',tab); for(const x of line)el(i?'td':'th',x,tr);
+    if(i)tr.firstChild.style.color=colors[Object.keys(labels)[i-1]];
+  }
+}
+const delta=m.D_minus_B,t=m.tests;
+for(const [label,num,note] of [
+ ['최종 목표 도달 · BO → 가설',m.B.hits+'/'+m.B.n+' → '+m.D.hits+'/'+m.D.n,'그룹 5개 × 초기 조건 2개'],
+ ['BO 대비 가설 전략의 최종 거리',delta.better+'승 '+delta.same+'무 '+delta.worse+'패','승리한 탐색 중 가설 후보가 1위인 사례 '+delta.wins_from_hypothesis+'건'],
+ ['후보와 영역을 모두 맞힌 가설',t.both+' / '+t.n,'후보 '+t.hit+'건 · 나머지 영역 '+t.general+'건']]){
+ const a=el('article','',$('metrics'));el('small',label,a);el('strong',num,a);el('small',note,a);
+}
+table('table',['전략','도달률','도달 시 관측 수','상위 1%','거리 (eV)'],Object.entries(labels).map(([k,l])=>{
+ const v=m[k];return [l,pct(v.hits,v.n),v.first_mean_if_hit?.toFixed(1)??'—',pct(v.top1,v.n),fmt(v.curve.at(-1))]}));
+function chart(){
+ const isHit=$('view').selectedIndex===0, series=['A','B','D','random'].map(k=>[k,isHit?m[k].hit_curve.map(x=>100*x/m[k].n):m[k].curve]);
+ const ymax=isHit?100:Math.ceil(Math.max(...series.flatMap(a=>a[1]))*20)/20;
+ const x=i=>64+122*i,y=v=>224-194*v/ymax;
+ let svg='<svg viewBox="0 0 484 286" font-family="system-ui" font-size="14" fill="#acc2d5">';
+ for(let i=0;i<=4;i++){let v=ymax*i/4;svg+='<path stroke="#2a4559" d="M64 '+y(v)+'H442"/><text x="53" y="'+(y(v)+5)+'" text-anchor="end">'+v.toFixed(isHit?0:3)+'</text>'}
+ budgets.forEach((v,i)=>svg+='<text x="'+x(i)+'" y="248" text-anchor="middle">'+v+'건</text>');
+ series.forEach(([k,vals],j)=>{
+ const line=vals.map((v,i)=>x(i)+','+y(v)).join(' ');
+ svg+='<polyline points="'+line+'" fill="none" stroke="'+colors[k]+'" stroke-width="3" '+(k==='random'?'stroke-dasharray="6 4"':'')+'/>';
+ vals.forEach((v,i)=>svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+colors[k]+'"><title>'+labels[k]+' '+fmt(v)+'</title></circle>');
+ svg+='<text x="'+(64+93*j)+'" y="277" fill="'+colors[k]+'">'+({A:'A',B:'B / C',D:'D',random:'무작위'})[k]+'</text>'});
+ $('chart').innerHTML=svg+'</svg>';
+}
+const paths=campaigns.filter(r=>r.arm==='D');
+paths.forEach((r,i)=>$('fold').add(new Option('그룹 '+(r.fold+1)+' · 초기 조건 '+(r.repeat+1),i)));
+function detail(){
+ const path=paths[$('fold').selectedIndex],matches=r=>r.fold===path.fold&&r.repeat===path.repeat;
+ const group=campaigns.filter(matches),check=tests.filter(matches);
+ const row=i=>rows[path.fold*size+i];
+ table('detail',['최소 거리 (eV)',...budgets.map(v=>v+'건'),'최종 후보','DFT (eV)'],group.map(r=>[labels[r.arm],...r.score.curve.map(fmt),'#'+r.score.best_id,fmt(row(r.score.best_id).dft)]));
+ const div=$('rounds');div.replaceChildren();
+ check.forEach((q,i)=>{
+ const a=el('article','',div),v=row(q.id),step=path.rounds[i];
+ const title=el('div','',a,'flex');
+ el('b',(i+1)+'차 · '+q.region+' · 후보 #'+q.id+' · 최근접 '+v.x.nearest,title);
+ el('b','후보 '+(q.hit?'일치':'불일치')+' / 영역 '+(q.general?'일치':'불일치'),title,q.both?'good':'bad');
+ el('p',q.hypothesis,a);
+ el('div','예상 부호 '+(q.sign==='positive'?'+':'−')+'　·　실제 잔차 '+fmt(q.residual)+' eV　·　나머지 '+q.other_n+'건 중앙값 '+fmt(q.other_median)+' eV',a);
+ el('small','BO 상위 4건 '+step.shortlist.join(', ')+'　→　측정 '+step.batch.join(', ')+'　·　후보 eSCN '+fmt(v.gnn)+' / DFT '+fmt(v.dft)+' eV',a);
+ const more=el('details','',a);el('summary','C의 같은 회차 해석 보기',more);el('p',group[2].rounds[i].interpretation,more);
+ });
+}
+$('cost').textContent=['C','D'].map(k=>{const v=m.usage[k];return k+' '+v.calls+'회 · 입력 '+v.input_tokens.toLocaleString()+' / 출력 '+v.output_tokens.toLocaleString()+' 토큰 · '+Math.round(v.seconds_sum)+'초'}).join('  |  ');
+$('save').onclick=()=>{const a=document.createElement('a');a.download='oc20-hypotheses.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('view').onchange=chart;$('fold').onchange=detail;chart();detail();
+</script></html>

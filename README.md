@@ -293,3 +293,15 @@ uv pip install --python outputs/property/.venv/bin/python -r 05_property/require
 outputs/property/.venv/bin/python 05_property/replay.py
 outputs/property/.venv/bin/python 05_property/spatial.py --replay
 ```
+
+---
+
+# 06 가설 기반 촉매 탐색
+
+[설계와 결과](06_hypothesis/README.md) · [웹 대시보드](http://127.0.0.1:8765/hypothesis) · [오프라인 보고서](outputs/hypothesis/report.html)
+
+OC20의 CH 흡착 구조 500개에서 eSCN 단독, BO 보정, Codex 결과 해석, Codex 가설 기반 탐색을 같은 관측 예산으로 비교합니다. 관측마다 기존 DFT 계산값을 공개하고, 추가로 탐색할 영역을 무작위로 고른 경우도 비교합니다.
+
+```sh
+outputs/property/.venv/bin/python 06_hypothesis/benchmark.py --replay
+```
