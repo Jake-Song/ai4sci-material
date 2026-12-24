@@ -64,8 +64,9 @@ td:first-child,th:first-child{text-align:left}
 mark{color:var(--mint);background:#163e3b;border-radius:6px;padding:5px 9px;font-size:12px}
 @media(max-width:1030px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:repeat(3,1fr)}.actions{max-width:450px}.card{min-height:260px}}
 @media(max-width:730px){.controls{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}nav{gap:14px}nav b{display:none}nav a{font-size:12px}.grid{gap:12px}main{padding-top:16px}section,aside{padding:14px}.card{min-height:230px}}
+nav{overflow-x:auto}nav>*{flex-shrink:0}
 </style>
-<header><nav><b>SDL Lab</b><a href="/">03 가상 실험</a><a href="/real">04 박막 실험 비교</a><a href="/real/lab" aria-current="page">가상 실험실</a></nav></header>
+<header><nav><b>SDL Lab</b>__NAV__</nav></header>
 <main>
 <div class="row"><h1>페로브스카이트 박막 가상 실험실</h1><mark id="version">모의 실험 · 85°C</mark></div>
 <p>같은 조성에서 공정 조건을 바꿔 박막 상태와 수명 변화를 비교하세요. 조성과 기준 수명은 논문 실측값이며 공정 효과는 가정한 값입니다.</p>

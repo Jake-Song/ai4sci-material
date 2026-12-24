@@ -2,12 +2,19 @@
 
 import argparse
 import json
-import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from advisor import Advisor
-from pool import DATA, FOLDS, OUT, SEED, SPLIT, N, make_rows, oc20, select, write_json
+from common import codex, oc20
+from common.artifacts import write_json
+from common.geometry import prediction_path
+from pool import DATA, FOLDS, OUT, SEED, SPLIT, N, make_rows, select
 from search import REPEATS, ROUNDS, campaign
 
 
@@ -28,8 +35,7 @@ def check_pool(record):
 def ready_folds():
     """Start isolated calls as whole folds finish during first-time eSCN inference."""
     samples = select()
-    root = OUT / "cache/escn-v1" / oc20.WEIGHTS_SHA / "42"
-    files = [root / (oc20.geometry_key(s.geometry) + ".json") for s in samples]
+    files = [prediction_path(oc20.geometry_key(s.geometry), 42, OUT / "cache") for s in samples]
     pending = set(range(FOLDS))
     deadline = time.monotonic() + 3600
     while pending:
@@ -90,7 +96,7 @@ def main():
         archive = json.loads((DATA / "calls.json").read_text())
         cli = next(iter(archive.values()))["cli"]
     else:
-        cli = subprocess.check_output(["codex", "--version"], text=True).strip()
+        cli = codex.version()
     if args.follow:
         folds = ready_folds()
     else:

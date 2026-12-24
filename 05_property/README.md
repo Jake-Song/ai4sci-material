@@ -39,7 +39,7 @@
 ## 한 건이 흘러가는 과정
 
 1. [OC20 S2EF](https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md)의 한 시점에서 격자, 주기 조건, 원소, 원자별 3차원 위치(Å), 표면 구분 태그를 복사한다. 힘, 총에너지, 기준 에너지, 시스템 ID와 프레임 번호는 예측 입력에서 제외한다.
-2. [예측 코드](predictors.py)가 구조에서 원소별 개수, 원자번호 평균, 흡착종 내부 거리, 표면까지의 최근접 거리 통계, 3 Å 이내의 흡착종·촉매 원자쌍 수를 계산한다. 거리는 주기 경계를 고려한다. 입력에 없는 원소의 개수는 0이다.
+2. [구조 특징 코드](../common/geometry.py)가 구조에서 원소별 개수, 원자번호 평균, 흡착종 내부 거리, 표면까지의 최근접 거리 통계, 3 Å 이내의 흡착종·촉매 원자쌍 수를 계산한다. 거리는 주기 경계를 고려한다. 입력에 없는 원소의 개수는 0이다.
 3. 다음 다섯 방법이 모든 평가 구조를 동일한 순서로 예측한다. 평가 중 정답이나 이전 묶음의 오차를 알려 주지 않는다.
 
 | 방법 | 평가 구조에서 보는 정보 | 학습과 예측 방식 |
@@ -108,7 +108,7 @@ uv pip install --python outputs/property/.venv/bin/python -r 05_property/require
 ~~~sh
 outputs/property/.venv/bin/python 05_property/replay.py
 # 생성된 outputs/property/pilot/report.html을 열거나 기존 SDL 서버를 사용
-.venv/bin/python 03_sdl/dashboard.py --port 8765
+.venv/bin/python dashboard.py --port 8765
 ~~~
 
 **직접 추론**에는 Codex CLI 로그인이 필요하다. [공식 가중치](https://dl.fbaipublicfiles.com/opencatalystproject/models/2023_03/s2ef/escn_l4_m2_lay12_2M_s2ef.pt) 약 145 MB를 내려받는다. 캐시에 없는 Codex 요청은 공개 학습 예시와 평가 구조를 전송하고 사용량을 소모한다. 최초 파일럿의 16회 요청에서 입력 478,024토큰, 출력 2,268토큰을 사용했다.

@@ -14,8 +14,9 @@ from ase import Atoms
 
 import benchmark
 import codex_predict as codex
-import oc20
+from common import oc20
 import predictors
+from common import geometry, codex as client
 import replay
 import report
 
@@ -39,8 +40,8 @@ class DataTests(unittest.TestCase):
         self.assertEqual(set(point.geometry.arrays), {"numbers", "tags", "positions"})
         self.assertFalse(point.geometry.info)
         self.assertIsNone(point.geometry.calc)
-        self.assertEqual(predictors.structure(point.geometry)["atoms"][-1], ["O", 2, 9, 0, 0])
-        features = predictors.describe(point.geometry)
+        self.assertEqual(geometry.structure(point.geometry)["atoms"][-1], ["O", 2, 9, 0, 0])
+        features = geometry.describe(point.geometry)
         self.assertEqual(features["min_gap"], 1.5)  # across the periodic boundary
         self.assertEqual(features["contact_Cu"], 1)
         self.assertEqual(features["ads_O"], 1)
@@ -82,8 +83,8 @@ class DataTests(unittest.TestCase):
 class CodexTests(unittest.TestCase):
     def test_prompts_pair_without_labels_or_metadata(self):
         point = demo()
-        query = {"structure": predictors.structure(point.geometry),
-                 "features": predictors.describe(point.geometry),
+        query = {"structure": geometry.structure(point.geometry),
+                 "features": geometry.describe(point.geometry),
                  "dft_eV": point.target, "sid": point.sid, "frame": point.frame}
         solo = codex.make_prompt([], [query], None)
         hybrid = codex.make_prompt([], [query], [-4.375])
@@ -105,20 +106,20 @@ class CodexTests(unittest.TestCase):
         self.assertEqual(codex.validate({"q2": 2, "q1": 1}, ["q1", "q2"]), [1, 2])
         for action in ("command_execution", "web_search", "mcp_tool_call", "file_change"):
             with self.assertRaisesRegex(RuntimeError, "Disallowed"):
-                codex.parse_events(json.dumps({"type": "item.started", "item": {"type": action}}))
+                client.parse_events(json.dumps({"type": "item.started", "item": {"type": action}}))
         duplicate = json.dumps({"type": "item.completed", "item": {
             "type": "agent_message", "text": '{"q1":1,"q1":2}'}})
         with self.assertRaisesRegex(ValueError, "Duplicate"):
-            codex.parse_events(duplicate + '\n{"type":"turn.completed"}')
+            client.decode(client.parse_events(duplicate + '\n{"type":"turn.completed"}')[0])
         with self.assertRaisesRegex(RuntimeError, "Incomplete"):
-            codex.parse_events('{"type":"turn.started"}')
+            client.parse_events('{"type":"turn.started"}')
 
     def test_fresh_isolated_invocations_and_cache_keys(self):
         event = {"type": "item.completed", "item": {"type": "agent_message", "text": '{"q1":0.25}'}}
         stdout = json.dumps(event) + '\n{"type":"turn.completed","usage":{"input_tokens":70}}'
         done = SimpleNamespace(returncode=0, stdout=stdout)
         with tempfile.TemporaryDirectory() as directory, patch.object(codex, "CACHE", Path(directory)), \
-                patch.object(codex.subprocess, "run", return_value=done) as cli:
+                patch.object(client.subprocess, "run", return_value=done) as cli:
             a = codex.run_batch("prompt A", 1, "version")
             self.assertEqual(codex.run_batch("prompt A", 1, "version"), a)
             self.assertEqual(codex.run_batch("prompt B", 1, "version")[0], [0.25])

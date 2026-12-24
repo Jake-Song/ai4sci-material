@@ -7,8 +7,8 @@ from collections import defaultdict
 import numpy as np
 from ase import Atoms
 
-from oc20 import Sample, geometry_key, read_rows, shard
-from predictors import structure
+from common.oc20 import Sample, geometry_key, read_rows, shard
+from common.geometry import structure
 from replay import PILOT
 
 PAIR_COUNT = 16  # per split
@@ -99,13 +99,14 @@ def pair_manifest(pairs):
 
 
 def verify_pairs(record, pairs, cli):
-    from codex_predict import EFFORT, MODEL, request_spec
+    from common.codex import EFFORT, MODEL
+    from codex_predict import request_spec
 
     if record["manifest"] != pair_manifest(pairs):
         raise ValueError("Pair selection changed")
     for batch, call in zip(pair_batches(pairs), record["calls"], strict=True):
         start, count, reverse, prompt = batch
-        _, key = request_spec(prompt, count, cli)
+        key = request_spec(prompt, count, cli).key
         if (start, count, reverse, key, cli, MODEL, EFFORT) != tuple(
                 call[k] for k in ("start", "count", "reverse", "request_sha256", "cli", "model", "effort")):
             raise ValueError("Changed pair request")
@@ -119,7 +120,7 @@ def verify_pairs(record, pairs, cli):
 
 def run_pairs(pairs, seed, cli, cache_root):
     from codex_predict import run_batch
-    from predictors import escn_predictions
+    from common.geometry import escn_predictions
 
     record = {"manifest": pair_manifest(pairs), "forward": [], "reverse": [], "calls": []}
     for start, count, reverse, prompt in pair_batches(pairs):

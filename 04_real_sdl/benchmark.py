@@ -2,14 +2,19 @@
 import argparse
 import hashlib
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import joint
 from process_lab import JOINT_VERSION, MODEL_VERSION, Process
-from replay import BASELINES, DATA, LLMS, PROVIDERS, campaign, cli_backend, load
+from common.llm import PROVIDERS
+from replay import BASELINES, DATA, LLMS, campaign, cli_backend, load
 
 
 def next_seed(path, meta, strategy, limit):

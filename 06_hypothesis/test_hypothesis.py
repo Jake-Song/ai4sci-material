@@ -11,7 +11,8 @@ import benchmark
 import numpy as np
 import scoring
 import search
-from pool import DATA, SPLIT, N, oc20
+from common import oc20
+from pool import DATA, SPLIT, N
 
 
 def fixture():
@@ -113,11 +114,11 @@ class SearchTests(unittest.TestCase):
 
     def test_request_is_bound_to_observations(self):
         payload = {"regions": {"C_gap_low": {}}, "observations": []}
-        key, spec, _ = advisor.request("D", payload, "v")
+        query = advisor.request("D", payload, "v")
         with self.assertRaises(ValueError):
-            advisor.validate(choose("D", payload), spec)
+            advisor.validate(choose("D", payload), query.schema)
         payload["observations"].append({"id": 2, "DFT": 1})
-        self.assertNotEqual(key, advisor.request("D", payload, "v")[0])
+        self.assertNotEqual(query.key, advisor.request("D", payload, "v").key)
         with self.assertRaises(KeyError):
             advisor.Advisor("v", {})("D", payload)
 
@@ -131,7 +132,7 @@ class SearchTests(unittest.TestCase):
         calls = json.loads((DATA / "calls.json").read_text())
         version = next(iter(calls.values()))["cli"]
         groups = [(i, pool["rows"][i * N : (i + 1) * N]) for i in range(benchmark.FOLDS)]
-        with patch.object(advisor, "invoke", side_effect=AssertionError("unexpected CLI")):
+        with patch.object(advisor.codex, "execute", side_effect=AssertionError("unexpected CLI")):
             runs, replayed = benchmark.run(groups, version, calls, 2)
         self.assertEqual(replayed, calls)
         self.assertEqual(len(runs), 40)

@@ -3,23 +3,26 @@
 import io
 import json
 import lzma
-import os
 import sys
 import time
 from pathlib import Path
 
-for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ[name] = "1"
-os.environ.setdefault("TORCH_FORCE_WEIGHTS_ONLY_LOAD", "1")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-OUT = ROOT / "outputs/hypothesis"
 DATA = HERE / "data"
-sys.path.append(str(ROOT / "05_property"))
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+
+from common.runtime import configure_cpu
+
+configure_cpu()
 
 import numpy as np
-import oc20
-from predictors import describe, escn_predictions, write_json
+from common import oc20
+from common.geometry import describe, escn_predictions
+from common.artifacts import OUTPUTS, write_json
+
+OUT = OUTPUTS / "hypothesis"
 
 SPLIT = "val_ood_both"
 SEED = 606
@@ -28,11 +31,8 @@ FOLDS = 5
 
 
 def select():
-    old = ROOT / "05_property/data"
-    pilot = json.loads((old / "pilot.json").read_text())
-    spatial = json.loads((old / "spatial.json").read_text())
-    used = {r["sid"] for r in pilot["rows"] + pilot["training"]}
-    used.update(r["system"] for r in spatial["pairs"]["manifest"])
+    # Frozen exclusions from the energy pilot and geometry-pair study.
+    used = set(json.loads((DATA / "excluded_systems.json").read_text()))
     packed, refs = oc20.shard(SPLIT)
     rows = []
     with lzma.open(io.BytesIO(packed), "rt") as f:

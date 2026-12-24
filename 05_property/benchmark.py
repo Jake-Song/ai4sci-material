@@ -2,16 +2,21 @@
 from __future__ import annotations
 
 import argparse
-import os
+import sys
 from pathlib import Path
 
-for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ[key] = "1"
-os.environ.setdefault("TORCH_FORCE_WEIGHTS_ONLY_LOAD", "1")
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.runtime import configure_cpu
+
+configure_cpu()
 
 from codex_predict import infer
-from oc20 import CHECKPOINT, OUTPUT, SHARDS, WEIGHTS_SHA, dataset
-from predictors import describe, escn_predictions, structure, supervised, write_json
+from common.oc20 import CHECKPOINT, OUTPUT, SHARDS, WEIGHTS_SHA, dataset
+from common.geometry import describe, escn_predictions, structure
+from common.artifacts import write_json
+from predictors import supervised
 
 
 def run(shots: int, per_split: int, seed: int, batch_size: int, use_codex: bool,

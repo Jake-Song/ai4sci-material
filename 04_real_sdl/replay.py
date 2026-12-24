@@ -4,7 +4,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,10 +12,8 @@ import numpy as np
 
 from process_lab import simulate
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "03_sdl"))
-from llm_agent import make_llm_backend
-from planners import HeteroscedasticGP, _expected_improvement
-sys.path.pop(0)
+from common.llm import CLIBackend
+from gp import HeteroscedasticGP, gaussian_ei
 
 DATA = Path(__file__).parent / "data"
 BATCH = 4
@@ -96,10 +93,9 @@ def fit_ei(features, seen):
     gp = HeteroscedasticGP()
     gp.fit(features[list(seen)].tolist(), y.tolist(), [1e-4] * len(y))
     mean, std = gp.predict(features.tolist())
-    return _expected_improvement(mean, std, y.max())
+    return gaussian_ei(mean, std, y.max())
 
 
-PROVIDERS = ("codex", "claude", "agy")
 SELECTION_SCHEMA = {
     "type": "object",
     "properties": {"ids": {"type": "array", "items": {"type": "integer"},
@@ -110,9 +106,7 @@ SELECTION_SCHEMA = {
 
 
 def cli_backend(provider, schema=SELECTION_SCHEMA):
-    if provider not in PROVIDERS:
-        raise ValueError(f"Unsupported CLI provider: {provider}")
-    return make_llm_backend(provider, json_schema=schema)
+    return CLIBackend(provider, json_schema=schema)
 
 
 def request_batch(backend, pool, seen, available, scores, blind):

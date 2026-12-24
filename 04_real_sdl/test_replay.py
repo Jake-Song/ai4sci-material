@@ -11,6 +11,7 @@ import torch
 import benchmark
 import compare
 import replay
+from common.llm import PROVIDERS
 
 
 class TestReplay(unittest.TestCase):
@@ -105,11 +106,11 @@ class TestReplay(unittest.TestCase):
         self.assertEqual([i for r in result["rounds"][1:] for i in r["ids"]], chosen)
         self.assertEqual(result["rounds"][1]["calls"][0]["backend"], "agy")
 
-    @patch("replay.make_llm_backend")
-    def test_cli_providers_only(self, make):
+    def test_cli_providers_only(self):
         for provider in ("codex", "claude", "agy"):
-            replay.cli_backend(provider)
-            make.assert_called_with(provider, json_schema=replay.SELECTION_SCHEMA)
+            backend = replay.cli_backend(provider)
+            self.assertEqual(backend.provider, provider)
+            self.assertEqual(backend.schema, replay.SELECTION_SCHEMA)
         with self.assertRaises(ValueError):
             replay.cli_backend("local")
         with self.assertRaises(ValueError):
@@ -119,7 +120,7 @@ class TestReplay(unittest.TestCase):
     def test_provider_results_and_resume(self, _print):
         with tempfile.TemporaryDirectory() as tmp:
             args = argparse.Namespace(out=Path(tmp), resume=True, only_llm=True,
-                                      seeds=256, llm_seeds=1, providers=list(replay.PROVIDERS),
+                                      seeds=256, llm_seeds=1, providers=list(PROVIDERS),
                                       mix_minutes=10, volume=60, rpm=3000, temperature=110, minutes=20)
 
             def backend(provider):
@@ -146,7 +147,7 @@ class TestReplay(unittest.TestCase):
     def test_compare_matches_only_shared_seeds(self, _print):
         with tempfile.TemporaryDirectory() as tmp:
             args = argparse.Namespace(out=Path(tmp), resume=True, only_llm=False,
-                                      seeds=2, llm_seeds=1, providers=list(replay.PROVIDERS),
+                                      seeds=2, llm_seeds=1, providers=list(PROVIDERS),
                                       mix_minutes=10, volume=60, rpm=3000, temperature=110, minutes=20)
             backend = Mock(provider="codex", model="test", effort="low", last_metadata={})
 

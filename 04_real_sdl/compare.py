@@ -2,12 +2,17 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from statistics import mean
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from joint import profiles
 from process_lab import JOINT_VERSION, MODEL_VERSION, Process
-from replay import BASELINES, DATA, LLMS, PROVIDERS, ReplayLab, load
+from common.llm import PROVIDERS
+from replay import BASELINES, DATA, LLMS, ReplayLab, load
 
 
 def matched_rows(root, dataset, providers):

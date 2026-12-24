@@ -19,16 +19,18 @@
    - **Multi-objective BO (qEHVI 등)**: 단일 물성이 아닌 성능·안정성·원가 간의 파레토 프론트(Pareto front) 동시 최적화.
    - **Batch & Asynchronous Scheduling**: 합성 시간과 분석 시간이 다른 장비들을 유휴 시간 없이 병렬·비동기로 스케줄링.
 
-## 3. 우리 프로젝트(`03_sdl`)와의 비교 및 적용 방안
+## 3. 작성 당시 실험와의 비교 및 적용 방안
+
+> 아래 제안과 파일명은 [작성 당시 코드](https://github.com/Jake-Song/ai4sci-material/tree/052bb8772457021219bb8e7691c2855eafca3440)를 기준으로 합니다.
 
 ### 이미 반영된 요소
-- [gnn_prior.py](file:///home/jake/ai4sci-material/03_sdl/gnn_prior.py) + [planners.py](file:///home/jake/ai4sci-material/03_sdl/planners.py)의 **Residual GNN+GP (Prior-Mean BO)**와 **FeasibilityClassifier 기반 Constrained EI**는 본 논문의 PIBO 방향과 정확히 일치합니다.
+- `gnn_prior.py` + `planners.py`의 **Residual GNN+GP (Prior-Mean BO)**와 **FeasibilityClassifier 기반 Constrained EI**는 본 논문의 PIBO 방향과 정확히 일치합니다.
 
 ### 새로 적용할 수 있는 개선안
-1. **비용 인식 획득 함수 (`cEI / cost` & VoI 기반 보정 결정)** — 대상: [planners.py](file:///home/jake/ai4sci-material/03_sdl/planners.py)
+1. **비용 인식 획득 함수 (`cEI / cost` & VoI 기반 보정 결정)** — 대상: `planners.py`
    - 현재 `fast`(비용 1), `precise`(비용 4), `calibrate`(비용 2) 선택이 고정 임계치/주기 규칙에 의존합니다.
    - 각 후보에 대해 **단위 비용당 기대 정보 이득**($\text{VoI}(x, f) / \text{cost}(f)$)과 보정의 기대 편향 감소 효과를 하나의 수식으로 비교해, 예산과 드리프트 수준에 따라 `fast`/`precise`/`calibrate`를 자동 최적화할 수 있습니다.
-2. **다목적 파레토 최적화 (성능 vs 원가/에너지)** — 대상: [lab.py](file:///home/jake/ai4sci-material/03_sdl/lab.py), [planners.py](file:///home/jake/ai4sci-material/03_sdl/planners.py)
+2. **다목적 파레토 최적화 (성능 vs 원가/에너지)** — 대상: `lab.py`, `planners.py`
    - `VirtualLab`에 원소별 단가와 열처리 에너지 비용($T \times t$)을 2번째 목적함수로 추가하고, Hypervolume Improvement 기반 2목적 BO와 대시보드 파레토 차트를 붙일 수 있습니다.
-3. **비동기 Job Queue 스케줄링** — 대상: [lab.py](file:///home/jake/ai4sci-material/03_sdl/lab.py), [orchestrator.py](file:///home/jake/ai4sci-material/03_sdl/orchestrator.py)
+3. **비동기 Job Queue 스케줄링** — 대상: `lab.py`, `orchestrator.py`
    - `execute_experiment()`를 `submit_job()` / `poll_results()` 비동기 상태로 분리하고, 진행 중인(pending) 시료 위치를 Kriging Believer로 반영해 배치 충돌을 막을 수 있습니다.

@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import spearmanr
 
-from predictors import write_json
+from common.artifacts import write_json, write_report
 from report import GROUPS, interval
 from spatial_inputs import CONDITIONS, RIGID, SHIFT
 from spatial_pairs import pair_score
@@ -98,12 +97,8 @@ def build(output: Path, pilot: dict, record: dict, views: dict, errors: dict,
         row["atoms"] = {mode: view[i]["structure"]["atoms"] for mode, view in views.items()}
     data.update({"rows": rows, "pairs": pairs, "translation": SHIFT,
                  "batch": pilot["config"]["batch_size"], "shots": pilot["config"]["shots"]})
-    encoded = json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("spatial.html").read_text()
     call = record["calls"][0]
     html = html.replace("__MODEL__", call["model"]).replace("__EFFORT__", call["effort"])
-    page = output / "report.html"
-    tmp = page.with_suffix(".tmp")
-    tmp.write_text(html.replace("__STUDY__", encoded.replace("<", "\\u003c")))
-    tmp.replace(page)
-    print(page)
+    write_report(output, html, data, "/property/spatial")
+    print(output / "report.html")

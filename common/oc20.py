@@ -1,4 +1,5 @@
 """Pinned OC20 shards, geometry-only inputs and frozen Meta eSCN inference."""
+
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +17,9 @@ import numpy as np
 from ase import Atoms
 from ase.io import read
 
-OUTPUT = Path(__file__).resolve().parents[1] / "outputs" / "property"
+from .artifacts import OUTPUTS
+
+OUTPUT = OUTPUTS / "property"
 CACHE = OUTPUT / "cache"
 BASE = "https://dl.fbaipublicfiles.com/opencatalystproject"
 CHECKPOINT = "escn_l4_m2_lay12_2M_s2ef.pt"
@@ -93,8 +96,13 @@ def parse_frame(block: str, split: str, row: int, meta: str) -> Sample:
     source = read(io.StringIO(block), format="extxyz")
     energy = float(source.get_potential_energy()) - float(reference)
     # Copy an allowlist. No calculator, total energy, forces, references or metadata.
-    atoms = Atoms(numbers=source.numbers, positions=source.positions, tags=source.get_tags(),
-                  cell=source.cell, pbc=source.pbc)
+    atoms = Atoms(
+        numbers=source.numbers,
+        positions=source.positions,
+        tags=source.get_tags(),
+        cell=source.cell,
+        pbc=source.pbc,
+    )
     if not np.isfinite(energy) or not np.isfinite(atoms.positions).all():
         raise ValueError("Nonfinite OC20 observation")
     if 2 not in atoms.get_tags() or not (atoms.get_tags() != 2).any():
@@ -184,8 +192,9 @@ class FrozenESCN:
         self.model.eval().requires_grad_(False)
         norm = state["normalizers"]["target"]
         self.std, self.mean = float(norm["std"]), float(norm["mean"])
-        self.convert = AtomsToGraphs(r_edges=False, r_energy=False, r_forces=False,
-                                     r_fixed=False, r_pbc=True).convert
+        self.convert = AtomsToGraphs(
+            r_edges=False, r_energy=False, r_forces=False, r_fixed=False, r_pbc=True
+        ).convert
         self.seed = seed
 
     def predict(self, atoms: Atoms) -> float:

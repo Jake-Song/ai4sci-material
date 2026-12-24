@@ -5,16 +5,21 @@ import argparse
 import copy
 import json
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import spatial
 import codex_predict as codex
 import numpy as np
 import report
 import spatial_report
-from oc20 import CACHE, OUTPUT
-from predictors import write_json
+from common import codex as client
+from common.oc20 import CACHE, OUTPUT
+from common.artifacts import write_json
 from spatial_inputs import prepare
 from spatial_pairs import pair_batches, pair_rows, pair_score, select_pairs, verify_pairs
 
@@ -36,9 +41,9 @@ def requests(pilot, study, examples, views, pairs):
 
 def check_request(job, effort, meta):
     _, call, prompt = job
-    _, key = codex.request_spec(prompt, call["count"], call["cli"], effort=effort)
+    key = codex.request_spec(prompt, call["count"], call["cli"], effort=effort).key
     if (meta["model"], meta["effort"], meta["cli"], meta["request_sha256"]) != (
-            codex.MODEL, effort, call["cli"], key):
+            client.MODEL, effort, call["cli"], key):
         raise ValueError("Model, effort, CLI or prompt mismatch")
 
 
@@ -50,7 +55,7 @@ def predict(job):
 
 
 def collect(jobs, workers):
-    version = subprocess.check_output(["codex", "--version"], text=True).strip()
+    version = client.version()
     if any(call["cli"] != version for _, call, _ in jobs):
         raise ValueError("Use the original Codex CLI version")
     answers = [None] * len(jobs)

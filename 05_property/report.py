@@ -2,16 +2,20 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import csv
 import json
 from html import escape
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import numpy as np
 from scipy.stats import spearmanr
 
-from oc20 import OUTPUT
-from predictors import write_json
+from common.oc20 import OUTPUT
+from common.artifacts import write_json, write_report
 
 METHODS = ("escn", "hybrid", "codex", "rf", "gp")
 GROUPS = ("all", "val_id", "val_ood_both")
@@ -103,18 +107,14 @@ def build(output: Path) -> None:
     for split, metrics in stats.items():
         print(split, "MAE (eV)", " ".join(f"{k}={v['mae']:.5f}" for k, v in metrics.items()))
     view = {"config": data["config"], "stats": stats, "rows": data["rows"], "curve": curve}
-    encoded = json.dumps(view, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     html = Path(__file__).with_name("report.html").read_text()
     info = ""
     if data.get("calls"):
         call = data["calls"][0]
         info = f'<small>Codex {escape(call["model"])} · {escape(call["effort"])}</small>'
     html = html.replace("__CODEX_INFO__", info)
-    page = output / "report.html"
-    tmp = page.with_suffix(".tmp")
-    tmp.write_text(html.replace("__BENCHMARK__", encoded.replace("<", "\\u003c")))
-    tmp.replace(page)
-    print(page)
+    write_report(output, html, view, "/property")
+    print(output / "report.html")
 
 
 if __name__ == "__main__":

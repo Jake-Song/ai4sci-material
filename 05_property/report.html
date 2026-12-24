@@ -84,8 +84,7 @@ button,select{font-size:12px;padding:6px 8px}
 <body>
 <header><nav>
 <div class="brand"><svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true"><path d="M16 2 30 10v16l-14 8-14-8V10zM2 10l14 8 14-8M16 18v16M16 2v8l7 4M2 26l7-4v-8"/><circle cx="16" cy="18" r="3" fill="#7de2c4"/></svg>SDL Lab</div>
-<a href="/">03 가상 실험</a><a href="/real">04 박막 실험 비교</a><a href="/property" aria-current="page">05 물성 예측</a><a href="/property/spatial">공간 구조 실험</a>
-</nav></header>
+__NAV__</nav></header>
 <main>
 <div class="flex"><div><h1>촉매 표면의 흡착 에너지 예측</h1>__CODEX_INFO__
 <p>같은 원자 배치에서 각 방법이 에너지 한 값을 예측합니다. OC20의 양자역학 계산값(DFT)과 비교합니다.</p></div>
@@ -135,7 +134,7 @@ button,select{font-size:12px;padding:6px 8px}
 <footer>자료 출처 · <a href="https://arxiv.org/abs/2010.09990">Open Catalyst 2020</a> · <a href="https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/datasets/oc20.md">OC20 S2EF (CC BY 4.0)</a> · <a href="https://arxiv.org/abs/2302.03655">Meta eSCN</a> · <a href="https://github.com/facebookresearch/fairchem/blob/main/docs/catalysts/models.md">FAIR-Chem 가중치</a></footer>
 </main>
 <script>
-const {config,stats,rows,curve} = __BENCHMARK__;
+const {config,stats,rows,curve} = __STUDY__;
 
 const $=id=>document.getElementById(id);
 const names={escn:'Meta eSCN',hybrid:'eSCN + Codex',codex:'Codex',rf:'Random Forest',gp:'GP'};

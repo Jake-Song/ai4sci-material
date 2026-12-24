@@ -23,14 +23,16 @@
 - 전이금속 단일원자 흡착(CO adsorption) 및 M-N-C 촉매 탐색 문제에서, 시행착오 기반 기준선 대비 **고비용 DFT 시뮬레이션 횟수를 최대 90% 절감**.
 - 단일 에이전트 대비 계층적 동료 심사·트리아지 구조가 불필요한 실패 시도를 크게 줄임을 입증.
 
-## 4. 우리 프로젝트(`03_sdl`)에 적용할 수 있는 방안
+## 4. 작성 당시 실험에 적용할 수 있는 방안
 
-우리 프로젝트는 이미 API 키 없이 로컬에서 실행 가능한 **3개의 서로 다른 모델 CLI(`agy` Gemini Neon, `claude` Opus 5.6, `codex` Astra 6.3)**를 [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py)에 통합해 두었습니다. MASTER의 핵심 아이디어를 **가장 적은 비용으로 바로 적용**할 수 있는 최적의 환경입니다.
+> 아래 제안과 파일명은 [작성 당시 코드](https://github.com/Jake-Song/ai4sci-material/tree/052bb8772457021219bb8e7691c2855eafca3440)를 기준으로 합니다.
 
-1. **이종 3모델 교차 동료 심사 (Cross-Model Peer Review)** — 대상: [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py)
+우리 프로젝트는 이미 API 키 없이 로컬에서 실행 가능한 **3개의 서로 다른 모델 CLI(`agy` Gemini Neon, `claude` Opus 5.6, `codex` Astra 6.3)**를 `llm_agent.py`에 통합해 두었습니다. MASTER의 핵심 아이디어를 **가장 적은 비용으로 바로 적용**할 수 있는 최적의 환경입니다.
+
+1. **이종 3모델 교차 동료 심사 (Cross-Model Peer Review)** — 대상: `llm_agent.py`
    - 예: **제안자(Proposer)**로 `claude(Opus 5.6)` 또는 `gnn_bo`가 후보와 가설을 내놓으면, **비평가(Reviewer)**로 `agy(Neon)` 또는 `codex(Astra 6.3)`가 “과도한 보정 낭비인지, 실패 경계 리스크를 과소평가했는지, `precise`를 쓸 타이밍인지”를 짧은 JSON으로 비평.
    - 단일 모델의 고유 편향(예: 이번 실험에서 `agy`가 보정을 4회나 과하게 수행해 실험 횟수가 줄었던 경향)을 다른 모델의 비평으로 바로 교정할 수 있습니다.
-2. **구조화 트리아지 폼(Triage-Form) 도입** — 대상: [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py), [dashboard.html](file:///home/jake/ai4sci-material/03_sdl/dashboard.html)
+2. **구조화 트리아지 폼(Triage-Form) 도입** — 대상: `llm_agent.py`, `dashboard.html`
    - `bo_advisor_candidates` Top-5에 대해 LLM이 단순히 1개만 찍는 대신, 각 후보의 `탐색 가치 / 실패 리스크 / 비용 효율`을 1~5점으로 채점한 뒤 최종 1건을 선택하도록 JSON 스키마를 확장하면, 대시보드에서도 **왜 1순위가 2순위보다 나았는지** 투명하게 시각화할 수 있습니다.
-3. **성공률·비용 트레이드오프 메타 감독관 (Budget Governor)** — 대상: [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py)
+3. **성공률·비용 트레이드오프 메타 감독관 (Budget Governor)** — 대상: `llm_agent.py`
    - 남은 예산 구간(초반 탐색 / 중반 집중 / 막판 검증)에 따라 심의 기준 가중치를 자동으로 전환해, 3모델 합의 기반의 안정적 폐루프를 구축할 수 있습니다.

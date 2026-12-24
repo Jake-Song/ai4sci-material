@@ -7,7 +7,8 @@ from pathlib import Path
 from statistics import mean, median
 
 import numpy as np
-from pool import FOLDS, OUT, SEED, N, write_json
+from common.artifacts import write_json, write_report
+from pool import FOLDS, OUT, SEED, N
 from search import REPEATS, ROUNDS, START, TARGET, TOL, campaign, rank, regions
 
 DRAWS = 100
@@ -194,6 +195,5 @@ def build(rows, results, calls):
         "size": N,
     }
     template = Path(__file__).with_name("report.html").read_text()
-    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    (OUT / "report.html").write_text(template.replace("__STUDY__", encoded.replace("<", "\\u003c")))
+    write_report(OUT, template, data, "/hypothesis")
     print(json.dumps(metrics, indent=2))

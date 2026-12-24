@@ -18,8 +18,9 @@ th{color:#9eb7c8;font-weight:500}td:last-child,th:last-child{padding-right:0}.sc
 #rounds p{margin:6px 0;color:#d1dfeb}details{margin-top:8px}summary{cursor:pointer}.good{color:#85e7d3}.bad{color:#ffb080}
 footer{padding:10px 0 42px;color:#9fb6c6;font-size:13px}button{font:inherit;color:#89e9d5;background:none;border:1px solid #446774;border-radius:8px;padding:7px 14px;cursor:pointer}
 @media(max-width:940px){.grid{display:block}}@media(max-width:650px){nav,main{padding-inline:14px}.metrics{grid-template-columns:1fr;gap:8px}.metrics article{padding:12px 16px}section{padding:15px}strong{font-size:23px}nav b{width:100%}header{margin-top:22px}}
+nav [aria-current]{color:#79e4c8}
 </style>
-<nav><b>SDL Lab</b><a href="/">03 실험실</a><a href="/real">04 박막</a><a href="/property">05 물성</a><b style="margin:0">06 가설</b></nav>
+<nav><b>SDL Lab</b>__NAV__</nav>
 <main>
 <header><em>OC20 · CH / CATALYST &nbsp; + &nbsp; eSCN · CODEX MAX</em>
 <h1>가설을 세우면 목표에 더 빨리 도달할까?</h1>
@@ -38,6 +39,7 @@ footer{padding:10px 0 42px;color:#9fb6c6;font-size:13px}button{font:inherit;colo
 <footer>Open Catalyst 2020 · val_ood_both · CC BY 4.0 &nbsp; / &nbsp; eSCN OC20 2M · gpt-6.3-astra · effort max</footer>
 </main>
 <script>
+if(location.protocol==="file:") document.querySelector("nav").remove();
 const data=__STUDY__,{metrics:m,tests,campaigns,rows,budgets,size}=data;
 const $=id=>document.getElementById(id), fmt=x=>x==null?'—':x.toFixed(4), pct=(v,n)=>(v*100/n).toFixed(1)+'%';
 const labels={A:'A · eSCN',B:'B · BO',C:'C · BO + 해석',D:'D · BO + 가설',random:'무작위 영역'};

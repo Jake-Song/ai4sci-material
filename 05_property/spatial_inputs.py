@@ -10,7 +10,7 @@ import numpy as np
 from ase import Atoms
 
 from codex_predict import TASK, make_prompt
-from predictors import structure
+from common.geometry import structure
 from replay import PILOT, restore
 
 RIGID = ("shuffle", "rotate", "shift")

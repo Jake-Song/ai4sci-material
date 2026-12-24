@@ -3,19 +3,24 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import subprocess
+import sys
 from pathlib import Path
 
-for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ[key] = "1"
-os.environ.setdefault("TORCH_FORCE_WEIGHTS_ONLY_LOAD", "1")
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.runtime import configure_cpu
+
+configure_cpu()
 
 import numpy as np
 
-from codex_predict import EFFORT, MODEL, request_spec, run_batch
-from oc20 import CACHE, OUTPUT
-from predictors import escn_predictions, write_json
+from common.codex import EFFORT, MODEL
+from codex_predict import request_spec, run_batch
+from common import codex as client
+from common.oc20 import CACHE, OUTPUT
+from common.geometry import escn_predictions
+from common.artifacts import write_json
 from spatial_inputs import CONDITIONS, RIGID, as_atoms, prepare, prompt_for, protocol
 from spatial_pairs import pair_rows, run_pairs, select_pairs, verify_pairs
 
@@ -36,14 +41,14 @@ def plan(pilot: dict, examples: list[dict], views: dict):
         for mode in order:
             batch = views.get(mode, views["repeat"])[start:start + size]
             prompt = prompt_for(examples, batch, mode)
-            _, key = request_spec(prompt, len(batch), reference["cli"])
+            key = request_spec(prompt, len(batch), reference["cli"]).key
             if (reference["request_sha256"] == key) != (mode == "repeat"):
                 raise ValueError("Unexpected prompt identity relative to the pilot")
             yield mode, start, len(batch), prompt, key, reference["cli"]
 
 
 def run_codex(pilot: dict, examples: list[dict], views: dict) -> tuple[dict, list]:
-    version = subprocess.check_output(["codex", "--version"], text=True).strip()
+    version = client.version()
     predictions, calls = {k: [] for k in CONDITIONS}, []
     for mode, start, count, prompt, key, original_version in plan(pilot, examples, views):
         if version != original_version:

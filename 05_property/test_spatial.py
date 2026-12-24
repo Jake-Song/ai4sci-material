@@ -9,11 +9,11 @@ from ase import Atoms
 
 import codex_predict
 import effort
-import oc20
+from common import oc20
 import spatial
 import spatial_inputs as inputs
 import spatial_pairs as pairs
-from predictors import describe, structure
+from common.geometry import describe, structure
 from replay import PILOT
 from spatial_report import prediction_rows, score_group
 
@@ -82,7 +82,7 @@ class GeometryTests(unittest.TestCase):
         record = json.loads(spatial.ARCHIVE.read_text())
         spatial.verify(record, pilot, examples, views)
         with patch.object(spatial, "run_batch") as invoke, \
-                patch.object(spatial.subprocess, "check_output", return_value=record["calls"][0]["cli"]):
+                patch.object(spatial.client, "version", return_value=record["calls"][0]["cli"]):
             invoke.side_effect = RuntimeError("no CLI in tests")
             with self.assertRaisesRegex(RuntimeError, "no CLI"):
                 spatial.run_codex(pilot, examples, views)

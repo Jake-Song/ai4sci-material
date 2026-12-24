@@ -3,11 +3,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from codex_predict import make_prompt, request_spec
-from oc20 import OUTPUT, SHARDS, WEIGHTS_SHA, dataset
-from predictors import describe, structure, write_json
+from common.oc20 import OUTPUT, SHARDS, WEIGHTS_SHA, dataset
+from common.geometry import describe, structure
+from common.artifacts import write_json
 from report import build
 
 PILOT = Path(__file__).with_name("data") / "pilot.json"
@@ -47,7 +52,7 @@ def restore(record: dict) -> dict:
         batch = rows[start:start + size]
         hints = [r["predictions"]["escn"] for r in batch] if call["method"] == "hybrid" else None
         prompt = make_prompt(examples, batch, hints)
-        _, fingerprint = request_spec(prompt, len(batch), call["cli"])
+        fingerprint = request_spec(prompt, len(batch), call["cli"]).key
         if call["count"] != len(batch) or fingerprint != call["request_sha256"]:
             raise ValueError("Codex request differs from recorded prompt, schema or options")
     return record
@@ -58,5 +63,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=OUTPUT / "pilot")
     args = parser.parse_args()
     restored = restore(json.loads(PILOT.read_text()))
+    # Match benchmark.run's training-row key order in the original pilot export.
+    for row in restored["training"]:
+        row["dft_eV"] = row.pop("dft_eV")
     write_json(args.output / "predictions.json", restored)
     build(args.output)

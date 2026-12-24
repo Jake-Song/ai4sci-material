@@ -23,12 +23,14 @@
 - MP-20 결정 소재 벤치마크에서 기존 생성 모델 기준선 대비 구조적 안정성·고유성·신규성(SUN) 지표를 **최대 5배 향상**.
 - 에이전트가 실패 로그를 스스로 성찰하고 다음 스텝을 수정할 때 전체 탐색 효율과 성공률이 크게 개선됨을 입증.
 
-## 4. 우리 프로젝트(`03_sdl`)에 적용할 수 있는 방안
+## 4. 작성 당시 실험에 적용할 수 있는 방안
 
-1. **실패 원인 성찰(Error Reflection) 메모리 추가** — 대상: [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py), [orchestrator.py](file:///home/jake/ai4sci-material/03_sdl/orchestrator.py)
+> 아래 제안과 파일명은 [작성 당시 코드](https://github.com/Jake-Song/ai4sci-material/tree/052bb8772457021219bb8e7691c2855eafca3440)를 기준으로 합니다.
+
+1. **실패 원인 성찰(Error Reflection) 메모리 추가** — 대상: `llm_agent.py`, `orchestrator.py`
    - 현재 `llm_agent.py`는 최근 10~12개 원시 로그만 프롬프트에 넣습니다.
    - `FAILED_PHASE_SEPARATION`, `FAILED_THERMAL_CRACKING`, `FAILED_INCOMPLETE_SYNTHESIS`가 발생할 때마다 짧은 **성찰(Reflection) 요약**을 `memory.jsonl`에 누적해 다음 턴 프롬프트에 주입하면, 긴 캠페인(예산 60+)에서도 앞서 발견한 실패 경계 지식을 잊지 않습니다.
-2. **대시보드 Human-in-the-Loop(HITL) 지침 주입** — 대상: [dashboard.py](file:///home/jake/ai4sci-material/03_sdl/dashboard.py), [dashboard.html](file:///home/jake/ai4sci-material/03_sdl/dashboard.html), [llm_agent.py](file:///home/jake/ai4sci-material/03_sdl/llm_agent.py)
+2. **대시보드 Human-in-the-Loop(HITL) 지침 주입** — 대상: `dashboard.py`, `dashboard.html`, `llm_agent.py`
    - 웹 대시보드에서 사람이 중간에 메모(예: *“온도 400°C 이상은 시도하지 말고 A 30~45% 구간을 집중 검증해”*)를 입력해 `guidance.txt`에 저장하면, 다음 스텝 LLM 프롬프트가 이를 자동으로 읽어 탐색에 반영하는 Scientific Mediator 기능을 구현할 수 있습니다.
-3. **외부 물리 파운데이션 모델 플러그인화** — 대상: [gnn_prior.py](file:///home/jake/ai4sci-material/03_sdl/gnn_prior.py)
+3. **외부 물리 파운데이션 모델 플러그인화** — 대상: `gnn_prior.py`
    - `GNNPriorModel` 인터페이스를 추상화해, 로컬 합성 GNN뿐 아니라 MACE-MP-0 / MatterSim / CHGNet 같은 실제 사전학습 MLIP를 교체해 붙일 수 있게 확장할 수 있습니다.
