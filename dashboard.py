@@ -24,6 +24,7 @@ REPORTS = {
     "/property": OUTPUTS / "property/pilot/report.html",
     "/property/spatial": OUTPUTS / "property/spatial/report.html",
     "/hypothesis": OUTPUTS / "hypothesis/report.html",
+    "/hypothesis-v2": OUTPUTS / "hypothesis_v2/report.html",
 }
 
 

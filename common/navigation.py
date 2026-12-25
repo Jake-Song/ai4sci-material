@@ -2,7 +2,12 @@
 
 from pathlib import Path
 
-TABS = {"/real": "01 박막", "/property": "02 물성", "/hypothesis": "03 가설"}
+TABS = {
+    "/real": "01 박막",
+    "/property": "02 물성",
+    "/hypothesis": "03 가설",
+    "/hypothesis-v2": "04 가설 2.0",
+}
 PARENTS = {"/real/lab": "/real", "/property/spatial": "/property"}
 LAYOUT = Path(__file__).with_name("dashboard.css")
 BRAND = """<div class="brand">

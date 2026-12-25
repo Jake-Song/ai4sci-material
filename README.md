@@ -7,6 +7,7 @@
 | 01 · 박막 공정과 조성 탐색 | [가상 실험](labs/01_real_sdl/) | [전략 비교](http://127.0.0.1:8765/real) · [가상 실험실](http://127.0.0.1:8765/real/lab) |
 | 02 · OC20 흡착 에너지 예측 | [파일럿과 추론 강도 비교](labs/02_property/README.md) · [공간 구조](labs/02_property/SPATIAL.md) | [에너지](http://127.0.0.1:8765/property) · [공간 구조](http://127.0.0.1:8765/property/spatial) |
 | 03 · 가설 기반 탐색 | [설계와 결과](labs/03_hypothesis/README.md) | [가설 검증](http://127.0.0.1:8765/hypothesis) |
+| 04 · 가설 2.0 (다중 흡착종 · Batch BO 원인 분리) | [설계와 결과](labs/04_hypothesis_v2/README.md) | [가설 2.0](http://127.0.0.1:8765/hypothesis-v2) |
 
 ## 환경과 대시보드
 
@@ -18,7 +19,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python dashboard.py --port 8765
 ```
 
-상단 탭에서 01 박막, 02 물성, 03 가설을 선택합니다. 01의 **가상 실험실**과 02의 **공간 구조**는 각 실험 제목 옆 링크로 열 수 있습니다.
+상단 탭에서 01 박막, 02 물성, 03 가설, 04 가설 2.0을 선택합니다. 01의 **가상 실험실**과 02의 **공간 구조**는 각 실험 제목 옆 링크로 열 수 있습니다.
 
 새 체크아웃에서는 아래 01 기준 전략을 실행하고 02·03 재생 명령으로 보고서를 생성하세요. 02·03 재생에는 Codex 호출이 필요 없습니다.
 

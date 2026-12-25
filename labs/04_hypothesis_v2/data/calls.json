@@ -1,0 +1,2886 @@
+{
+  "cli": "codex-cli 0.180.0",
+  "effort": "medium",
+  "calls": {
+    "0541b0bb5bb7a67adb85205b0f85881f84e181b2f885bda0b019f775e121b80f": {
+      "key": "0541b0bb5bb7a67adb85205b0f85881f84e181b2f885bda0b019f775e121b80f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 짧은 영역에서 관측된 양의 잔차(+0.2544 eV)를 바탕으로 후보 40은 목표에 근접하고 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15522,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 109,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 6.105
+    },
+    "059088a011322b866a6c863b49f8a9131de77c24739d72c4aa27c12edc8f238a": {
+      "key": "059088a011322b866a6c863b49f8a9131de77c24739d72c4aa27c12edc8f238a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "흡착 거리가 긴 영역의 잔차는 두 건 모두 음수(-0.257, -0.128 eV)다. 표본이 적고 음의 보정으로 목표에 가까워지는 대체 후보가 없어 BO의 95번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 23167,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 6.366
+    },
+    "07801cdeca049f4a0f4007250b002eda59d18162e2cf7a061460b7bcfc914dc9": {
+      "key": "07801cdeca049f4a0f4007250b002eda59d18162e2cf7a061460b7bcfc914dc9",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 1인 관측 4건의 잔차는 모두 양수(+0.080~+0.655 eV)였다. 다만 후보 19와 유사한 Rh 사례의 잔차는 +0.080 eV에 그쳐 목표 도달에 필요한 +0.30 eV 보정 근거가 약하므로 후보 50을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22793,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 116,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.004
+    },
+    "08ac730d51f490386e85985b1a5d3e490b2caee8f1a9f55155dfb86b8d9c110c": {
+      "key": "08ac730d51f490386e85985b1a5d3e490b2caee8f1a9f55155dfb86b8d9c110c",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "negative",
+        "hypothesis": "국소 표면 전기음성도가 2.197 이상인 관측 4건 중 이전 후보 7을 포함한 3건에서 잔차가 음수여서 후보 86의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16529,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 104,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 6.767
+    },
+    "09594201919bac4166324d8f00e8dd320a8ee6ca51108a75ed12382ad4348ca0": {
+      "key": "09594201919bac4166324d8f00e8dd320a8ee6ca51108a75ed12382ad4348ca0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "negative",
+        "hypothesis": "표면 전기음성도가 높은 두 사례에서 잔차가 −0.094, −0.111 eV로 일관됐다. 다만 표본이 적고 후보 98도 −0.15 eV 보정 후 목표와 0.086 eV 차이로 개선 폭이 작아 BO 후보 0을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22392,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.412
+    },
+    "0a0993e558d9f395fcc5a1bf8c5c6f9a05cb4f87d1557dc57f9cc4ced2f81cb0": {
+      "key": "0a0993e558d9f395fcc5a1bf8c5c6f9a05cb4f87d1557dc57f9cc4ced2f81cb0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 2 이하인 세 관측의 잔차 중앙값은 +0.303 eV이나 편차가 크다. 54번의 BO 예측은 이미 GNN보다 0.316 eV 높아 추가 보정 근거가 약하다. BO 예측이 목표와 0.0065 eV 차이인 85번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22436,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.781
+    },
+    "0abd2c4e2c50dddfcabc2da02c8f17e2744c04ca66b18844cc2cdd46273fec2f": {
+      "key": "0abd2c4e2c50dddfcabc2da02c8f17e2744c04ca66b18844cc2cdd46273fec2f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "positive",
+        "hypothesis": "국소 표면 전기음성도가 2.2795 이상인 관측 2건에서 잔차가 모두 양수여서 GNN 예측이 목표값에 가까운 후보 98의 잔차와 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15935,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 119,
+        "reasoning_output_tokens": 25
+      },
+      "seconds": 6.524
+    },
+    "0d039594b1620df57b754da70b68039617c2de5d1bc81faa2608ba49222a07d1": {
+      "key": "0d039594b1620df57b754da70b68039617c2de5d1bc81faa2608ba49222a07d1",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "positive",
+        "hypothesis": "국소 표면 전기음성도가 높은 영역의 관측 잔차가 양수이고 단일 접촉 관측 4건도 모두 양수여서, 19번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16557,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 101,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 6.758
+    },
+    "0d12cbc010851b7ab999a4459f37786b8b172e5996b1caab9e9cb6472848754f": {
+      "key": "0d12cbc010851b7ab999a4459f37786b8b172e5996b1caab9e9cb6472848754f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 d전자 수가 1 이상이고 최소 거리가 짧은 관측 2건의 잔차는 +0.073, +0.102 eV였다. 후보 20이 목표에 도달하려면 약 +0.29 eV 보정이 필요해 근거가 부족하므로 목표와 0.052 eV 차이인 BO 후보 86을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22212,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 8.192
+    },
+    "0e5c8a733eaf19a455901ca98bc774fef2646cfb4b798f2d5426f462b0ea1b5d": {
+      "key": "0e5c8a733eaf19a455901ca98bc774fef2646cfb4b798f2d5426f462b0ea1b5d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "slab_Z_low",
+        "sign": "positive",
+        "hypothesis": "평균 원자번호가 낮은 슬래브의 관측 3건 모두 잔차가 양수여서, 60번 후보와 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15549,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 87,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 5.149
+    },
+    "0f2d17205528534970d9f652b837372adbe76255bce6e029a329e0fab3bdc2c3": {
+      "key": "0f2d17205528534970d9f652b837372adbe76255bce6e029a329e0fab3bdc2c3",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 최소 거리가 짧은 Cu 관측 2건의 잔차는 +0.133, +0.216 eV였다. 다만 다른 금속으로 일반화하기 어렵고, 양의 보정은 대체 후보 6번을 목표에서 더 멀어지게 하므로 61번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22044,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.747
+    },
+    "105ec3facf127bc14e8e0c6609362eb65f4123883e48b249163247a466dfcf71": {
+      "key": "105ec3facf127bc14e8e0c6609362eb65f4123883e48b249163247a466dfcf71",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 접촉 수가 3 이상인 영역에서 잔차 3건이 모두 양수였으나 편차가 크다(+0.049~+0.706 eV). 99번은 양의 보정 시 목표에서 더 멀어지므로 BO의 78번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21736,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 16
+      },
+      "seconds": 6.364
+    },
+    "11dfa8d0efb286d03d2b284ff8b4cdeed716e9a221344582e8d46aa12cd02b56": {
+      "key": "11dfa8d0efb286d03d2b284ff8b4cdeed716e9a221344582e8d46aa12cd02b56",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이하이고 접촉 수가 2 이하인 관측 5건에서 이전 가설이 적중한 60번과 56번을 포함해 잔차가 모두 양수여서, 후보 54의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16195,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.343
+    },
+    "121bc572eefed0cdf21d1a5ddf9e513c03a07644c3bbd857322e17ee28fbc763": {
+      "key": "121bc572eefed0cdf21d1a5ddf9e513c03a07644c3bbd857322e17ee28fbc763",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 간격이 큰 관측 5건의 잔차는 모두 음수(−0.113~−0.002 eV)지만 최소 보정폭보다 작다. 보정 후에도 대체 후보가 목표에서 더 멀어 BO의 99번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22366,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.29
+    },
+    "12637c94e08066d0e98eba4fa508ad06db612fc803063e5e73597cfb02daaf6e": {
+      "key": "12637c94e08066d0e98eba4fa508ad06db612fc803063e5e73597cfb02daaf6e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 간격이 큰 세 관측의 잔차는 −0.051~−0.009 eV로 일관되게 음수다. 다만 편향이 최소 보정폭인 0.15 eV보다 작아 교체 근거가 부족하므로 BO의 16번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21621,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 116,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.542
+    },
+    "138b7d4d0821524390c855b10f60f842b53114c88488999a83acdc83ae5b7feb": {
+      "key": "138b7d4d0821524390c855b10f60f842b53114c88488999a83acdc83ae5b7feb",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 짧은 영역에서 S가 최근접인 관측 3건 중 2건의 잔차가 약 −0.5 eV여서 후보 79는 음의 잔차로 목표에 가까워지고 나머지 후보의 잔차 중앙값도 음수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16206,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.908
+    },
+    "16de445f93f10eb77c7dc857b619ddf01b54016fef80c1f528a6f3c1c8e70b7f": {
+      "key": "16de445f93f10eb77c7dc857b619ddf01b54016fef80c1f528a6f3c1c8e70b7f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 짧은 Co 관측에서 잔차가 +0.2261 eV였으므로 유사한 후보 59의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16237,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 26
+      },
+      "seconds": 7.06
+    },
+    "1812a32aae86302cbe00101a4ca626e31ddcf2458700b2337758385b8601cefa": {
+      "key": "1812a32aae86302cbe00101a4ca626e31ddcf2458700b2337758385b8601cefa",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "접촉 원자가 2개이고 흡착 거리가 긴 두 관측 사례에서 잔차가 음수였으므로, 84번 후보와 해당 영역의 나머지 후보 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15444,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 22
+      },
+      "seconds": 5.682
+    },
+    "1b00c29cf95edb60efe8ffc28b151cd6791536362552e991a9dd109b9050586d": {
+      "key": "1b00c29cf95edb60efe8ffc28b151cd6791536362552e991a9dd109b9050586d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자가 주족 원소이고 흡착 거리가 긴 두 관측 사례에서 잔차가 모두 음수였으므로 98번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16185,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 121,
+        "reasoning_output_tokens": 34
+      },
+      "seconds": 5.625
+    },
+    "1c9c90b488d8189e23bc1f7dc216ecfb6586a3bd306da0fdc2b76cf3b2a8d9ed": {
+      "key": "1c9c90b488d8189e23bc1f7dc216ecfb6586a3bd306da0fdc2b76cf3b2a8d9ed",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수와 접촉 수가 모두 2 이하인 네 관측에서 잔차가 모두 양수였고 중앙값은 +0.15 eV였다. 다만 2번이 목표에 근접하려면 BO 평균에서 약 +0.34 eV의 추가 보정이 필요해 근거가 부족하므로 57번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22728,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.641
+    },
+    "1e728cb365b03e2b55ecf19104b4e7f50c6e7401e0048bca34897bd96888f504": {
+      "key": "1e728cb365b03e2b55ecf19104b4e7f50c6e7401e0048bca34897bd96888f504",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1.5 이하이고 접촉 수가 2 이하인 관측 3건 모두 잔차가 양수여서, 56번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15863,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 92,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.189
+    },
+    "1f15d2129097d2868c4663cb6ba0437c547f8c72ac9954987f660ab5b12c42f5": {
+      "key": "1f15d2129097d2868c4663cb6ba0437c547f8c72ac9954987f660ab5b12c42f5",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 긴 관측 3건의 잔차는 +0.033~+0.108 eV다. 10번의 BO 평균에 이미 +0.086 eV가 반영돼 추가 보정 근거가 약하므로 16번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21957,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.537
+    },
+    "2103e6c68faec6496cd0f9d4f1ae6e361d494624923627e6db86cba2117b4443": {
+      "key": "2103e6c68faec6496cd0f9d4f1ae6e361d494624923627e6db86cba2117b4443",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자가 주족 원소이고 접촉 수가 2 이상인 두 관측의 잔차는 +0.102, +0.588 eV로 모두 양수지만 편차가 크다. 39번의 추가 보정 근거가 약해 BO 6번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22407,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.249
+    },
+    "2124974f1e711b9a0ef111499a313e33fcae9be319d816ae391796d825db7f54": {
+      "key": "2124974f1e711b9a0ef111499a313e33fcae9be319d816ae391796d825db7f54",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 1.81 이하인 관측 3건 모두 잔차가 양수여서 후보 60의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16382,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 4.897
+    },
+    "217b03bb1a2e2599452292d3b67fe258b21cb1bab189d3c060695705497e1c5c": {
+      "key": "217b03bb1a2e2599452292d3b67fe258b21cb1bab189d3c060695705497e1c5c",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "positive",
+        "hypothesis": "국소 표면 전기음성도가 높은 두 관측 사례에서 잔차가 모두 양수였으므로, 목표 도달에 +0.296 eV가 필요한 56번 후보와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15190,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 96,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 5.639
+    },
+    "2b24d7fc09a4963a76eea8ef8f80381bcf617373aaade6382a4150315b665b3c": {
+      "key": "2b24d7fc09a4963a76eea8ef8f80381bcf617373aaade6382a4150315b665b3c",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "낮은 d전자 수와 접촉 수 영역에서 관측 3건 모두 양의 잔차를 보였다(평균 +0.312 eV). 후보 54는 +0.30 eV 보정 시 목표 오차가 0.0328 eV로 BO 후보 24의 0.0346 eV보다 작아 교체한다. 다만 표본이 적고 예상 개선 폭은 작다.",
+        "override": true,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22474,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 139,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 6.005
+    },
+    "2d6bb344615ac4319626f909e83bf58c80dd730616648ff08b960e36c2a12abe": {
+      "key": "2d6bb344615ac4319626f909e83bf58c80dd730616648ff08b960e36c2a12abe",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자가 Pd인 관측에서 잔차가 +0.1013 eV였으므로, 목표에 가까운 62번 후보와 고 d전자 영역의 나머지 후보 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15187,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 91,
+        "reasoning_output_tokens": 10
+      },
+      "seconds": 5.376
+    },
+    "2ec68e0947168c321af01555e508416b534b161c7a56b7d23cea0ee7e6ed834e": {
+      "key": "2ec68e0947168c321af01555e508416b534b161c7a56b7d23cea0ee7e6ed834e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 접촉수가 3인 두 관측에서 잔차가 +0.170, +0.988 eV였으나 편차가 크다. 같은 조건의 65번은 BO 예측이 목표와 0.0323 eV 차이로 허용 범위 안이므로 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21711,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.448
+    },
+    "2f2b9da146452bfc2ffef42e38852220bcf31036a641ab845e54ad5e3cc5443f": {
+      "key": "2f2b9da146452bfc2ffef42e38852220bcf31036a641ab845e54ad5e3cc5443f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 간격이 2.1136 Å 이상인 관측 5건 모두 잔차가 음수여서 목표에 가까워질 수 있는 41번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16248,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 24
+      },
+      "seconds": 5.932
+    },
+    "3299d07ea0baaaa0a86cb3c63a251965d866235caaf7051a61118f9dad7ff022": {
+      "key": "3299d07ea0baaaa0a86cb3c63a251965d866235caaf7051a61118f9dad7ff022",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 긴 영역에서 관측 3건 중 2건의 잔차가 양수여서, 목표값에 접근할 수 있는 80번 후보와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15161,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 19
+      },
+      "seconds": 5.907
+    },
+    "33b136ef5729d14bd81a0ba93373b54f002bcb4d96080d65a48a88eda540aa21": {
+      "key": "33b136ef5729d14bd81a0ba93373b54f002bcb4d96080d65a48a88eda540aa21",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "slab_Z_high",
+        "sign": "positive",
+        "hypothesis": "슬랩 평균 원자번호가 높은 관측 3건 모두 잔차가 양수였고 두 건은 +1 eV를 넘어, 후보 80의 목표 접근 가능성과 함께 후보 잔차 및 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16423,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 125,
+        "reasoning_output_tokens": 34
+      },
+      "seconds": 6.457
+    },
+    "345cfb115fba398f3d6522a3d69fbdf2e3ab4fc64f271b34764f81bb76cb1edb": {
+      "key": "345cfb115fba398f3d6522a3d69fbdf2e3ab4fc64f271b34764f81bb76cb1edb",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수와 접촉 수가 모두 2 이하인 네 관측에서 잔차는 모두 양수였고 중앙값은 +0.15 eV였다. 다만 2번은 목표 도달에 BO 평균 대비 +0.34 eV가 필요해 추가 보정 근거가 부족하므로 35번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 23043,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.345
+    },
+    "345d33117460eeea0f9b47cd5246d5bde620c54a6ffaacf9679723180bace68b": {
+      "key": "345d33117460eeea0f9b47cd5246d5bde620c54a6ffaacf9679723180bace68b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 수 3 이상인 두 관측의 잔차는 −0.0132, −0.0084 eV로 음수지만 미미하다. 추가 보정 근거가 약하고 후보 27의 BO 평균이 목표와 0.0075 eV 차이여서 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22966,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 98,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.512
+    },
+    "349780df9b969c142f6ec5626a301afeeb33d5230167ad5a3fb18585e8c87a80": {
+      "key": "349780df9b969c142f6ec5626a301afeeb33d5230167ad5a3fb18585e8c87a80",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 원자가 3개 이상인 관측 4건 중 3건에서 잔차가 음수였으므로 목표에 가까운 92번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16411,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.704
+    },
+    "34a8b0be65fefc6ea4364462382440475abecea4953599f2503e5bfd5d68182a": {
+      "key": "34a8b0be65fefc6ea4364462382440475abecea4953599f2503e5bfd5d68182a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 간격이 큰 네 관측의 잔차는 모두 음수(−0.051~−0.002 eV)지만 최소 보정폭보다 작다. 교체 근거가 부족해 목표와 BO 평균의 차이가 0.0499 eV인 62번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22016,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.004
+    },
+    "38ddd77e4b4bf05c3ebd8fa3b5b3a5c2d79a9cef69e050c92c7a8de5f7960ae0": {
+      "key": "38ddd77e4b4bf05c3ebd8fa3b5b3a5c2d79a9cef69e050c92c7a8de5f7960ae0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이하이고 최소 거리가 2.046 Å 이하인 관측 2건 모두 잔차가 양수여서 후보 82의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16243,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 90,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.26
+    },
+    "395e832c1a7acb1f21a936b13bb7fad850b8dc5594e07683716b077686b1dcbf": {
+      "key": "395e832c1a7acb1f21a936b13bb7fad850b8dc5594e07683716b077686b1dcbf",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d 전자 수가 0인 두 관측에서 잔차가 +0.170, +0.988 eV로 양수였으나 편차가 크다. 추가 보정의 근거가 약하고 60번의 BO 예측이 목표와 0.0079 eV 차이여서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21324,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.358
+    },
+    "3c9d475d201acccafc00b94a531e6b659adce5df82e2f25e0bafcff023012eb3": {
+      "key": "3c9d475d201acccafc00b94a531e6b659adce5df82e2f25e0bafcff023012eb3",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "slab_Z_high",
+        "sign": "negative",
+        "hypothesis": "슬랩 평균 원자번호가 높은 영역에서 5건 중 4건의 잔차가 음수였다. 다만 평균 잔차가 −0.068 eV로 작고, 36번은 −0.15 eV 보정 후에도 목표에서 0.227 eV 떨어져 있어 31번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22020,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 7.173
+    },
+    "47f256ac306875a6a887c3b100cc1ad3b05734557287c61993d56384d14162b8": {
+      "key": "47f256ac306875a6a887c3b100cc1ad3b05734557287c61993d56384d14162b8",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 간격이 짧은 두 관측에서 잔차가 모두 양수여서, 목표에 가까운 62번 후보와 영역 내 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15183,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 88,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.426
+    },
+    "4d728f21ccc862f1acab1d69e3dfcf92c5f2746087f9f3e66d44f98948d0f53e": {
+      "key": "4d728f21ccc862f1acab1d69e3dfcf92c5f2746087f9f3e66d44f98948d0f53e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 원자가 3개 이상인 관측 세 건에서 모두 잔차가 음수였으므로 목표에 가까운 27번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15850,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 78,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.068
+    },
+    "4da88c95c1d783c7029f66a723a8f60bff7128cf3e502826daffc4aaca5e41b3": {
+      "key": "4da88c95c1d783c7029f66a723a8f60bff7128cf3e502826daffc4aaca5e41b3",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 긴 영역에서 이전 80번을 포함한 관측 4건 중 3건의 잔차가 양수여서, 목표값에 접근할 수 있는 97번의 잔차와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15525,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.66
+    },
+    "4ee49793413938c919a00f3f081dce679530a7ffbc63ae389632d6fa2ca3012b": {
+      "key": "4ee49793413938c919a00f3f081dce679530a7ffbc63ae389632d6fa2ca3012b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 2.1 이상이고 흡착 거리가 1.9323 Å 이하인 관측 5건의 잔차가 모두 양수였으므로, 목표 도달에 +0.5001 eV가 필요한 26번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16258,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 146,
+        "reasoning_output_tokens": 31
+      },
+      "seconds": 6.841
+    },
+    "4f25e7d512908f02395937907e4b68ab013a7ac43923e41e46dce0354cb65059": {
+      "key": "4f25e7d512908f02395937907e4b68ab013a7ac43923e41e46dce0354cb65059",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 긴 영역에서 접촉 수가 3인 두 관측의 잔차는 −0.518, −0.674 eV였다. 기하 및 국소 전자 환경이 유사한 48번은 추가 보정 시 −0.450 eV로 목표 허용 범위에 들어와 16번을 교체한다.",
+        "override": true,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21900,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 147,
+        "reasoning_output_tokens": 35
+      },
+      "seconds": 6.846
+    },
+    "50d6e4e7cdc4c548d5d7a5b59d10ce55c3bce634758cfe5652b669f730ecbbb4": {
+      "key": "50d6e4e7cdc4c548d5d7a5b59d10ce55c3bce634758cfe5652b669f730ecbbb4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 접촉 수가 3 이하인 영역에서 전이금속을 포함한 관측 4건의 잔차가 모두 음수여서 후보 82의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16214,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 119,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 6.23
+    },
+    "531e993e55769227137a83d21d325a9464a2f5e3c410c761598fef6a5d95880a": {
+      "key": "531e993e55769227137a83d21d325a9464a2f5e3c410c761598fef6a5d95880a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 최소 간격이 1.9684 Å 이상인 관측 4건 모두 잔차가 작은 음수여서, 14번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15869,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 104,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 5.548
+    },
+    "54b6ddbc6eaf19b9b40f5d03a9e2510b0c1ebfd8f5c774d5749ebe5d29534f0b": {
+      "key": "54b6ddbc6eaf19b9b40f5d03a9e2510b0c1ebfd8f5c774d5749ebe5d29534f0b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 거리가 짧은 두 관측에서 잔차가 +0.170, +0.229 eV였다. 표본은 적지만 94번은 +0.15 eV 보정 시 목표와 0.0243 eV 차이로, 대체 후보보다 유리해 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22475,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 115,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.367
+    },
+    "55a69dbadf16dbe766f6af962a262179d3cd3b830b347a0cd2e590b161f3c599": {
+      "key": "55a69dbadf16dbe766f6af962a262179d3cd3b830b347a0cd2e590b161f3c599",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮은 영역에서 잔차가 모두 양수였지만 두 관측값의 편차가 크다(+0.020, +3.064 eV). 96번은 추가 보정 시 목표에 근접하지만 근거가 부족해 BO 예측값이 -0.4345 eV인 50번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21354,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.326
+    },
+    "55d4edbcbe88aff2c831d34f95557d6527f4d68295f818326c0756340dd3c05a": {
+      "key": "55d4edbcbe88aff2c831d34f95557d6527f4d68295f818326c0756340dd3c05a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 2 이상이고 흡착 거리가 짧은 관측 2건 모두 잔차가 음수여서 후보 97과 나머지 후보의 잔차 중앙값도 음수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15449,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 5.569
+    },
+    "56fa47d3c2beefca184bdd48eb25c4848d0eab495feed48dbd2fbd379171c290": {
+      "key": "56fa47d3c2beefca184bdd48eb25c4848d0eab495feed48dbd2fbd379171c290",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 흡착 거리가 짧은 관측 사례에서 잔차가 +0.170 eV였으므로 후보 94는 목표에 근접하고 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15182,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 6.336
+    },
+    "594298a73f536711361f7338d1b40541b3fa45fb17ecbc0753b007ba9dd890d3": {
+      "key": "594298a73f536711361f7338d1b40541b3fa45fb17ecbc0753b007ba9dd890d3",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수와 접촉 수가 모두 2 이하인 네 관측에서 잔차가 +0.04~+0.36 eV로 일관됐다. 다만 편차가 크고 27번의 BO 예측값이 목표와 0.01 eV 차이여서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22393,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 8.283
+    },
+    "5c85e326d70aa3ec89aab166418c7e93299b5baa72cb9afeb3d01c0a327ae16b": {
+      "key": "5c85e326d70aa3ec89aab166418c7e93299b5baa72cb9afeb3d01c0a327ae16b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 2.017 Å 이상인 Zr·Pd 관측 2건의 잔차는 −0.109, −0.065 eV였다. 다만 표본이 적고 같은 영역의 23번은 GNN 예측이 목표와 0.0071 eV 차이여서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21672,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.996
+    },
+    "5cc578fe6f216f04ff67e26547aa13f529d20be4551fa467a4298e662cf58b24": {
+      "key": "5cc578fe6f216f04ff67e26547aa13f529d20be4551fa467a4298e662cf58b24",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "positive",
+        "hypothesis": "짧은 흡착 거리에서 잔차 4건 중 3건이 양수이며 중앙값은 +0.163 eV다. 다만 편차가 크고 32번도 같은 영역에 속해 교체 근거가 부족하므로 BO 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22814,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.933
+    },
+    "5e58d5d91d9c4000a714f3e5b3f31cf31bba9ed1031e7aa7931aee8429195b53": {
+      "key": "5e58d5d91d9c4000a714f3e5b3f31cf31bba9ed1031e7aa7931aee8429195b53",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 접촉 수가 2 이하인 두 관측에서 잔차가 모두 음수(−0.218, −0.143 eV)였다. 다만 표본이 적고 해당 영역의 대안보다 후보 12의 BO 평균이 목표에 가까워 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22311,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.381
+    },
+    "614e6e54baf97b013dd86e932ed859a0fabb0d27de6e82ce01bcc008bf3f3069": {
+      "key": "614e6e54baf97b013dd86e932ed859a0fabb0d27de6e82ce01bcc008bf3f3069",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 거리가 짧은 영역에서 잔차 3건 중 2건이 양수이며 중앙값은 +0.266 eV였다. 다만 편차가 크고 후보 20도 같은 영역에 속해 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21928,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 15
+      },
+      "seconds": 7.856
+    },
+    "67536a31c9ca13c7c04a9a16a49cc225a70dc677f8d4514a42dc36adcd70f67b": {
+      "key": "67536a31c9ca13c7c04a9a16a49cc225a70dc677f8d4514a42dc36adcd70f67b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 긴 관측 3건의 잔차는 +0.033~+0.108 eV다. 10번의 BO 평균에 이미 +0.084 eV가 반영돼 추가 보정 근거가 약하므로 목표와 0.030 eV 차이인 57번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21562,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.409
+    },
+    "690f7d8d4e4790f4d3538f9502c7b8a27983917114456d6b534d5ab85faadbe5": {
+      "key": "690f7d8d4e4790f4d3538f9502c7b8a27983917114456d6b534d5ab85faadbe5",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최소 흡착 거리가 1.8999 Å 이하인 관측 2건 모두 잔차가 음수이고 중앙값이 −0.2614 eV여서, 목표값에 근접할 수 있는 73번 후보의 잔차와 나머지 후보의 잔차 중앙값 모두 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16222,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 16
+      },
+      "seconds": 5.781
+    },
+    "6949831906c9ab911e0327f404c57cbc971f6400f228c3fcc37a932ebfc7cf8b": {
+      "key": "6949831906c9ab911e0327f404c57cbc971f6400f228c3fcc37a932ebfc7cf8b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 전기음성도가 높고 최소 거리가 짧은 관측 3건 모두 양의 잔차(+0.028~+0.547 eV)를 보였다. 편차가 크고 후보 62의 BO 평균에 이미 +0.132 eV가 반영돼 추가 보정의 근거가 약하므로 BO 후보 12를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 23010,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 128,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 5.736
+    },
+    "6c4d9fdfbd4ef4799b37e3879f6bbb81690daf9aadca915a8ce79603a91ffc2b": {
+      "key": "6c4d9fdfbd4ef4799b37e3879f6bbb81690daf9aadca915a8ce79603a91ffc2b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "slab_Z_low",
+        "sign": "negative",
+        "hypothesis": "슬랩 평균 원자번호가 낮은 관측 2건 모두 잔차가 음수였으므로 후보 84의 잔차와 영역 내 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15742,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 77,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 4.873
+    },
+    "6db28b7c00da5e042907fb5b3e64c738e28f1bc44bd980228254b59cca1ce879": {
+      "key": "6db28b7c00da5e042907fb5b3e64c738e28f1bc44bd980228254b59cca1ce879",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 최소 거리가 2.0091 Å 이하인 관측 3건 중 2건에서 잔차가 양수여서 후보 82의 잔차와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16202,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 6.428
+    },
+    "719fd07589f377face86a009e3f1c95b3884031fe53768f9cb8c5272e2d11cf2": {
+      "key": "719fd07589f377face86a009e3f1c95b3884031fe53768f9cb8c5272e2d11cf2",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 3 이상인 관측 3건 중 2건에서 잔차가 양수였고 Ti 최근접 사례도 양수여서, 후보 63의 잔차와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15452,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 5.574
+    },
+    "759b9ad39966fb2a18a89a39994532b7a7a9763f7f0e88d6c69e2ff6cb94626d": {
+      "key": "759b9ad39966fb2a18a89a39994532b7a7a9763f7f0e88d6c69e2ff6cb94626d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 2.1509 Å 이상인 관측 두 건 모두 작은 음의 잔차를 보여 목표에 가까운 43번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16119,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 91,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 5.317
+    },
+    "75d1f91419bd3f88182a1960d760836b85791630368b5646bf3563c85d798f5d": {
+      "key": "75d1f91419bd3f88182a1960d760836b85791630368b5646bf3563c85d798f5d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최소 거리 1.9444 Å 이하의 잔차는 3건 중 2건이 양수지만 편차가 크고 부호도 혼재한다. 추가 보정의 근거가 약해 BO 예측값이 목표와 0.0335 eV 차이인 66번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22031,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 103,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.662
+    },
+    "79db6bdb59382a54580ee77dc67bd8f67ac945f5920c10449ae41c88c1e6dde4": {
+      "key": "79db6bdb59382a54580ee77dc67bd8f67ac945f5920c10449ae41c88c1e6dde4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 낮은 Ti·Zr에서 잔차가 각각 −0.069, −0.059 eV로 일관되지만, 표본이 적고 보정 폭도 작다. 외부 후보의 개선 근거가 부족해 목표와 0.0785 eV 차이인 BO 후보 20을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21283,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 112,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.893
+    },
+    "7a902d07adfac69ea9239ab0d662f695dc1a92efa944f446ede61028681c24de": {
+      "key": "7a902d07adfac69ea9239ab0d662f695dc1a92efa944f446ede61028681c24de",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 전기음성도가 높고 최소 거리가 짧은 관측 2건의 잔차는 +0.102, +0.547 eV였다. 양의 편향 가능성은 있으나 편차가 크고 후보 34의 BO 평균에 이미 +0.518 eV가 반영돼 추가 보정 근거가 부족하므로 후보 20을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22683,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 139,
+        "reasoning_output_tokens": 15
+      },
+      "seconds": 8.301
+    },
+    "7c3757d0904492887a66d85dd95acfacbdd6452e3b201c918999ad5a06768f27": {
+      "key": "7c3757d0904492887a66d85dd95acfacbdd6452e3b201c918999ad5a06768f27",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 흡착 거리가 긴 영역에서 관측 2건 모두 잔차가 음수여서, 목표값에 접근할 수 있는 20번 후보의 잔차와 나머지 후보의 잔차 중앙값 모두 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15906,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 119,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 6.067
+    },
+    "7d4dcb6d4ba729de2b4de5a5d23817bb758321d841ee4c7b0357821deaa235d4": {
+      "key": "7d4dcb6d4ba729de2b4de5a5d23817bb758321d841ee4c7b0357821deaa235d4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_low",
+        "sign": "negative",
+        "hypothesis": "표면 전기음성도가 낮은 관측 4건 중 3건에서 잔차가 음수였으며, 후보 98의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16131,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 105,
+        "reasoning_output_tokens": 25
+      },
+      "seconds": 5.667
+    },
+    "7eca83eea5da47e03571c4687df39fe5eb37213bb4fda2fe4d475dd0da735903": {
+      "key": "7eca83eea5da47e03571c4687df39fe5eb37213bb4fda2fe4d475dd0da735903",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 1인 관측 4건의 잔차는 모두 양수(+0.080~+0.655 eV)였다. 다만 후보 19와 유사한 Rh 사례는 +0.080 eV에 그쳐 +0.30 eV 보정 근거가 약하므로 BO 후보 24를 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 23168,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.616
+    },
+    "7f75f4cc6377ebc1feb8ff60bd06cf838c8d4ec1785a6231172ad31364e2c990": {
+      "key": "7f75f4cc6377ebc1feb8ff60bd06cf838c8d4ec1785a6231172ad31364e2c990",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "낮은 d전자 수와 적은 접촉 수 영역에서 관측 5건 모두 양의 잔차를 보였다(평균 +0.272 eV). 후보 5도 이 영역에 속하며 BO에 이미 +0.122 eV가 반영됐다. 추가 보정으로 더 유리한 외부 후보가 뚜렷하지 않아 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 23118,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 144,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 6.117
+    },
+    "8011f4cf4ded24b1f6a06527b548f8ee298f4f6fc0c7389ea2c3638f908c9370": {
+      "key": "8011f4cf4ded24b1f6a06527b548f8ee298f4f6fc0c7389ea2c3638f908c9370",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최소 간격이 짧은 두 관측의 잔차는 모두 음수(-0.423, -0.100 eV)지만 표본이 적고 편차가 크다. BO 예측값이 목표와 0.0062 eV 차이인 id 39를 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21988,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 99,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.804
+    },
+    "80c34f6c37f416f2204cab5f014ed46c42e82818ad6e0244f163edb314bbd7f6": {
+      "key": "80c34f6c37f416f2204cab5f014ed46c42e82818ad6e0244f163edb314bbd7f6",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 적고 접촉 수가 2 이하인 관측 3건에서 잔차가 모두 양수(+0.143~+0.332 eV)였다. 후보 56은 소폭 보정 시 -0.5149 eV로 목표에 근접해 후보 50을 대체한다.",
+        "override": true,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22432,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.404
+    },
+    "8101502bdce144a953735e5486d47dfa479b4db56417f49ee9481b7b280292b0": {
+      "key": "8101502bdce144a953735e5486d47dfa479b4db56417f49ee9481b7b280292b0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자가 주족 원소이고 간격이 짧은 영역에서 잔차 4건이 모두 양수였다(+0.049~+0.706 eV). 다만 +0.30 eV 보정 후에도 63번은 목표에서 0.513 eV 벗어나므로 예측 오차가 0.192 eV인 BO 후보 68번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22108,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 125,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.319
+    },
+    "83731d41cbf3d1c140081b8516ebaf6d6faa8aa062eda31074eb1a5db1759943": {
+      "key": "83731d41cbf3d1c140081b8516ebaf6d6faa8aa062eda31074eb1a5db1759943",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 2.1 이상이고 접촉 원자가 3개 이상인 관측 3건에서 잔차가 모두 양수였으며, 목표 도달에 +0.0131 eV가 필요한 99번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15916,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.322
+    },
+    "85cca7f0104c7ed0adffe569281543cf6f45a52e46beaf4310fcf577b069494a": {
+      "key": "85cca7f0104c7ed0adffe569281543cf6f45a52e46beaf4310fcf577b069494a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 2.19 이하이고 흡착 거리가 1.9146 Å 이하인 관측 3건 모두 잔차가 양수여서 목표에 가까운 후보 48의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15600,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 15
+      },
+      "seconds": 7.715
+    },
+    "86916ab94fda9b1c062c4a9ce41f14c9e3153222ff0a30a17f62f320ba87adaa": {
+      "key": "86916ab94fda9b1c062c4a9ce41f14c9e3153222ff0a30a17f62f320ba87adaa",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__contacts_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 1.9 이하이고 접촉 원자가 2개 이상인 관측 5건 중 3건에서 잔차가 양수여서 후보 95의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15862,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 115,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 6.291
+    },
+    "88b1d8176bf920be7cf1945d4d3b181826a5258addd19ce265f3f8483c8442b7": {
+      "key": "88b1d8176bf920be7cf1945d4d3b181826a5258addd19ce265f3f8483c8442b7",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최소 거리가 긴 관측 3건 모두 양의 잔차를 보였지만, 2건은 +0.1 eV 수준이고 편차가 크다. 보정 후에도 대체 후보의 우위가 불분명해 목표와 0.0325 eV 차이인 BO 후보 79를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21900,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.775
+    },
+    "8aa0874d51e15f49c38ff11e94595f82635a4a2d72e52b438a2881d255711136": {
+      "key": "8aa0874d51e15f49c38ff11e94595f82635a4a2d72e52b438a2881d255711136",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이하이고 접촉 원자가 2개 이상인 관측 5건 모두 잔차가 양수여서 후보 13의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16587,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 88,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.326
+    },
+    "8eb9a82e7e1e54e257e9463daaa0d6d08f2f837b3e8ecc176085c1609ea9c8fa": {
+      "key": "8eb9a82e7e1e54e257e9463daaa0d6d08f2f837b3e8ecc176085c1609ea9c8fa",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 1.91 이하이고 접촉 수가 2 이하인 관측 3건 중 2건의 잔차가 양수여서, 28번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16184,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 119,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 5.932
+    },
+    "8ff90b108e90c9ca44d6e7698ee26378d3dd4339a6bc7a4f08317600e1f1c34a": {
+      "key": "8ff90b108e90c9ca44d6e7698ee26378d3dd4339a6bc7a4f08317600e1f1c34a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 긴 관측 3건의 잔차는 모두 +0.033~+0.108 eV다. 10번의 BO 평균에 이미 +0.078 eV가 반영돼 추가 보정 근거가 약하므로 77번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22299,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.805
+    },
+    "914e93246789c766a06c69303fe410512d0df99d9623cacaebe57c01e529bbc2": {
+      "key": "914e93246789c766a06c69303fe410512d0df99d9623cacaebe57c01e529bbc2",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최소 간격이 짧은 두 관측에서 잔차가 모두 음수(-0.423, -0.100 eV)였으나 편차가 크고 표본이 적다. 보정의 신뢰도가 낮아 BO 2순위(id 7)를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21266,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 97,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.865
+    },
+    "925011563ea133382b6aebf5739368e2f8e8d8bfe51ae4263de1f85db4d4855e": {
+      "key": "925011563ea133382b6aebf5739368e2f8e8d8bfe51ae4263de1f85db4d4855e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high",
+        "sign": "negative",
+        "hypothesis": "전이금속이 포함된 표면의 관측 3건에서 잔차가 모두 음수여서 최근접 원자의 d전자 수가 높은 영역에서도 후보 48과 나머지 후보의 중앙 잔차가 모두 음수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15239,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 83,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.207
+    },
+    "929509afc61f4bbec673db24432a2dbb2b06a227dd5de0f3f123b3338506eab6": {
+      "key": "929509afc61f4bbec673db24432a2dbb2b06a227dd5de0f3f123b3338506eab6",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "낮은 d전자 수와 접촉 수 영역에서 관측 3건 모두 양의 잔차를 보였다(평균 +0.31 eV). 다만 보정 후 후보 54의 목표 오차는 0.037 eV로 BO 후보 43의 0.008 eV보다 커서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22135,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.687
+    },
+    "9314db1e55c8260aa64cd1132ec7a8a61600dd2af8a13e1d1ded7a250f77774b": {
+      "key": "9314db1e55c8260aa64cd1132ec7a8a61600dd2af8a13e1d1ded7a250f77774b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최단 거리가 1.8326 Å 이하인 관측 3건 중 2건에서 큰 양의 잔차(+0.547, +1.297 eV)가 나타났다. 표본은 적지만 후보 62는 +0.30 eV 보정 시 −0.4939 eV로 목표 허용 범위에 들어가므로 후보 15를 대체한다.",
+        "override": true,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22314,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.305
+    },
+    "94d09fdd72d0e3c3fe8f6bcf6c220ad0b007b56e583cde5ec7a2f79e806ce4c1": {
+      "key": "94d09fdd72d0e3c3fe8f6bcf6c220ad0b007b56e583cde5ec7a2f79e806ce4c1",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "positive",
+        "hypothesis": "국소 표면 전기음성도가 높은 영역에서 관측 5건 중 3건의 잔차가 양수이고 Se 단일 접촉 사례는 +0.7237 eV여서 후보 53은 목표에 근접하며 해당 후보의 잔차와 나머지 후보의 잔차 중앙값 모두 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16631,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 145,
+        "reasoning_output_tokens": 39
+      },
+      "seconds": 6.552
+    },
+    "971fcc3f52d961e70b477cfbaa368995a5dbba622b5b08052fb95d8128d6d266": {
+      "key": "971fcc3f52d961e70b477cfbaa368995a5dbba622b5b08052fb95d8128d6d266",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이하이고 최소 거리가 2.0151 Å 이하인 관측 사례 두 건의 잔차가 모두 양수여서, 후보 60과 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15552,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 16
+      },
+      "seconds": 5.747
+    },
+    "972f9e11d9310824c53d4b30c548bc7283b67d53431186b7c333fb7b5e3757e1": {
+      "key": "972f9e11d9310824c53d4b30c548bc7283b67d53431186b7c333fb7b5e3757e1",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_low",
+        "sign": "negative",
+        "hypothesis": "국소 표면 전기음성도가 1.62 이하인 두 관측값의 잔차가 모두 음수여서 후보 0의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15554,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.422
+    },
+    "9a85cb2c208b25f75195347321571c4a6ee8c61abf165707c23aef194a5810bf": {
+      "key": "9a85cb2c208b25f75195347321571c4a6ee8c61abf165707c23aef194a5810bf",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "slab_Z_high",
+        "sign": "positive",
+        "hypothesis": "슬랩 평균 원자번호가 41.5003 이상이고 접촉 수가 2인 두 관측에서 잔차가 모두 양수여서 후보 80의 잔차와 해당 영역의 나머지 후보 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15881,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 132,
+        "reasoning_output_tokens": 43
+      },
+      "seconds": 6.149
+    },
+    "9ac25195645662f4a5ecff5cec67cb3939b9fbde667243886f278d67129d478e": {
+      "key": "9ac25195645662f4a5ecff5cec67cb3939b9fbde667243886f278d67129d478e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "흡착 거리가 긴 영역의 잔차는 두 건 모두 음수(-0.257, -0.128 eV)다. 다만 표본이 적고 음의 보정 시 95번은 목표에서 더 멀어지므로 BO의 51번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22475,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.864
+    },
+    "9c31f06ba872aab793894819ee61520d2ec078e4e472af09b31176366d07b0af": {
+      "key": "9c31f06ba872aab793894819ee61520d2ec078e4e472af09b31176366d07b0af",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 원자가 3개 이상인 관측 두 건 모두 잔차가 음수였으므로 목표에 가까운 97번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15496,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 77,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.738
+    },
+    "9cd03a77f9aaca63d434b4bba643f7250d0082575f580724a8cd4ce4bef7e7e0": {
+      "key": "9cd03a77f9aaca63d434b4bba643f7250d0082575f580724a8cd4ce4bef7e7e0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 흡착 거리가 짧은 관측 2건에서 잔차가 모두 양수였으며, 목표 도달에 +0.2126 eV가 필요한 78번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15557,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 103,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 8.712
+    },
+    "9ea86804c8f93073615f1384bf58aca8c7c98be4a4435c62c596ecdf0ed80c70": {
+      "key": "9ea86804c8f93073615f1384bf58aca8c7c98be4a4435c62c596ecdf0ed80c70",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 원자가 1개인 두 관측에서 잔차가 모두 양수(+0.102, +0.347 eV)였다. 다만 표본이 적고 후보 20의 보정 후 목표 근접성이 후보 14보다 뚜렷하게 우수하지 않아 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21940,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.2
+    },
+    "a1364862c4e5d8bc7434b72bbef8c7d3b3a4d68d773b85f5f37325a42c79d40b": {
+      "key": "a1364862c4e5d8bc7434b72bbef8c7d3b3a4d68d773b85f5f37325a42c79d40b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 최소 거리가 2.0377 Å 이상인 영역에서 Sb의 양의 잔차를 근거로 후보 25의 잔차와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15197,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 89,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.243
+    },
+    "a327e8777b8e4c4887263186b3673a91fccc751edfc84c57bc4886cf55887cc2": {
+      "key": "a327e8777b8e4c4887263186b3673a91fccc751edfc84c57bc4886cf55887cc2",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_low",
+        "sign": "positive",
+        "hypothesis": "표면 전기음성도가 낮은 두 관측의 평균 잔차는 +0.176 eV지만 부호가 엇갈린다. 보정 근거가 약하고 98번의 GNN 예측값이 목표와 0.0096 eV 차이여서 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21655,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 13
+      },
+      "seconds": 7.076
+    },
+    "a8168d624fcf34df496643c658a5079efa823b54aa40cfc4004fbd54091b2296": {
+      "key": "a8168d624fcf34df496643c658a5079efa823b54aa40cfc4004fbd54091b2296",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 2.0104 Å 이상인 관측 3건 중 지난 후보 97을 포함한 2건에서 잔차가 음수여서 목표에 가까운 후보 23의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15545,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 5.82
+    },
+    "a9cb5bf0e0a7318ee9ebb0d0ff51cbdf47b15bb20d695d47b96617eb8fd5f128": {
+      "key": "a9cb5bf0e0a7318ee9ebb0d0ff51cbdf47b15bb20d695d47b96617eb8fd5f128",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 거리가 짧은 두 관측에서 잔차가 +0.170, +0.229 eV였다. 다만 21번은 BO 평균에 이미 +0.281 eV가 반영돼 추가 보정 근거가 약하므로 82번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22076,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.347
+    },
+    "aab9a742f4bc8531dbc74eab106cca87691e1ff56c68030409ae51473709a02e": {
+      "key": "aab9a742f4bc8531dbc74eab106cca87691e1ff56c68030409ae51473709a02e",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최소 거리가 1.9447 Å 이하인 두 관측의 잔차는 모두 양수(+0.254, +3.584 eV)지만 편차가 크다. 추가 보정의 신뢰도가 낮고 40번의 BO 예측값이 목표와 0.0074 eV 차이여서 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21695,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 8.574
+    },
+    "b0f2d17b94f092938dc332ffdea262085f4dd0c47b62520eff997362c4604bf7": {
+      "key": "b0f2d17b94f092938dc332ffdea262085f4dd0c47b62520eff997362c4604bf7",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d 전자 수가 0이고 간격이 큰 두 관측의 잔차는 −0.051, −0.009 eV로 약한 음의 경향을 보인다. 표본이 적고 편향도 작아 목표와 BO 평균의 차이가 0.052 eV인 77번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21274,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.72
+    },
+    "b31762b9ca0580a2918d3aeee4565d27c286035e9b59c4554284f5528bbc77e4": {
+      "key": "b31762b9ca0580a2918d3aeee4565d27c286035e9b59c4554284f5528bbc77e4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__contacts_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수와 접촉 원자 수가 모두 2 이상인 관측 2건에서 잔차가 모두 음수여서 후보 7의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16200,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 110,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 7.026
+    },
+    "b366a3fdc50b44fe8849db8ea4529aeb04cbf38c63e9a1c6ff762834d39f11e1": {
+      "key": "b366a3fdc50b44fe8849db8ea4529aeb04cbf38c63e9a1c6ff762834d39f11e1",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자가 S인 두 관측의 잔차는 +0.795, −0.497 eV로 평균은 양수지만 편차가 크다. 33번의 양의 보정을 뒷받침할 일관된 근거가 부족해 BO의 85번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22373,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 6.264
+    },
+    "b37333959d0989515932f772acb3826cec5b640fb17a3dd008cbfef4b8ebea82": {
+      "key": "b37333959d0989515932f772acb3826cec5b640fb17a3dd008cbfef4b8ebea82",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 수 3 이상인 두 관측의 잔차는 −0.013, −0.008 eV로 음수지만 미미하다. Se 최근접 관측도 잔차 부호가 엇갈려 추가 보정 근거가 약하므로 BO 후보 26을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21968,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 98,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.648
+    },
+    "b8425d2a003c205d3e6add627eaf9e849718ab3a32331dd878b8846c2aea72f8": {
+      "key": "b8425d2a003c205d3e6add627eaf9e849718ab3a32331dd878b8846c2aea72f8",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__contacts_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자가 전이금속이고 접촉 수가 2 이하인 관측 4건의 잔차는 모두 음수이나 편차가 크다. 추가 보정으로 더 나은 후보를 확보할 근거가 부족해 BO의 54번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22154,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 97,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.628
+    },
+    "b90c48fd413fa25461eb8227a8ce229457030a58bf99980f4dd0619e16e16728": {
+      "key": "b90c48fd413fa25461eb8227a8ce229457030a58bf99980f4dd0619e16e16728",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 최소 거리가 긴 두 관측에서 잔차가 +0.044~+0.108 eV였으므로, 목표에 가까운 44번 후보의 잔차와 영역 내 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15481,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 13
+      },
+      "seconds": 6.014
+    },
+    "bb983e5bf44341c9a3a68726972b5c82edd22c9cd5112a29576c38d7a66f86d4": {
+      "key": "bb983e5bf44341c9a3a68726972b5c82edd22c9cd5112a29576c38d7a66f86d4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_low",
+        "sign": "positive",
+        "hypothesis": "표면 전기음성도가 낮은 관측 3건의 잔차가 모두 양수(+0.017~+0.332 eV)였다. 소폭 추가 보정 시 후보 60은 -0.516 eV로 목표에 근접해 후보 85를 대체한다.",
+        "override": true,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22126,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 114,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 5.856
+    },
+    "bbe41d511c9a6cf0acc37d24dca9648e62469b82f41803bab7b5d6bf06969c22": {
+      "key": "bbe41d511c9a6cf0acc37d24dca9648e62469b82f41803bab7b5d6bf06969c22",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 짧은 영역에서 잔차는 +0.601, +0.261, −0.231 eV였다. 65번은 +0.30 eV 보정 시 목표에 근접하지만 잔차 부호가 일관되지 않아 57번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22352,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.816
+    },
+    "bd0055508a30af566b2ff02593ac087d6d6e5a944ae0b8d5c66f3bc7e4fe292b": {
+      "key": "bd0055508a30af566b2ff02593ac087d6d6e5a944ae0b8d5c66f3bc7e4fe292b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 간격이 짧은 영역에서 잔차 5건이 모두 양수였다(+0.049~+0.706 eV). 다만 +0.30 eV 보정 후에도 63번은 목표에서 0.489 eV 벗어나므로 예측 편차가 0.179 eV인 BO 후보 29번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22506,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 127,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.068
+    },
+    "bf3a115b3cdc8bb0af008e88f52774a8b904ed6494d3bc045c9a6b475cf9c542": {
+      "key": "bf3a115b3cdc8bb0af008e88f52774a8b904ed6494d3bc045c9a6b475cf9c542",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 2.2 이상인 관측 3건에서 이전 예측이 적중한 56번과 54번을 포함해 잔차가 모두 양수였고 중앙값이 +0.2797 eV로 목표에 필요한 보정량과 가까워, 후보 19의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16582,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.419
+    },
+    "c00e350fa46ae341406b30a848e4f213bb590995913815f753d9711aae91635d": {
+      "key": "c00e350fa46ae341406b30a848e4f213bb590995913815f753d9711aae91635d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 짧은 영역에서 관측 4건 중 3건의 잔차가 양수였고 Ti 사례는 +0.6423 eV여서 후보 66은 목표에 근접하며 잔차와 나머지 후보의 잔차 중앙값 모두 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16252,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 121,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 5.766
+    },
+    "c225ee18247c49315eff980d7a0eb1c8e600c3d2bb20c6cefb2b805483cd06ec": {
+      "key": "c225ee18247c49315eff980d7a0eb1c8e600c3d2bb20c6cefb2b805483cd06ec",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 접촉 수가 3 이하인 관측 2건 모두 잔차가 소폭 양수여서 후보 97과 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15181,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 98,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 6.087
+    },
+    "c3bc71c90baa93865624ec57f4981a82e5ba96bdcc0dc8379578e1108df689ad": {
+      "key": "c3bc71c90baa93865624ec57f4981a82e5ba96bdcc0dc8379578e1108df689ad",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이하이고 최소 거리가 2.0151 Å 이하인 관측 3건에서 이전 가설이 적중한 60번을 포함해 잔차가 모두 양수여서, 후보 56의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15893,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.661
+    },
+    "c60afc9b933dc42a76e5da93087a8e6afc12af63e57ba93e7757be4c1065e359": {
+      "key": "c60afc9b933dc42a76e5da93087a8e6afc12af63e57ba93e7757be4c1065e359",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 긴 관측 2건의 잔차는 +0.101~+0.108 eV로 유사하다. 다만 BO 평균에 이미 비슷한 보정이 반영되어 추가 보정의 근거가 약하므로 27번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21269,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.641
+    },
+    "c875e2df0d74d39586b1126e5041cf03614705134968d83710dfee8656979fbf": {
+      "key": "c875e2df0d74d39586b1126e5041cf03614705134968d83710dfee8656979fbf",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 긴 영역에서 잔차는 −0.518, −0.674, +0.130 eV로 음의 경향이 있으나 편차가 크다. 48번은 추가 보정 후에도 목표 오차가 0.056 eV로, 11번의 0.046 eV보다 커 BO 선택을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21563,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 112,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.595
+    },
+    "c8c6df49646eb9ee61ac110ec98b22b3486900d154daf2c816b5b8b7e58f6128": {
+      "key": "c8c6df49646eb9ee61ac110ec98b22b3486900d154daf2c816b5b8b7e58f6128",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 6 이상인 두 관측에서 잔차가 −0.081, −0.164 eV였다. 다만 표본이 적고 48번의 BO 평균이 −0.4659 eV로 이미 허용 범위 안이므로 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21709,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 98,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.327
+    },
+    "c93e51d50451dcc75e215c0eb4733cfc4f07991cd24dd783c5bcc3d5b7fa8f5f": {
+      "key": "c93e51d50451dcc75e215c0eb4733cfc4f07991cd24dd783c5bcc3d5b7fa8f5f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 2 이하인 세 관측의 잔차 중앙값은 +0.303 eV이나 편차가 크다. 54번은 유사한 78번의 양의 잔차가 BO 예측에 이미 반영된 것으로 보여 추가 보정 근거가 약하다. GNN 예측이 목표와 0.0454 eV 차이인 48번을 유지한다.",
+        "override": false,
+        "strength": "medium"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22007,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.404
+    },
+    "c9573fed79787e83f38aadc8175e0b6c7abe2daabb28e0fffb8dcc6cf5949f31": {
+      "key": "c9573fed79787e83f38aadc8175e0b6c7abe2daabb28e0fffb8dcc6cf5949f31",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 2.185 이하이고 접촉 수가 3 이하인 관측 3건의 잔차가 모두 양수여서 목표에 가까운 후보 23의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15551,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 8.594
+    },
+    "c97be858e66120a5ee98761b510bef41595a6a5ce4a35ff8267af1d8ddf93ab4": {
+      "key": "c97be858e66120a5ee98761b510bef41595a6a5ce4a35ff8267af1d8ddf93ab4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 흡착 거리가 긴 영역에서 이전 예측이 적중한 84번을 포함해 3건 중 2건의 잔차가 음수여서, 14번 후보의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15532,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 115,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 6.161
+    },
+    "c9c0c6be200f99c774a8851fe3310db3155537fc41ee51f4f2efb75f821a6a50": {
+      "key": "c9c0c6be200f99c774a8851fe3310db3155537fc41ee51f4f2efb75f821a6a50",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_high",
+        "sign": "positive",
+        "hypothesis": "주족 원자에 2개 이상 접촉한 관측 사례에서 잔차가 +0.179, +0.022 eV로 양수였지만 편차가 크다. 외부 후보의 개선을 뒷받침할 근거가 부족해 BO 후보 44를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21662,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.87
+    },
+    "ca9d9833678e7270b4d794a70b57d3a92fad889b5e486e247e8e4c7c2bc2578d": {
+      "key": "ca9d9833678e7270b4d794a70b57d3a92fad889b5e486e247e8e4c7c2bc2578d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 거리가 짧은 두 관측에서 잔차가 +0.261, +0.601 eV였다. 다만 표본이 적고 85번은 이미 양의 보정이 반영된 BO 평균이 −0.5378 eV로 허용 범위 안이므로 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21333,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 128,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 8.601
+    },
+    "cb0bbeca28ef696c3b8a571ab2592d5732755768f100b0ad37b68191e1b4eae5": {
+      "key": "cb0bbeca28ef696c3b8a571ab2592d5732755768f100b0ad37b68191e1b4eae5",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 흡착 거리가 짧은 두 관측에서 잔차가 모두 양수여서, 후보 65의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15191,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 87,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.149
+    },
+    "cbb72c2b599eabf39f75fbf8abf6c5d15defb0f5d1480339ae9c573850d46efb": {
+      "key": "cbb72c2b599eabf39f75fbf8abf6c5d15defb0f5d1480339ae9c573850d46efb",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 수 3 이상인 두 관측의 잔차는 −0.013, −0.008 eV로 음수지만 미미하다. Ti와 Se 최근접 관측에서도 잔차 부호가 엇갈려 추가 보정 근거가 부족하므로 BO 후보 47을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22369,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 100,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.153
+    },
+    "cde6a2c4858cff9258a72118d1fe4bcafb1dd73308c5aeb7f235b316e12aaac9": {
+      "key": "cde6a2c4858cff9258a72118d1fe4bcafb1dd73308c5aeb7f235b316e12aaac9",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "negative",
+        "hypothesis": "접촉 수가 2개인 관측에서 잔차가 음수였고 후보 3의 BO 예측도 목표값에 가까워져, 접촉 수가 2개 이하인 영역에서 후보 3의 잔차와 나머지 후보의 잔차 중앙값이 모두 음수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15560,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 13
+      },
+      "seconds": 6.389
+    },
+    "cee0d5e419fe5b6b7bf9055245ccbb604c382a2203ad3cc418bee1fb1ab5bc67": {
+      "key": "cee0d5e419fe5b6b7bf9055245ccbb604c382a2203ad3cc418bee1fb1ab5bc67",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 2.195 이상이고 접촉 수가 3 이상인 관측 2건 모두 잔차가 음수여서 후보 9는 목표에 가까워지고 나머지 후보의 잔차 중앙값도 음수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16287,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 123,
+        "reasoning_output_tokens": 29
+      },
+      "seconds": 6.998
+    },
+    "d0d0d12f4a153eb372674ea7776ae586c78d8d05144cfcab6001d424ce51381a": {
+      "key": "d0d0d12f4a153eb372674ea7776ae586c78d8d05144cfcab6001d424ce51381a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "긴 흡착 거리에서 관측된 잔차는 두 건 모두 음수(-0.257, -0.128 eV)다. 다만 표본이 적고 보정 후에도 대체 후보의 이점이 불분명해 BO의 25번을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22123,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 7.555
+    },
+    "d386145aae77f61d5d73bd9472ab91412550a0732fde5739c67fa4624dfc21d9": {
+      "key": "d386145aae77f61d5d73bd9472ab91412550a0732fde5739c67fa4624dfc21d9",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 흡착 거리가 짧은 세 관측에서 잔차가 모두 양수였으므로 후보 94의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15580,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 87,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.134
+    },
+    "d6cfdc3d874e4f734b80e33c2f29f9782deccf5752de5f4502ea60be4d32416f": {
+      "key": "d6cfdc3d874e4f734b80e33c2f29f9782deccf5752de5f4502ea60be4d32416f",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 짧은 영역에서 관측 3건 중 2건의 잔차가 양수여서, 95번 후보의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16264,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 140,
+        "reasoning_output_tokens": 43
+      },
+      "seconds": 5.923
+    },
+    "d79f5456048bfceefa77395ae1957b2a383a391ed680051b2486cdd235501a20": {
+      "key": "d79f5456048bfceefa77395ae1957b2a383a391ed680051b2486cdd235501a20",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_low",
+        "sign": "positive",
+        "hypothesis": "접촉 수가 2 이하인 관측 4건 중 3건에서 잔차가 양수여서 후보 33도 양의 잔차로 목표에 가까워지고 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15884,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 101,
+        "reasoning_output_tokens": 16
+      },
+      "seconds": 7.518
+    },
+    "d977d4be61cd022869adc2eb59d9c82633111f618c71bc3c33edc46b81bc3925": {
+      "key": "d977d4be61cd022869adc2eb59d9c82633111f618c71bc3c33edc46b81bc3925",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_low",
+        "sign": "positive",
+        "hypothesis": "표면 전기음성도가 낮은 두 관측의 평균 잔차는 +0.176 eV이나 부호가 엇갈린다. 일관된 보정 근거가 부족하고 기존 38번의 BO 예측값이 목표와 0.016 eV 차이여서 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21380,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 101,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.476
+    },
+    "dc57bb20b855637e1d4acbba36f48e2479fd1ffba9baa00e6867709399adfa14": {
+      "key": "dc57bb20b855637e1d4acbba36f48e2479fd1ffba9baa00e6867709399adfa14",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 원자가 4개 이상인 두 관측 모두 잔차가 음수였으므로 후보 57의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15929,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 94,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 6.095
+    },
+    "e0aca4d7aab356619c74a07b525ea8e9e32bbd9f32ab551fe5940c80bcd5e58a": {
+      "key": "e0aca4d7aab356619c74a07b525ea8e9e32bbd9f32ab551fe5940c80bcd5e58a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "surf_en_high",
+        "sign": "negative",
+        "hypothesis": "표면 전기음성도가 높은 두 사례에서 잔차가 −0.094, −0.111 eV로 일관됐다. 다만 표본이 적고 후보 98도 −0.15 eV 보정 후 목표와 0.126 eV 차이가 있어 BO 후보 94를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21966,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 123,
+        "reasoning_output_tokens": 19
+      },
+      "seconds": 7.09
+    },
+    "e272759115bd42ec36701496d5807e287f12cbd68a4037ea68e4043d200bfa66": {
+      "key": "e272759115bd42ec36701496d5807e287f12cbd68a4037ea68e4043d200bfa66",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 최소 거리가 짧은 관측 4건 모두 잔차가 양수였으며 중앙값이 +0.266 eV로 목표 보정량에 가까워, 91번 후보의 잔차와 영역 내 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15878,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 120,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 6.82
+    },
+    "e876b98f9d9ddbc1e87f86041158a43ca57dffb666a284a60aaa4bb0573890d9": {
+      "key": "e876b98f9d9ddbc1e87f86041158a43ca57dffb666a284a60aaa4bb0573890d9",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 흡착 거리가 짧은 영역에서 두 관측 잔차가 모두 양수였으므로 후보 51의 잔차와 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15891,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 88,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.74
+    },
+    "ee93490e7caae161d778564d53bd4521e635e6b6c95cdc3b9acf9269ba2e2eb9": {
+      "key": "ee93490e7caae161d778564d53bd4521e635e6b6c95cdc3b9acf9269ba2e2eb9",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 6 이상인 Cu 관측 2건에서 잔차가 +0.13~+0.22 eV로 일관됐다. 다만 다른 금속으로 일반화하기에는 표본이 부족하고, 97번의 BO 평균도 목표와 0.0865 eV 차이여서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21334,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 113,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 9.558
+    },
+    "ef780223abc62cf4c6cc524e91fbb085b7a9936837ff80cfe1ad55f037748c9b": {
+      "key": "ef780223abc62cf4c6cc524e91fbb085b7a9936837ff80cfe1ad55f037748c9b",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 0이고 접촉 수가 3 이하인 관측 2건 모두 잔차가 양수여서 후보 85는 목표에 가까워지고 나머지 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15950,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 88,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.776
+    },
+    "f002746c4b93b3b442a0cdfbc512664db3446fca38c58ce1424d52ebb1b8a55d": {
+      "key": "f002746c4b93b3b442a0cdfbc512664db3446fca38c58ce1424d52ebb1b8a55d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_low__contacts_low",
+        "sign": "positive",
+        "hypothesis": "낮은 d전자 수와 접촉 수 영역에서 관측 4건 모두 양의 잔차를 보였다(평균 +0.304 eV). BO에 이미 반영된 보정을 고려해 +0.15 eV를 추가하면 후보 60의 예상 목표 오차가 0.0293 eV로 후보 5의 0.0814 eV보다 작아 교체한다.",
+        "override": true,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22870,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 135,
+        "reasoning_output_tokens": 8
+      },
+      "seconds": 6.308
+    },
+    "f2bf3036894e305160e3a74ea2b25cb2c191844b61bab9f1dfbe46d301708b0d": {
+      "key": "f2bf3036894e305160e3a74ea2b25cb2c191844b61bab9f1dfbe46d301708b0d",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 최소 거리가 짧은 관측 5건 모두 잔차가 양수였고 60번의 잔차가 목표 보정량에 가까워, 55번 후보의 잔차와 나머지 후보의 잔차 중앙값 모두 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 16239,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.422
+    },
+    "f2dc96ce3448edb71e7ec8cec227f74fa06029997ebca341ce03348c4a2accb0": {
+      "key": "f2dc96ce3448edb71e7ec8cec227f74fa06029997ebca341ce03348c4a2accb0",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low__min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 낮고 최소 거리가 짧은 영역에서 관측 잔차 중앙값이 음수이고 후보 6과 유사한 Fe의 잔차도 음수여서 후보 6의 잔차와 나머지 후보의 잔차 중앙값 모두 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15862,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 126,
+        "reasoning_output_tokens": 23
+      },
+      "seconds": 6.683
+    },
+    "f59fd921065ca4827594ce7b35a9b492320e0f24727ebf9c437ff6be6b819676": {
+      "key": "f59fd921065ca4827594ce7b35a9b492320e0f24727ebf9c437ff6be6b819676",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 d전자 수가 6 이상인 두 관측에서 잔차가 모두 양수(+0.13~+0.22 eV)여서 후보 7도 목표에 근접하고 잔여 후보의 잔차 중앙값도 양수일 것으로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15222,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 89,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.225
+    },
+    "f634c2951884fce93b36c81ebb2509285c418b50fabb154a82eb56a45cc16b7c": {
+      "key": "f634c2951884fce93b36c81ebb2509285c418b50fabb154a82eb56a45cc16b7c",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 낮은 두 관측에서 잔차가 +0.11, +0.18 eV로 일관됐다. 다만 표본이 적고 70번의 BO 예측값이 목표와 0.0193 eV 차이여서 기존 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21981,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 7.347
+    },
+    "f80e501444e98a47588d1f167877b1b401a7809ed412c97dff499c5364f3bccd": {
+      "key": "f80e501444e98a47588d1f167877b1b401a7809ed412c97dff499c5364f3bccd",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__contacts_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 1 이상이고 접촉 원자가 2개 이하인 관측 4건의 잔차가 모두 음수여서 후보 70의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15536,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 108,
+        "reasoning_output_tokens": 17
+      },
+      "seconds": 5.64
+    },
+    "f922c16e9e05762016ed27368fef1183613feffca44699925b82775fbba81ce7": {
+      "key": "f922c16e9e05762016ed27368fef1183613feffca44699925b82775fbba81ce7",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_d_high__min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 d전자 수가 2 이상이고 최소 거리가 2.0394 Å 이하인 관측 4건 중 이전 후보 97을 포함한 3건에서 잔차가 음수여서 후보 33의 잔차와 나머지 후보의 잔차 중앙값도 음수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15778,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.544
+    },
+    "fa19047c19f923f648fba3cff501b012a426f4e71dd834a3d47fbae69c372bfa": {
+      "key": "fa19047c19f923f648fba3cff501b012a426f4e71dd834a3d47fbae69c372bfa",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_high",
+        "sign": "negative",
+        "hypothesis": "최소 거리가 2.01 Å 이상이고 접촉 수가 3인 세 관측에서 잔차가 −0.324~-0.674 eV였다. 다만 78번은 국소 전기음성도가 낮아 이 경향의 적용이 불확실하고, −0.50 eV 보정 후에도 목표 오차가 60번보다 커 BO 선택을 유지한다.",
+        "override": false,
+        "strength": "large"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22288,
+        "cached_input_tokens": 9728,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 6.738
+    },
+    "fa32057046f0d94946e1d6fd7331af8ca6123ce4317c41c1547ba7e05d818da4": {
+      "key": "fa32057046f0d94946e1d6fd7331af8ca6123ce4317c41c1547ba7e05d818da4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "min_gap_low",
+        "sign": "negative",
+        "hypothesis": "최소 간격이 짧은 두 관측의 잔차는 모두 음수(-0.423, -0.100 eV)지만 편차가 크고 표본이 적다. 보정의 신뢰도가 낮아 BO 2순위(id 97)를 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 20963,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.595
+    },
+    "fc101323b3d7f88c72bc3f50f51f5b19876ede8945a9c1b33e2d4b915dc09576": {
+      "key": "fc101323b3d7f88c72bc3f50f51f5b19876ede8945a9c1b33e2d4b915dc09576",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 접촉 수가 2 이상인 관측 3건의 잔차가 모두 음수(평균 -0.148 eV)였다. -0.15 eV 보정 시 id 0의 예측값은 -0.4709 eV로 목표 허용 범위에 들어와 BO 2순위를 교체한다.",
+        "override": true,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22373,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 158,
+        "reasoning_output_tokens": 35
+      },
+      "seconds": 6.879
+    },
+    "fe00d7cbcbe186189473216fc4f5c7d37627a85e08ae9596b9ccc32a9e6a712a": {
+      "key": "fe00d7cbcbe186189473216fc4f5c7d37627a85e08ae9596b9ccc32a9e6a712a",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "contacts_high",
+        "sign": "negative",
+        "hypothesis": "접촉 수 3 이상인 두 관측의 잔차는 −0.013, −0.008 eV로 음수지만 미미하다. 다른 영역에서도 일관된 보정 근거가 부족해 BO 후보 57을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 22666,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 86,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 6.047
+    },
+    "fef48742ca87d03e4e2c3d7cd18c72d5c68832e87e87b450f431ea6d8f3cc841": {
+      "key": "fef48742ca87d03e4e2c3d7cd18c72d5c68832e87e87b450f431ea6d8f3cc841",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__min_gap_low",
+        "sign": "positive",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 간격이 짧은 관측 3건 모두 잔차가 양수여서 55번 후보의 잔차와 영역 내 나머지 후보의 잔차 중앙값도 양수로 예상한다."
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 15512,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 131,
+        "reasoning_output_tokens": 41
+      },
+      "seconds": 6.019
+    },
+    "ff5507cb2088f305a4eaf052fe647e9c364c89c1ab9ed96a21c687984572c8c4": {
+      "key": "ff5507cb2088f305a4eaf052fe647e9c364c89c1ab9ed96a21c687984572c8c4",
+      "cli": "codex-cli 0.180.0",
+      "answer": {
+        "region": "near_en_high__contacts_high",
+        "sign": "negative",
+        "hypothesis": "최근접 원자의 전기음성도가 높고 접촉 수가 많은 영역에서 잔차는 −0.403, +0.013 eV로 일관성이 부족하다. 58번은 이미 음의 보정이 반영되어 있어 추가 보정보다 BO 선택을 유지한다.",
+        "override": false,
+        "strength": "small"
+      },
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 21242,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 99,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 5.85
+    }
+  }
+}

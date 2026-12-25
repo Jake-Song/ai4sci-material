@@ -36,7 +36,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_navigation_and_static_reports(self):
         self.assertEqual(self.get("/"), self.get("/real"))
-        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis"])
+        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis", "/hypothesis-v2"])
         self.assertEqual(set(TABS) | set(PARENTS), set(dashboard.LIVE) | set(dashboard.REPORTS))
         for page in dashboard.LIVE:
             self.check_layout(page, self.get(page))
@@ -71,6 +71,7 @@ class DashboardTests(unittest.TestCase):
             "/property": "02_property/report.html",
             "/property/spatial": "02_property/spatial.html",
             "/hypothesis": "03_hypothesis/report.html",
+            "/hypothesis-v2": "04_hypothesis_v2/report.html",
         }.items():
             with self.subTest(page=page):
                 self.check_layout(page, with_navigation((labs / template).read_text(), page))
