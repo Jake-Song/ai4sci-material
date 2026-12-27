@@ -7,8 +7,12 @@ TABS = {
     "/property": "02 물성",
     "/hypothesis": "03 가설",
     "/hypothesis-v2": "04 가설 2.0",
+    "/design": "05 실험 설계",
+    "/causal": "06 인과 발견",
+    "/scientist": "07 AI Scientist",
 }
-PARENTS = {"/real/lab": "/real", "/property/spatial": "/property"}
+PARENTS = {"/real/lab": "/real", "/property/spatial": "/property",
+           "/scientist/lab": "/scientist"}
 LAYOUT = Path(__file__).with_name("dashboard.css")
 BRAND = """<div class="brand">
 <svg width="29" height="32" viewBox="0 0 32 36" fill="none" stroke="#7de2c4" stroke-width="1.8" aria-hidden="true">
@@ -27,3 +31,13 @@ def with_navigation(html: str, current: str) -> str:
         links.append(f'<a href="{route}"{active}>{label}</a>')
     header = f'<header><nav aria-label="실험">{BRAND}{"".join(links)}</nav></header>'
     return html.replace("__LAYOUT__", LAYOUT.read_text(encoding="utf-8")).replace("__NAV__", header)
+
+
+def refresh_navigation(html: str, current: str) -> str:
+    """Serve archived reports with the current navigation without changing files on disk."""
+    start = html.find('<header><nav aria-label="실험">')
+    end = html.find("</nav></header>", start)
+    if start < 0 or end < 0:
+        return html
+    header = with_navigation("<style>__LAYOUT__</style>__NAV__", current)
+    return html[:start] + header + html[end + len("</nav></header>"):]

@@ -19,7 +19,7 @@ class DashboardTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        server = dashboard.create_server(port=0, real_root=self.root)
+        server = dashboard.create_server(port=0, real_root=self.root, scientist_root=self.root)
         self.addCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.shutdown)
@@ -36,7 +36,8 @@ class DashboardTests(unittest.TestCase):
 
     def test_navigation_and_static_reports(self):
         self.assertEqual(self.get("/"), self.get("/real"))
-        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis", "/hypothesis-v2"])
+        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis", "/hypothesis-v2",
+                                     "/design", "/causal", "/scientist"])
         self.assertEqual(set(TABS) | set(PARENTS), set(dashboard.LIVE) | set(dashboard.REPORTS))
         for page in dashboard.LIVE:
             self.check_layout(page, self.get(page))
@@ -46,7 +47,59 @@ class DashboardTests(unittest.TestCase):
                 self.check_status(page, 404)
                 path.write_text("보고서")
                 self.assertEqual(self.get(page + "/"), "보고서")
+                path.write_text('<header><nav aria-label="실험">이전 메뉴</nav></header><p>본문</p>')
+                refreshed = self.get(page)
+                self.assertIn('href="/scientist"', refreshed)
+                self.assertNotIn('이전 메뉴', refreshed)
+                self.assertIn('<p>본문</p>', refreshed)
         self.check_status("/api/campaigns", 404)
+
+    def post(self, route, data):
+        request = urllib.request.Request(
+            self.base + route, data=json.dumps(data).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=10) as resp:
+            return json.load(resp)
+
+    def test_science_action_replay(self):
+        for task in dashboard.TASKS:
+            with self.subTest(task=task):
+                path = "/api/" + task
+                view = self.post(path, {})
+                self.assertFalse(view["finished"])
+                self.assertIsNone(view["score"])
+                self.assertNotIn("truth", view["state"])
+                policy = "cost_bo" if task == "design" else "info"
+                first = self.post(path, {"command": "step", "policy": policy})
+                self.assertEqual(len(first["actions"]), 1)
+                manual = self.post(path, {"command": "step", "action": first["actions"][0]})
+                self.assertEqual(first, manual)
+                finish = self.post(path, {"command": "finish", "actions": first["actions"]})
+                self.assertTrue(finish["finished"])
+                self.assertIsNotNone(finish["score"])
+                full = self.post(path, {"command": "run", "policy": policy})
+                self.assertTrue(full["finished"])
+                self.assertEqual(full, self.post(path, {"actions": full["actions"]}))
+                self.assertEqual(view, self.post(path, {}))
+
+    def test_science_validation_and_summary(self):
+        invalid = [
+            {"actions": [None]}, {"command": "step", "action": {"id": 1, "temp": 500}},
+            {"command": "finish", "action": {}}, {"budget": 10}, {"seed": False},
+            {"policy": "codex"}, {"method": "spin", "actions": [{"id": 7, "temp": 100}]},
+            {"actions": [{"id": 2, "temp": 140}] * 2}, {"score": {"hit": True}},
+            {"history": []}, {"actions": [{}]*189}, [],
+        ]
+        for body in invalid:
+            with self.subTest(body=body), self.assertRaises(urllib.error.HTTPError) as err:
+                self.post("/api/design", body)
+            self.assertEqual(err.exception.code, 400)
+        self.check_status("/api/design/summary", 404)
+        data = {"tasks": {"design": {"budget": 120, "rows": []}}}
+        (self.root / "summary.json").write_text(json.dumps(data))
+        self.assertEqual(json.loads(self.get("/api/scientist/summary")), data)
+        self.assertEqual(json.loads(self.get("/api/design/summary")), data["tasks"]["design"])
+        self.check_status("/api/causal/summary", 404)
 
     def check_layout(self, page, html):
         nav = html.split("<nav ", 1)[1].split("</nav>", 1)[0]

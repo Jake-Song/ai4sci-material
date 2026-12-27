@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 박막 인과관계 발견 | SDL Lab</title>
+<style>
+__LAYOUT__
+:root{--orange:#ffb084;--blue:#98bfff}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:290px 1fr;gap:16px}
+section,aside{padding:18px 20px;margin-bottom:16px}
+aside,.controls,#graphPanel{display:flex;flex-direction:column;gap:12px}
+.row,.pair,.legend{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between;flex-wrap:wrap}
+.pair>*{flex:1;min-width:0}
+label,summary{font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--mint)}
+input,select,button{min-width:0;font:inherit;font-size:13px}
+input{color:var(--ink);padding:7px 10px;background:var(--raised);border:1px solid var(--edge);border-radius:8px}
+label input,label select{display:block;width:100%;margin-top:4px;color:var(--ink)}
+button{font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+.main{color:#08251e;background:var(--mint);border-color:transparent}
+.accent{background:var(--wash);color:var(--mint);border-color:#356b61}
+.line{border-top:1px solid var(--line);padding-top:12px}
+.err{color:var(--orange);margin-bottom:12px}
+.muted{color:var(--muted)}
+.mint{color:var(--mint)}
+.legend{flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:20px;vertical-align:middle;margin-right:6px;border-top:2px solid var(--mint)}
+.legend i.extra{border-top:2px dashed var(--orange)}
+.legend i.miss{border-top:2px dotted var(--blue)}
+#graph{margin:auto 0}
+#graph svg{width:100%;display:block}
+#status{color:var(--mint)}
+#scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#scores b{display:block;font-size:21px;font-weight:650}
+.scroll{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.fixed{background:var(--wash);color:var(--mint);font-weight:650}
+details p,section>p{margin-top:6px}
+#rows{max-height:350px}
+#rows thead{position:sticky;top:0;background:var(--panel)}
+@media(max-width:860px){
+  .grid{grid-template-columns:1fr;gap:0}
+  aside{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+}
+@media(max-width:590px){
+  aside{display:flex;align-items:stretch;gap:12px}
+  section,aside{padding:14px}
+  input,select,button{min-height:40px}
+}
+</style>
+__NAV__
+<main>
+<div class="page-heading">
+  <div><h1>박막 공정의 인과관계 발견</h1>
+  <p>한 변수를 고정하고 나머지 변수의 반응을 관측해 숨겨진 인과관계를 추정합니다. 모든 시료는 선형 모형에서 만든 가상 데이터입니다.</p></div>
+  <div class="page-actions"><button id="save" disabled>실험 기록 JSON 저장 ↓</button></div>
+</div>
+<p role="alert" id="error" class="err" hidden></p>
+<div class="grid">
+  <aside>
+    <form class="controls" id="config">
+      <h2>실험 설정</h2>
+      <div class="pair">
+        <label>시드<input id="seed" type="number" required min="0" max="999999" value="0"></label>
+        <label>개입 예산 (회)<input id="budget" type="number" required min="1" max="40" value="12"></label>
+      </div>
+      <button id="start">새 실험 시작</button>
+      <p>같은 시드에서는 숨긴 그래프와 초기 관측이 같습니다. 새 실험을 시작하면 기록이 초기화됩니다.</p>
+    </form>
+    <div class="controls" id="experiment" hidden>
+      <div class="pair line">
+        <label style="flex:1.6">고정할 변수<select id="node"></select></label>
+        <label>고정값<select id="value"><option value="2">+2</option><option value="-2">−2</option></select></label>
+      </div>
+      <button id="manual" class="main">직접 1회 개입</button>
+      <label class="line">자동 선택 전략<select id="policy"></select></label>
+      <div class="pair"><button id="step">자동 1회</button><button id="run" class="accent">끝까지 실행</button></div>
+      <button id="finish">지금 종료하고 채점</button>
+    </div>
+    <div id="result" class="line controls" hidden>
+      <h2>채점 결과</h2>
+      <div id="scores"></div>
+      <p>F1은 추정한 화살표의 정밀도와 재현율의 조화평균입니다. 방향까지 일치해야 정답입니다.</p>
+    </div>
+  </aside>
+  <section id="graphPanel">
+    <div class="row">
+      <h2 id="graphTitle">추정 인과 그래프</h2>
+      <select id="layer" aria-label="그래프 표시" hidden>
+        <option value="both">추정과 정답 비교</option><option value="estimate">추정만</option><option value="truth">정답만</option>
+      </select>
+      <small id="progress"></small>
+    </div>
+    <p>화살표는 직접 영향을 주는 방향입니다. 숫자는 가상 기준점 0에서 벗어난 정도로, 최근 시료의 평균입니다.</p>
+    <div id="graph"></div>
+    <div class="legend" id="legend"></div>
+    <div class="line"><p id="status" role="status">초기 시료를 불러오는 중…</p><p id="change"></p></div>
+    <details><summary>연결별 추정 계수</summary><div class="scroll"><table id="edges"></table></div></details>
+  </section>
+</div>
+<section id="effects" hidden>
+  <div class="row"><h2>검증용 개입의 수명 예측</h2>
+    <select id="level" aria-label="검증용 고정값"><option value="1">+1로 고정</option><option value="-1">−1로 고정</option></select>
+  </div>
+  <p>학습에 쓰지 않은 두 값으로 각 변수를 고정합니다. 평균 수명 14개에 대한 예측 오차(RMSE)가 작을수록 정확합니다.</p>
+  <div class="scroll"><table id="predictions"></table></div>
+</section>
+<section>
+  <h2>관측 기록</h2>
+  <p>초기 관측과 개입당 시료 4개의 평균을 비교합니다. 고정한 값은 강조되며 종료 후에는 각 단계의 F1도 표시됩니다.</p>
+  <div class="scroll" id="rows"><table id="history"></table></div>
+</section>
+<section>
+  <div class="row"><h2>자동 전략별 실험 결과</h2><small id="scope"></small></div>
+  <p id="benchmark">기준 전략 결과를 불러오는 중…</p>
+  <div class="scroll"><table id="summary"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=3)=>v==null?'—':v.toFixed(d);
+const signed=v=>(v>0?'+':'')+fmt(v,2);
+const percent=v=>(100*v).toFixed(1)+'%';
+let session=null, settings=null;
+
+function table(id,labels,rows){
+  const element=$(id);
+  element.replaceChildren();
+  const header=element.createTHead().insertRow();
+  for(const label of labels){
+    const th=document.createElement('th');
+    th.textContent=label;header.append(th);
+  }
+  const body=element.createTBody();
+  for(const values of rows){
+    const row=body.insertRow();
+    for(const value of values)row.insertCell().textContent=value;
+  }
+}
+function fillSelect(id,items,initial){
+  const control=$(id),previous=control.value;
+  control.replaceChildren(...items.map(([value,label])=>new Option(label,value)));
+  control.value=items.some(([value])=>String(value)===previous)?previous:initial;
+}
+function graphEdges(state,score){
+  const truth=score?.truth||[];
+  const has=(edges,[u,v])=>edges.some(([i,j])=>u===i&&v===j);
+  const learned=state.edges.map(edge=>({edge,kind:!score||has(truth,edge)?'match':'extra'}));
+  return learned.concat(truth.filter(edge=>!has(state.edges,edge)).map(edge=>({edge,kind:'miss'})));
+}
+function drawGraph(){
+  if(!session)return;
+  const {state,score}=session, layer=$('layer').value, compare=score&&layer==='both';
+  const entries=graphEdges(state,score).filter(({kind})=>
+    layer==='both'||(layer==='truth'?kind!=='extra':kind!=='miss'));
+  const w=Math.max(270,$('graph').clientWidth), box=Math.min(126,(w-68)/3), half=box/2;
+  const pos=state.nodes.map((name,i)=>i<4?[half+2,50+76*i]:i<7?[w/2,60+104*(i-4)]:[w-half-2,164]);
+  // Long input-to-output paths pass above or below the intermediate nodes.
+  function link(a,b){
+    const [x,y]=pos[a],[tx,ty]=pos[b];
+    if(a<4&&b===7){
+      const sign=a<2?-1:1, lane=sign<0?8+a*11:320-(3-a)*11;
+      const start=x+half, end=tx+((a%2)-.5)*box*.46;
+      return `M${start} ${y+sign*17} Q${start+17} ${y+sign*17} ${start+17} ${lane-sign*18}
+        Q${start+17} ${lane} ${start+32} ${lane} H${end-20} Q${end} ${lane} ${end} ${lane-sign*20} V${ty+sign*26}`;
+    }
+    if(a>=4&&b<7){
+      const sign=Math.sign(ty-y);
+      if(Math.abs(a-b)===1){
+        const port=x+sign*10;
+        return `M${port} ${y+sign*24} V${ty-sign*26}`;
+      }
+      const cx=x+half+Math.min(65,(w-3*box)/4)*(sign>0?.6:1.2);
+      return `M${x+half} ${y+sign*17} Q${cx} ${y+sign*17} ${cx} ${y+sign*42}
+        V${ty-sign*42} Q${cx} ${ty-sign*17} ${tx+half+2} ${ty-sign*17}`;
+    }
+    const mid=(x+tx)/2, from=y+(b===7?0:(b-5)*9), to=ty+(b===7?(a-5)*13:(a-1.5)*9);
+    return `M${x+half} ${from} C${mid} ${from} ${mid} ${to} ${tx-half-2} ${to}`;
+  }
+  const colors={match:'var(--mint)',extra:'var(--orange)',miss:'var(--blue)'};
+  const arrows=Object.entries(colors).map(([kind,color])=>
+    `<marker id="${kind}" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="${color}"/></marker>`).join('');
+  const paths=entries.map(({edge:[a,b],kind})=>{
+    const style=compare?kind:'match',dash={match:'none',extra:'7 4',miss:'2 3'}[style];
+    return `<path d="${link(a,b)}" fill="none" stroke="${colors[style]}" stroke-width="1.8"
+      stroke-dasharray="${dash}" marker-end="url(#${style})"/>`;
+  }).join('');
+  const latest=state.history.at(-1), means=latest?.mean||initialMeans(state);
+  const nodes=pos.map(([x,y],i)=>{
+    const fixed=latest?.node===i;
+    return `<g transform="translate(${x} ${y})">
+      <rect x="${-half}" y="-24" width="${box}" height="48" rx="9"
+        fill="${fixed?'var(--wash)':'var(--raised)'}" stroke="${fixed?'var(--mint)':'var(--edge)'}"/>
+      <text y="-4" fill="var(--ink)" font-weight="600">${state.nodes[i]}</text>
+      <text y="14" fill="${fixed?'var(--mint)':'var(--muted)'}">${signed(means[i])}</text></g>`;
+  }).join('');
+  $('graphTitle').textContent=compare?'인과 그래프 비교':layer==='truth'?'정답 인과 그래프':'추정 인과 그래프';
+  $('graph').innerHTML=`<svg viewBox="0 0 ${w} 328" role="img" aria-labelledby="graphTitle"
+     text-anchor="middle" font-size="${box<84?11:13}"><defs>${arrows}</defs>${paths}${nodes}</svg>`;
+  const legend=compare?{match:'일치',extra:'잘못 추정',miss:'놓친 연결'}:{match:'연결'};
+  $('legend').innerHTML=Object.entries(legend).map(([kind,label])=>
+    `<span><i class="${kind}"></i>${label} ${compare?entries.filter(e=>e.kind===kind).length:entries.length}개</span>`).join('');
+}
+function initialMeans({nodes,observations}){
+  return nodes.map((_,i)=>observations.reduce((sum,row)=>sum+row[i],0)/observations.length);
+}
+function drawEffects(){
+  const rows=session.score.effects.filter(e=>e.value===Number($('level').value));
+  table('predictions',['고정한 변수','추정 수명','정답 수명','절대 오차'],
+    rows.map(e=>[session.state.nodes[e.node],fmt(e.predicted),fmt(e.actual),fmt(Math.abs(e.predicted-e.actual))]));
+}
+function draw(){
+  const {state:s,policies,score,finished}=session, last=s.history.at(-1);
+  $('experiment').hidden=finished;
+  $('result').hidden=$('layer').hidden=$('effects').hidden=!finished;
+  $('layer').value='both';
+  $('progress').textContent=`시드 ${settings.seed} · 개입 ${s.spent} / ${settings.budget}회 · ${finished?'종료':s.remaining+'회 남음'}`;
+  fillSelect('node',[...new Set(s.actions.map(a=>a.node))].map(i=>[i,s.nodes[i]]),2);
+  fillSelect('policy',Object.entries(policies),'info');
+  const edgeName=([a,b])=>s.nodes[a]+' → '+s.nodes[b];
+  $('status').textContent=last?`${s.spent}회차 · ${s.nodes[last.node]} ${signed(last.value)} 고정 · 평균 수명 ${signed(last.mean[7])}`:
+    `초기 관측 ${s.observations.length}개 · 평균 수명 ${signed(initialMeans(s)[7])}`;
+  const change=last?[['추가',last.added],['제거',last.removed]].filter(([,edges])=>edges.length)
+    .map(([name,edges])=>name+' '+edges.map(edgeName).join(', ')).join(' · '):'';
+  $('change').textContent=last?change||'이번 개입에서 추정한 연결은 바뀌지 않았습니다.':
+    finished?'개입 없이 초기 관측만으로 채점했습니다.':'직접 변수를 고정하거나 자동 선택 전략으로 다음 실험을 진행하세요.';
+  drawGraph();
+  const status={match:'일치',extra:'잘못 추정',miss:'놓친 연결'};
+  table('edges',['직접 영향','추정 계수',...(score?['판정']:[])],graphEdges(s,score).map(({edge:[a,b],kind})=>
+    [edgeName([a,b]),kind==='miss'?'—':fmt(s.weights[a][b]),...(score?[status[kind]]:[])]));
+  const history=[{mean:initialMeans(s)},...s.history];
+  table('history',['회차','고정한 변수',...s.nodes,...(score?['F1']:[])],history.map((r,i)=>
+    [i||'초기',i?s.nodes[r.node]:'없음',...r.mean.map(signed),...(score?[fmt(score.curve[i])]:[])]));
+  const body=$('history').tBodies[0];
+  s.history.forEach((r,i)=>body.rows[i+1].cells[r.node+2].className='fixed');
+  $('rows').scrollTop=$('rows').scrollHeight;
+  if(score){
+    const stats=[['F1',fmt(score.f1)],['수명 RMSE',fmt(score.rmse)],['정밀도',percent(score.precision)],
+      ['재현율',percent(score.recall)],['첫 F1 ≥ 0.8',score.first_hit==null?'미도달':score.first_hit+'회']];
+    $('scores').innerHTML=stats.map(([name,value])=>`<div><small>${name}</small><b class="mint">${value}</b></div>`).join('');
+    drawEffects();
+  }
+}
+async function request(command,action){
+  const start=command==='view';
+  const next=start?{seed:$('seed').valueAsNumber,budget:$('budget').valueAsNumber}:settings;
+  const controls=document.querySelectorAll('main button,main input,main select');
+  controls.forEach(el=>el.disabled=true);
+  $('error').hidden=true;
+  try{
+    const response=await fetch('/api/causal',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...next,actions:start?[]:session.actions,command,action,policy:$('policy').value||'random'})});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    session=result;settings=next;draw();
+  }catch(error){
+    $('error').hidden=false;
+    $('error').textContent='실험을 진행할 수 없습니다. '+error.message;
+    if(!session)$('status').textContent='새 실험을 다시 시작하세요.';
+  }finally{
+    controls.forEach(el=>el.disabled=false);
+    $('save').disabled=!session;
+  }
+}
+async function benchmark(){
+  try{
+    const response=await fetch('/api/causal/summary');
+    if(response.status===404){
+      $('benchmark').textContent='저장된 비교 결과가 없습니다. 위 실험실은 바로 이용할 수 있습니다.';
+      return;
+    }
+    if(!response.ok)throw Error();
+    const {rows,budget}=await response.json();
+    $('scope').textContent='개입 예산 '+budget+'회 · 저장된 비교 실험';
+    $('benchmark').textContent='도달률은 F1이 한 번이라도 0.8 이상인 비율입니다. 첫 도달은 성공한 실험만 평균합니다.';
+    table('summary',['전략','시드 수','초기 F1','최종 F1','정밀도','재현율','수명 RMSE','도달률','첫 도달 (회)'],
+      rows.map(r=>[r.label,r.count,fmt(r.initial_f1),fmt(r.f1),percent(r.precision),percent(r.recall),fmt(r.rmse),percent(r.success_rate),fmt(r.first_hit,1)]));
+  }catch{
+    $('benchmark').textContent='저장된 비교 결과를 읽지 못했습니다.';
+  }
+}
+$('config').onsubmit=e=>{e.preventDefault();request('view')};
+$('manual').onclick=()=>request('step',{node:Number($('node').value),value:Number($('value').value)});
+for(const command of ['run','step','finish'])$(command).onclick=()=>request(command);
+$('layer').onchange=drawGraph;
+$('level').onchange=drawEffects;
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({settings,...session},null,2)],{type:'application/json'}));
+  link.download='causal-'+settings.seed+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+window.addEventListener('resize',drawGraph);
+request('view');benchmark();
+</script>
+</html>

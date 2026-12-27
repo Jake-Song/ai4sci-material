@@ -1,4 +1,4 @@
-"""Local, read-only dashboard for the film lab and OC20 reports."""
+"""Local reports and stateless lab simulations. No remote inference endpoints."""
 
 import argparse
 import json
@@ -9,7 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from common.artifacts import OUTPUTS, ROOT
-from common.navigation import with_navigation
+from common.navigation import refresh_navigation, with_navigation
+from common.sdl import TASKS
+from common.sdl import simulate as simulate_task
 
 REAL_DIR = ROOT / "labs" / "01_real_sdl"
 sys.path.insert(0, str(REAL_DIR))
@@ -20,6 +22,12 @@ from replay import load
 sys.path.pop(0)
 
 LIVE = {"/real": REAL_DIR / "dashboard.html", "/real/lab": REAL_DIR / "lab.html"}
+LIVE.update({
+    "/design": ROOT / "labs/05_design/dashboard.html",
+    "/causal": ROOT / "labs/06_causal/dashboard.html",
+    "/scientist": ROOT / "labs/07_scientist/dashboard.html",
+    "/scientist/lab": ROOT / "labs/07_scientist/labs.html",
+})
 REPORTS = {
     "/property": OUTPUTS / "property/pilot/report.html",
     "/property/spatial": OUTPUTS / "property/spatial/report.html",
@@ -58,7 +66,8 @@ def comparison(root, mode):
     return dict(results, availableModes=available)
 
 
-def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl"):
+def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl",
+                  scientist_root=OUTPUTS / "scientist"):
     class Handler(BaseHTTPRequestHandler):
         def send(self, data, status=HTTPStatus.OK):
             html = isinstance(data, str)
@@ -72,6 +81,21 @@ def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl"):
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self):
+            path = urllib.parse.urlparse(self.path).path
+            if path not in {f"/api/{name}" for name in TASKS}:
+                return self.send({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= 32768 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("Expected a short JSON request")
+                payload = json.loads(self.rfile.read(length))
+                result = simulate_task(path.split("/")[-1], payload)
+            except (ValueError, KeyError, TypeError, RecursionError, OverflowError):
+                return self.send({"error": "예산, 실험 조건과 선택한 행동을 확인하세요."},
+                                 HTTPStatus.BAD_REQUEST)
+            return self.send(result)
+
         def do_GET(self):
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path.removesuffix("/")
@@ -81,12 +105,21 @@ def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl"):
                 return self.send(with_navigation(LIVE[path].read_text(encoding="utf-8"), path))
             if path in REPORTS:
                 try:
-                    return self.send(REPORTS[path].read_text(encoding="utf-8"))
+                    return self.send(refresh_navigation(REPORTS[path].read_text(encoding="utf-8"), path))
                 except FileNotFoundError:
                     return self.send(
                         {"error": "보고서가 없습니다. README.md의 재생 명령을 확인하세요."},
                         HTTPStatus.NOT_FOUND,
                     )
+            if path in {f"/api/{task}/summary" for task in (*TASKS, "scientist")}:
+                try:
+                    summary = json.loads((scientist_root / "summary.json").read_text(encoding="utf-8"))
+                    task = path.split("/")[2]
+                    return self.send(summary if task == "scientist" else summary["tasks"][task])
+                except (FileNotFoundError, KeyError):
+                    return self.send({"error": "해당 벤치마크 결과가 없습니다."}, HTTPStatus.NOT_FOUND)
+                except (TypeError, ValueError):
+                    return self.send({"error": "결과 파일을 확인하세요."}, HTTPStatus.CONFLICT)
             if path == "/api/real/lab":
                 try:
                     return self.send(lab_state(parsed.query))
@@ -116,10 +149,11 @@ def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real-root", type=Path, default=OUTPUTS / "real_sdl")
+    parser.add_argument("--scientist-root", type=Path, default=OUTPUTS / "scientist")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    with create_server(args.host, args.port, args.real_root) as server:
+    with create_server(args.host, args.port, args.real_root, args.scientist_root) as server:
         print(f"SDL Dashboard http://{args.host}:{server.server_port}/", flush=True)
         try:
             server.serve_forever()

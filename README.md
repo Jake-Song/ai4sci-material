@@ -8,10 +8,13 @@
 | 02 · OC20 흡착 에너지 예측 | [파일럿과 추론 강도 비교](labs/02_property/README.md) · [공간 구조](labs/02_property/SPATIAL.md) | [에너지](http://127.0.0.1:8765/property) · [공간 구조](http://127.0.0.1:8765/property/spatial) |
 | 03 · 가설 기반 탐색 | [설계와 결과](labs/03_hypothesis/README.md) | [가설 검증](http://127.0.0.1:8765/hypothesis) |
 | 04 · 가설 2.0 (다중 흡착종 · Batch BO 원인 분리) | [설계와 결과](labs/04_hypothesis_v2/README.md) | [가설 2.0](http://127.0.0.1:8765/hypothesis-v2) |
+| 05 · 실험 설계 | [실측 T80과 비용](labs/05_design/README.md) | [조성과 온도 선택](http://127.0.0.1:8765/design) |
+| 06 · 인과관계 발견 | [인과 그래프와 개입](labs/06_causal/README.md) | [개입 실험](http://127.0.0.1:8765/causal) |
+| 07 · AI Scientist | [네 과제의 채점 기준과 결과](labs/07_scientist/README.md) | [종합점수](http://127.0.0.1:8765/scientist) · [법칙 발견과 실험 복구](http://127.0.0.1:8765/scientist/lab) |
 
 ## 환경과 대시보드
 
-01과 [대시보드 서버](dashboard.py)는 루트 가상환경을 사용합니다. 02와 03은 FAIR-Chem과 PyTorch 버전을 고정한 별도 환경을 공유합니다. 결과와 캐시는 `outputs/`에 저장합니다.
+01, 05–07과 [대시보드 서버](dashboard.py)는 루트 가상환경을 사용합니다. 02–04는 FAIR-Chem과 PyTorch 버전을 고정한 별도 환경을 공유합니다. 결과와 캐시는 `outputs/`에 저장합니다.
 
 ```sh
 test -x .venv/bin/python || uv venv --python 3.11 .venv
@@ -19,9 +22,20 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python dashboard.py --port 8765
 ```
 
-상단 탭에서 01 박막, 02 물성, 03 가설, 04 가설 2.0을 선택합니다. 01의 **가상 실험실**과 02의 **공간 구조**는 각 실험 제목 옆 링크로 열 수 있습니다.
+상단 탭에서 01–07을 선택합니다. 01의 **가상 실험실**과 02의 **공간 구조**는 각 실험 제목 옆 링크로 열 수 있습니다. 05–07의 네 실험실은 별도 벤치마크 실행 없이 바로 사용할 수 있습니다.
 
 새 체크아웃에서는 아래 01 기준 전략을 실행하고 02·03 재생 명령으로 보고서를 생성하세요. 02·03 재생에는 Codex 호출이 필요 없습니다.
+
+### AI Scientist 실행
+
+같은 초기 관측과 예산으로 네 과제에서 실험 선택 전략을 비교합니다. A는 논문 데이터를 재생하며 B·C·D는 합성 환경입니다. 기본 실행에는 LLM 호출이 없습니다.
+
+```sh
+.venv/bin/python labs/07_scientist/benchmark.py --seeds 250
+.venv/bin/python labs/07_scientist/benchmark.py --replay
+```
+
+[종합 화면](http://127.0.0.1:8765/scientist)에서 과제별 지표와 시드별 대응 비교를 확인합니다. [상세 실행 안내](labs/07_scientist/README.md)에 비용 변경, 과제 선택, 선택적 CLI 에이전트 평가와 결과 파일 형식을 정리했습니다.
 
 ## 테스트
 
@@ -32,6 +46,10 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python -m unittest discover -s labs/01_real_sdl -v
 outputs/property/.venv/bin/python -m unittest discover -s labs/02_property -v
 outputs/property/.venv/bin/python -m unittest discover -s labs/03_hypothesis -v
+outputs/property/.venv/bin/python -m unittest discover -s labs/04_hypothesis_v2 -v
+.venv/bin/python -m unittest discover -s labs/05_design -v
+.venv/bin/python -m unittest discover -s labs/06_causal -v
+.venv/bin/python -m unittest discover -s labs/07_scientist -v
 ```
 
 ## 공통 코드

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 실험 설계 | SDL Lab</title>
+<style>
+__LAYOUT__
+:root{--t85:var(--mint);--t100:#94baff;--t140:#ffb78b}
+.grid{display:grid;grid-template-columns:minmax(230px,.9fr) 1.6fr 1.32fr;gap:16px;align-items:start}
+section,aside{padding:18px}
+aside,form,.stack{display:grid;gap:13px}
+input,select,button{font:inherit;background:var(--raised);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px;min-width:0}
+label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--muted)}
+button{font-weight:600;font-size:13px}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--mint);color:var(--page);border-color:transparent}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:0}
+#meter{display:flex;gap:2px;height:10px;margin:7px 0;border-radius:4px;overflow:hidden;background:var(--track)}
+#meter>span{flex-shrink:1}
+#tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:14px 0}
+#tiles button{border:1px solid transparent;background:#1c2a37;padding:4px 0;min-height:38px;color:var(--muted)}
+#tiles button:hover{border-color:var(--muted)}
+#tiles button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:1px;color:var(--ink)}
+#tiles .known{color:var(--ink);background:#24433f}
+.dots{display:flex;justify-content:center;gap:3px;margin:3px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%}
+[data-t="85"]{--tone:var(--t85)}
+[data-t="100"]{--tone:var(--t100)}
+[data-t="140"]{--tone:var(--t140)}
+i[data-t],#meter span{background:var(--tone)}
+span[data-t]{color:var(--tone)}
+#recipe{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:13px;margin:8px 0 12px}
+#recipe span{white-space:nowrap}
+#choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+#choices button{color:var(--tone);min-height:58px}
+#choices b{display:block;color:var(--ink);font-size:12px}
+#choices button.measured{opacity:1;background:var(--page);border-color:var(--line)}
+.highlight{color:var(--mint);font-size:23px}
+#result{padding:12px;background:var(--wash);border-radius:9px}
+.scroll{overflow:auto}
+#log{max-height:360px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+td:first-child,th:first-child{text-align:left}
+#log td button{border:0;background:none;color:var(--mint);padding:2px 4px}
+#comparison{margin-top:16px}
+#comparison p{margin:8px 0}
+#status{margin-top:10px;min-height:22px}
+#error{color:var(--t140);margin:16px 0}
+[hidden]{display:none!important}
+@media(max-width:1060px){.grid{grid-template-columns:1fr 1.5fr}.stack{grid-column:1/-1}#log{max-height:250px}}
+@media(max-width:710px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}section,aside{padding:14px}#tiles{gap:4px}.pair{gap:8px}button{min-height:38px}}
+</style>
+__NAV__
+<main>
+<div class="page-heading">
+  <div><h1>가속 열화 실험 설계</h1>
+  <p>64개 조성에서 85°C 수명이 가장 긴 박막을 찾아보세요. 고온 측정은 후보를 고르는 데만 쓰고 85°C에서 확인한 값으로 채점합니다.</p></div>
+  <div class="page-actions"><a class="related" href="/scientist">종합 결과 →</a><button id="save">기록 저장</button></div>
+</div>
+<p id="error" role="alert" hidden></p>
+<div class="grid">
+  <aside>
+    <form id="config">
+      <h2>실험 조건</h2>
+      <label>코팅 방식<select id="method"><option value="drop">드롭 캐스팅</option><option value="spin">스핀 코팅</option></select></label>
+      <div class="pair">
+        <label>시드<input type="number" id="seed" value="0" min="0" max="999999" required></label>
+        <label>총예산<input type="number" id="budget" value="120" min="40" max="640" required></label>
+      </div>
+      <div class="pair">
+        <label id="middle">100°C 비용<input type="number" id="cost100" value="3" min="1" max="100" required></label>
+        <label>140°C 비용<input type="number" id="cost140" value="1" min="1" max="100" required></label>
+      </div>
+      <button>조건 적용 · 새 실험</button>
+      <p>85°C 한 건의 비용은 10입니다. 초기 4건에 40을 쓰고 시작합니다. 새 실험을 시작하면 기록이 초기화됩니다.</p>
+    </form>
+    <hr>
+    <div class="stack" id="auto">
+      <label>자동 선택 전략<select id="policy"></select></label>
+      <div class="pair"><button id="step">자동 1회</button><button class="primary" id="run">끝까지 실행</button></div>
+      <button id="finish">지금 종료하고 채점</button>
+    </div>
+    <div id="result" hidden></div>
+  </aside>
+  <section>
+    <div class="row"><h2>조성별 측정 현황</h2><small id="scope"></small></div>
+    <div class="row" id="legend" style="margin-top:8px"></div>
+    <div id="tiles" aria-label="조성 선택"></div>
+    <div class="row"><h2 id="selected"></h2><small>Pb = 1 기준 몰비</small></div>
+    <div id="recipe"></div>
+    <div id="choices"></div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="stack">
+    <div>
+      <div class="row"><h2>예산 사용량</h2><b id="spent"></b></div>
+      <div id="meter"></div>
+      <p id="balance"></p>
+    </div>
+    <div><small>85°C에서 확인한 최고 T80</small><div class="highlight" id="best"></div></div>
+    <hr>
+    <div class="row"><h2>관측 기록</h2><small>최근 측정순</small></div>
+    <div class="scroll" id="log">
+      <table><thead><tr><th>순번</th><th>조성</th><th>온도</th><th>T80 (h)</th><th>비용</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+</div>
+<section id="comparison">
+  <div class="row"><h2>전략 비교</h2><small id="benchScope"></small></div>
+  <p id="note">저장한 벤치마크 결과를 불러오는 중입니다.</p>
+  <div class="scroll"><table id="summary" hidden><thead>
+    <tr><th>전략</th><th>시드 수</th><th>고온 비용</th><th>85°C 건수</th><th>최고 T80 (h)</th><th>최고치와 격차 (h)</th><th>상위 3개 적중률</th></tr>
+  </thead><tbody></tbody></table></div>
+</section>
+<p style="margin-top:14px">Lab 01의 논문 부록에서 코팅별 평균 T80을 재생합니다. T80은 흡광도가 초기의 80%로 감소할 때까지의 추정 시간입니다. 비용은 실험 설계를 위한 가상 단위입니다.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1});
+const coating=m=>m==='drop'?'드롭':'스핀';
+let selected=1, settings, session, summary;
+function choose(id){
+  selected=id;
+  const s=session.state;
+  for(const btn of $('tiles').children)btn.setAttribute('aria-pressed',Number(btn.value)===id);
+  $('selected').textContent='조성 #'+id;
+  $('recipe').replaceChildren();
+  const recipe=s.recipes[id-1];
+  for(const k of ['K','Rb','Cs','MA','FA','I']){
+    const el=document.createElement('span');
+    el.textContent=k+' '+recipe[k];
+    $('recipe').append(el);
+  }
+  $('choices').replaceChildren();
+  for(const [t,cost] of Object.entries(s.costs)){
+    const row=s.history.find(r=>r.id===id&&r.temp===Number(t));
+    const eligible=!session.finished&&!row&&(Number(t)===85||s.remaining>=cost+10);
+    const button=document.createElement('button');
+    button.dataset.t=t;button.disabled=!eligible;
+    if(row)button.className='measured';
+    button.textContent=t+'°C';
+    const label=document.createElement('b');
+    label.textContent=row?fmt(row.hours)+' h':session.finished?'미측정':eligible?'측정 · '+cost:'잔액 부족';
+    button.append(label);
+    button.onclick=()=>request('step',{id,temp:Number(t)});
+    $('choices').append(button);
+  }
+  $('status').textContent=session.finished?'실험이 종료됐습니다. 각 조성의 관측값을 확인할 수 있습니다.':
+    '조성을 선택하고 온도를 눌러 측정하세요. 고온 시험에는 85°C 확인 비용 10을 남겨야 합니다.';
+}
+function draw(){
+  const {state:s,policies,score,finished}=session;
+  $('scope').textContent=coating(s.method)+' · 시드 '+settings.seed+' · '+(finished?'종료':'진행 중');
+  const temps=Object.keys(s.costs).map(Number);
+  const total=t=>s.history.filter(r=>r.temp===t).length;
+  const paid=t=>total(t)*s.costs[t];
+  $('legend').innerHTML=temps.map(t=>'<span data-t="'+t+'">● '+t+'°C · '+total(t)+'건</span>').join('');
+  $('spent').textContent=s.spent+' / '+s.budget;
+  $('meter').innerHTML=temps.map(t=>'<span data-t="'+t+'" style="width:'+100*paid(t)/s.budget+'%"></span>').join('');
+  $('balance').textContent='잔액 '+s.remaining+' · 85°C 비용 '+paid(85)+' · 고온 비용 '+(s.spent-paid(85));
+  const best=s.history.filter(r=>r.temp===85).reduce((a,b)=>a.hours>=b.hours?a:b);
+  $('best').textContent=fmt(best.hours)+' h · #'+best.id;
+  $('tiles').replaceChildren();
+  for(const {id} of s.recipes){
+    const measured=s.history.filter(r=>r.id===id).map(r=>r.temp);
+    const btn=document.createElement('button');
+    btn.value=id;btn.textContent=id;
+    btn.setAttribute('aria-label','조성 '+id+' · '+(measured.length?measured.join(', ')+'°C 측정':'미측정'));
+    if(measured.includes(85))btn.className='known';
+    const dots=document.createElement('span');
+    dots.className='dots';
+    for(const t of temps){
+      const dot=document.createElement('i');
+      if(measured.includes(t))dot.dataset.t=t;
+      dots.append(dot);
+    }
+    btn.append(dots);btn.onclick=()=>choose(id);
+    $('tiles').append(btn);
+  }
+  const body=$('log').querySelector('tbody');
+  body.replaceChildren();
+  s.history.forEach(({id,temp,hours,cost},i)=>{
+    const tr=body.insertRow(0);
+    tr.insertCell().textContent=i<4?'초기 '+(i+1):i+1;
+    const button=document.createElement('button');
+    button.textContent='#'+id;button.onclick=()=>choose(id);
+    tr.insertCell().append(button);
+    tr.insertCell().innerHTML='<span data-t="'+temp+'">'+temp+'°C</span>';
+    tr.insertCell().textContent=fmt(hours);
+    tr.insertCell().textContent=cost;
+  });
+  $('log').scrollTop=0;
+  if(!$('policy').options.length){
+    for(const [id,name] of Object.entries(policies))$('policy').add(new Option(name,id));
+    $('policy').value='cost_bo';
+  }
+  $('auto').hidden=finished;$('result').hidden=!finished;
+  if(score)$('result').innerHTML='<h2>'+(score.hit?'상위 3개 적중':'상위 3개 미도달')+'</h2>'+
+    '<div class="highlight">격차 '+fmt(score.regret)+' h</div><p>전체 최고 '+fmt(score.peak)+' h<br>상위 조성 #'+score.top.join(' · #')+'</p>';
+  choose(selected);compare();
+}
+function compare(){
+  if(!summary||!session)return;
+  const {budget,costs,rows}=summary;
+  const method=session.state.method;
+  const data=rows.filter(r=>r.method===method);
+  $('benchScope').textContent=coating(method)+' · 예산 '+budget+' · 비용 85°C / 10'+
+    (method==='drop'?' · 100°C / '+costs['100']:'')+' · 140°C / '+costs['140'];
+  $('note').textContent='저장한 실험의 시드별 평균입니다. 위에서 조건을 바꿔도 이 표는 다시 계산되지 않습니다.';
+  const table=$('summary');table.hidden=false;
+  table.tBodies[0].replaceChildren();
+  for(const r of data){
+    const tr=table.tBodies[0].insertRow();
+    for(const v of [r.label,r.count,fmt(r.hot_cost),fmt(r.confirmed),fmt(r.best),fmt(r.regret),fmt(100*r.hit)+'%'])
+      tr.insertCell().textContent=v;
+  }
+}
+async function request(command,action){
+  const start=command==='view';
+  const next=start?{method:$('method').value}:settings;
+  if(start)for(const k of ['budget','seed','cost100','cost140'])next[k]=$(k).valueAsNumber;
+  if(next.method==='spin')delete next.cost100;
+  $('error').hidden=true;
+  const controls=document.querySelectorAll('main input,main select,main button');
+  controls.forEach(el=>el.disabled=true);
+  try{
+    const response=await fetch('/api/design',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...next,command,actions:start?[]:session.actions,action,policy:$('policy').value||'cost_bo'})});
+    const body=await response.json();
+    if(!response.ok)throw Error(body.error);
+    session=body;settings=next;
+    if(start)selected=1;
+    else if(command!=='finish')selected=body.state.history.at(-1).id;
+  }catch(e){
+    $('error').hidden=false;$('error').textContent=e.message;
+  }finally{
+    controls.forEach(el=>el.disabled=false);
+    $('cost100').disabled=$('method').value==='spin';
+    $('save').disabled=!session;
+    if(session)draw();
+  }
+}
+$('method').onchange=()=>{$('middle').hidden=$('cost100').disabled=$('method').value==='spin'};
+$('config').onsubmit=e=>{e.preventDefault();request('view')};
+for(const command of ['step','run','finish'])$(command).onclick=()=>request(command);
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({settings,...session},null,2)],{type:'application/json'}));
+  link.download='design-'+settings.method+'-'+settings.seed+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+request('view');
+fetch('/api/design/summary').then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(data=>{summary=data;compare()}).catch(()=>{$('note').textContent='저장된 결과가 없습니다. 위 실험실은 바로 이용할 수 있습니다.'});
+</script>
+</html>
