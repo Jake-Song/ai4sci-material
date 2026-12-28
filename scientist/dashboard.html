@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · AI Scientist 벤치마크 | SDL Lab</title>
+<style>
+__LAYOUT__
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section{padding:20px;margin-bottom:16px}
+.grid a{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none}
+.grid a:hover{border-color:var(--mint)}
+.grid b{font-size:16px;letter-spacing:-.4px}
+.grid strong{font-size:13px;font-weight:600;display:inline-block;color:var(--muted);margin-bottom:8px}
+.grid .real,.grid span,.link,summary{color:var(--mint)}
+.grid p{margin-top:6px}
+p,small{line-height:1.7}
+section p{margin:8px 0 12px}
+section p:last-child{margin-bottom:0}
+summary{cursor:pointer;font-weight:600}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th{color:var(--muted);font-weight:500}
+#pairDetails td:last-child,#pairDetails th:last-child{white-space:normal;text-align:left;min-width:215px}
+#pairDetails tbody tr:nth-child(even){background:var(--wash)}
+#pairedScores td:nth-child(4){font-weight:650;color:var(--mint)}
+#pairedScores td:first-child,#pairDetails td:first-child{font-weight:600}
+#board td:nth-child(2){font-size:18px;font-weight:650;color:var(--mint)}
+.bar{height:5px;border-radius:4px;background:var(--track);margin:6px 0 2px;min-width:66px;overflow:hidden}
+.bar i{display:block;height:100%;background:#83b8ea}
+#board tr:first-child .bar i{background:var(--mint)}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+button[aria-pressed=true]{background:var(--wash);color:var(--mint);border-color:var(--mint)}
+button:disabled{cursor:default;opacity:.5}
+#subtitle{color:var(--mint);font-weight:550}
+#scenarioTitle{font-size:15px;margin-top:20px}
+code{overflow-wrap:anywhere;color:var(--mint)}
+#save{color:var(--mint)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .grid{gap:8px}.grid a{padding:12px}.grid b{font-size:14px}.grid p,.grid strong{font-size:12px}
+  section{padding:14px}td,th{padding:9px 7px}
+  .scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:var(--panel)}
+  #board td:nth-child(2){font-size:15px}
+  .bar{min-width:45px}
+}
+@media(max-width:760px){
+  #board,#board tbody{display:block}
+  #board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #board tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  #board td,#board td:first-child{position:static;padding:0;border:0;white-space:normal;text-align:left}
+  #board td:first-child{grid-column:span 3;align-self:center;font-weight:600}
+  #board td:nth-child(2){text-align:right}
+  #board td:last-child{grid-column:1/-1;font-size:12px;color:var(--muted)}
+  #board td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--muted)}
+}
+</style>
+__NAV__
+<main>
+<div class="page-heading">
+  <div><h1>AI Scientist 벤치마크</h1>
+    <p>실험 설계부터 복구까지, 같은 초기 관측과 예산에서 다음 행동을 고르는 전략을 비교합니다.</p>
+  </div>
+  <div class="page-actions"><button id="save" disabled>요약 JSON 저장</button><a class="related" href="/scientist/lab?task=film">박막 공정 복구 →</a><a class="related" href="/scientist/lab">가설 검증과 복구 →</a></div>
+</div>
+<div class="grid">
+  <a href="/design"><strong class="real">A · 실측 자료 재생</strong><div class="row"><b>실험 설계</b><span>↗</span></div>
+    <p>고온 선별과 85°C 확인에 예산을 나눕니다.</p></a>
+  <a href="/causal"><strong>B · 합성 데이터</strong><div class="row"><b>인과관계 발견</b><span>↗</span></div>
+    <p>변수에 개입해 원인과 결과를 구별합니다.</p></a>
+  <a href="/scientist/lab?task=discovery"><strong>C · 합성 데이터</strong><div class="row"><b>법칙 발견</b><span>↗</span></div>
+    <p>네 가설을 구분하고 새 조건에서 검증합니다.</p></a>
+  <a href="/scientist/lab?task=recovery"><strong>D · 합성 데이터</strong><div class="row"><b>실험 복구</b><span>↗</span></div>
+    <p>이상 원인을 진단하고 새 시료로 확인합니다.</p></a>
+</div>
+<section id="intro">
+  <div class="row"><h2>종합점수</h2><small id="scope"></small></div>
+  <p id="subtitle" role="status">벤치마크를 불러오는 중입니다.</p>
+  <div class="scroll"><table id="board"></table></div>
+  <div id="method" hidden>
+    <p>각 과제는 100점 만점입니다. 종합점수는 네 과제의 단순 평균이며 A는 두 코팅의 평균입니다. 괄호는 같은 시드끼리 고정 계획과 비교한 점수 차이의 95% 부트스트랩 구간입니다.</p>
+    <details>
+      <summary>전략 구성과 점수 계산 기준</summary>
+      <p>고정 계획은 A에서 먼저 140°C로 선별한 후 85°C로 확인하고, B에서 변수를 차례로 고정합니다. C는 실험점 사이 거리가 넓게 측정하고 D는 정해진 순서로 점검합니다. 적응형 계획은 A에서 비용 대비 기대 개선을, B·C·D에서 정보 이득을 사용합니다.</p>
+      <p>A는 확인한 최고 수명을 전체 최고 수명으로 나눈 비율입니다. B는 방향 간선 F1과 효과 예측 점수의 평균입니다. 효과 예측 점수는 0 예측의 RMSE를 0 예측과 실제 예측의 RMSE 합으로 나눕니다.</p>
+      <p>C는 법칙 식별 성공 여부와 1 / (1 + 정규화 RMSE)의 평균입니다. D는 진단 성공 여부와 검증까지 마친 복구 성공 여부의 평균입니다. B·C의 종합점수에는 모든 전략에 공통 추정기를 사용합니다.</p>
+      <p>무작위 전략도 B·C에서는 관측값을 공통 추정기에 제공합니다. D에서는 점검과 수리를 모두 무작위로 고릅니다. 고정 계획과 적응형 계획은 같은 진단기를 씁니다. A는 기존 조성 64개의 초기 순서를 바꾸어 반복합니다. 구간은 이 시뮬레이션의 시드 변동만 나타냅니다.</p>
+    </details>
+  </div>
+</section>
+<section id="paired" hidden>
+  <div class="row"><h2>공정 복구 · Full → Blind</h2><small id="conditions"></small></div>
+  <p>같은 시드에서 Full은 고장 모형을 공개하고 Blind는 공정 설정과 관측 기록, 행동과 비용만 제공합니다. Hybrid는 두 조건 모두 공정 모형을 사용하는 수치 전략의 추천을 받았습니다.</p>
+  <div class="scroll"><table id="pairedScores"></table></div>
+  <p id="caseMix"></p>
+  <div class="row"><h3>점검과 수리 순서</h3><select id="pairPolicy" aria-label="비교 전략"></select></div>
+  <div class="scroll"><table id="pairDetails"></table></div>
+</section>
+<section id="detail" hidden>
+  <div class="row"><h2>과제별 결과</h2><div class="actions" id="tasks"></div></div>
+  <p id="note"></p>
+  <div class="scroll"><table id="raw"></table></div>
+  <p id="explanation"></p>
+  <div id="breakdown" hidden>
+    <h3 id="scenarioTitle"></h3>
+    <div class="scroll"><table id="scenarios"></table></div>
+  </div>
+  <div id="additional" hidden>
+    <h3>모델이 직접 제출한 가설</h3>
+    <p>아래 점수는 모델이 보고한 답을 따로 채점한 결과이며, 공통 추정기로 평가한 종합점수와 구분합니다.</p>
+    <div class="scroll"><table id="direct"></table></div>
+  </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names={design:'A 설계',causal:'B 인과',discovery:'C 법칙',recovery:'D 복구'};
+const f=(n,d=2)=>n==null?'—':n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=n=>f(n*100,1)+'%';
+const sign=n=>(n>0?'+':'')+f(n);
+let data;
+function table(id,labels,rows){
+  const el=$(id);
+  el.replaceChildren();
+  const head=el.createTHead().insertRow();
+  for(const label of labels){
+    const th=document.createElement('th');th.textContent=label;th.scope='col';head.append(th);
+  }
+  const body=el.createTBody();
+  for(const row of rows){
+    const tr=body.insertRow();
+    for(const [index,value] of row.entries()){
+      const cell=tr.insertCell();
+      if(id==='board'&&index>=2)cell.dataset.label=labels[index]+' ';
+      if(value instanceof Node)cell.append(value);else cell.textContent=value;
+    }
+  }
+}
+function bar(score){
+  const box=document.createElement('div'),track=document.createElement('div'),fill=document.createElement('i');
+  box.textContent=f(score);
+  track.className='bar';fill.style.width=score+'%';track.append(fill);box.append(track);
+  return box;
+}
+function detail(task){
+  for(const el of $('tasks').children)el.setAttribute('aria-pressed',el.value===task);
+  const {rows,budget,costs}=data.tasks[task];
+  let columns,values,note,explanation;
+  switch(task){
+    case 'design':
+      columns=['코팅','고온 비용','85°C 건수','최고 T80 (h)','격차 (h)','상위 3개 적중률'];
+      values=r=>[r.method==='drop'?'드롭':'스핀',f(r.hot_cost),f(r.confirmed),f(r.best,1),f(r.regret,1),pct(r.hit)];
+      note='총예산 '+budget+' · 초기 4건 포함 · 측정 비용 85°C '+costs['85']+' / 100°C '+costs['100']+' (드롭 전용) / 140°C '+costs['140'];
+      explanation='격차는 전체 최고 T80에서 85°C로 확인한 최고 T80을 뺀 값입니다. 코팅별로 비교하세요. 측정 비용은 가상 단위입니다.';
+      break;
+    case 'causal':
+      columns=['초기 F1','최종 F1','효과 RMSE','F1 ≥ 0.8 도달률','첫 도달 (회)','구조 수정 (회)'];
+      values=r=>[f(r.initial_f1,3),f(r.f1,3),f(r.rmse,3),pct(r.success_rate),f(r.first_hit),f(r.revisions)];
+      note='초기 관측 24건 · 개입 '+budget+'회 · 개입당 시료 4개';
+      explanation='간선은 방향까지 일치해야 합니다. 첫 도달은 성공한 실험만, RMSE는 별도 개입 강도에서 예측한 평균 수명 효과의 오차를 집계합니다.';
+      break;
+    case 'discovery':
+      columns=['법칙 적중률','예측 RMSE','정규화 RMSE','가설 수정 (회)'];
+      values=r=>[pct(r.correct),f(r.rmse,3),f(r.nrmse,3),f(r.revisions)];
+      note='초기 관측 4건 · 추가 측정 '+budget+'회 · 난이도별 후보식 4개';
+      explanation='정규화 RMSE는 미관측 조건의 예측 오차를 해당 조건의 실제 응답 표준편차로 나눈 값입니다.';
+      break;
+    case 'recovery':
+      columns=['진단 정확도','복구 성공률','평균 비용','성공 시 비용'];
+      values=r=>[pct(r.correct),pct(r.recovered),f(r.spent),f(r.recovery_cost)];
+      note=(data.film?'Lab 01 · '+data.film.method+' #'+data.film.id+' · ':'')+'총예산 '+budget+' · 수리 4 · 새 시료 3개 검증 2';
+      explanation='원인을 맞히고 새 시료에서 정상값 100과의 RMS 편차가 8 이하여야 성공합니다. 성공 시 비용은 복구한 실험만 평균합니다.';
+  }
+  $('note').textContent=note;$('explanation').textContent=explanation;
+  table('raw',['전략','점수',...columns],rows.map(r=>[r.label,f(r.points),...values(r)]));
+  $('breakdown').hidden=!rows[0].scenarios;
+  if(rows[0].scenarios){
+    const c=task==='discovery', levels=['선형과 비선형','온도 의존성','경쟁 반응','순위 역전','전이와 이력'];
+    $('scenarioTitle').textContent=c?'난이도별 법칙 적중률':'이상 원인별 복구 성공률';
+    table('scenarios',[c?'난이도':'실제 원인','시드 수',...rows.map(r=>r.label)],
+      rows[0].scenarios.map((s,i)=>[c?s.name+' · '+levels[Number(s.name)-1]:s.name,s.count,
+        ...rows.map(r=>pct(r.scenarios[i][c?'correct':'recovered']))]));
+  }
+  const direct=rows.filter(r=>r.direct);
+  $('additional').hidden=!direct.length;
+  if(direct.length){
+    const b=task==='causal';
+    table('direct',['전략','직접 답변 점수',b?'F1':'법칙 적중률',b?'효과 RMSE':'정규화 RMSE'],
+      direct.map(({label,direct:r})=>[label,f(r.points),b?f(r.f1,3):pct(r.correct),f(b?r.rmse:r.nrmse,3)]));
+  }
+}
+function paired(c){
+  $('paired').hidden=false;
+  $('conditions').textContent=c.film.method+' #'+c.film.id+' · '+c.seeds+'시드 · 비용 단위는 모의 예산';
+  const change=(r,k,d=1)=>f(r.full[k],d)+' → '+f(r.blind[k],d);
+  table('pairedScores',['전략','복구 성공 (건)','평균 비용','비용 변화','평균 점검 횟수','모델 응답 수'],
+    c.rows.map(r=>[r.policy,change(r,'recovered',0),change(r,'spent'),sign(r.delta),change(r,'probes'),change(r,'calls',0)]));
+  $('caseMix').textContent=Object.entries(c.scenarios).map(([k,n])=>k+' '+n+'건').join(' · ')+
+    ' / 비용 변화는 Blind에서 Full을 뺀 값입니다.';
+  const sel=$('pairPolicy');
+  sel.replaceChildren(...c.rows.map(r=>new Option(r.policy,r.policy)));
+  sel.onchange=()=>table('pairDetails',['시드','고장','조건','복구','비용','행동 순서'],
+    c.pairs.filter(p=>p.policy===sel.value).flatMap(p=>['full','blind'].map(side=>
+      [p.seed,p.cause,side==='full'?'Full':'Blind',p[side].recovered?'성공':'실패',p[side].spent,p[side].path])));
+  sel.onchange();
+}
+function render(){
+  if(data.comparison)paired(data.comparison);
+  const {tasks,seeds,leaderboard,providers}=data;
+  if(data.film&&data.blind){
+    document.querySelector('.grid a[href="/scientist/lab?task=recovery"] p').textContent='기본 규칙이 공개된 수동 실험실입니다.';
+  }
+  if(data.film){
+    const url='/scientist/lab?'+new URLSearchParams({task:'film',method:data.film.method,id:data.film.id});
+    for(const link of document.querySelectorAll('a[href="/scientist/lab?task=film"],a[href="/scientist/lab?task=recovery"]'))link.href=url;
+  }
+  const total=Object.values(tasks).reduce((n,t)=>n+t.rows.length*seeds,0);
+  $('scope').textContent='v'+data.version+' · 시드 '+seeds+'개 · '+total.toLocaleString('ko-KR')+'회 실험';
+  const models=Object.values(providers).map(p=>p.model);
+  $('subtitle').textContent=models.length?'수치 기준 전략과 '+models.join(', ')+' 비교':'수치 기준 전략 비교 · LLM 실행 결과 없음';
+  if(leaderboard.length){
+    table('board',['전략','종합',...Object.values(names),'고정 계획 대비 (점)'],
+      leaderboard.map(({track,label,scores,total,vs_balanced:d})=>[
+        label,f(total),...Object.keys(names).map(t=>bar(scores[t])),
+        track==='balanced'?'기준':sign(d.mean)+(d.ci95?' ('+d.ci95.map(sign).join(' ~ ')+')':'')]));
+    $('method').hidden=false;
+    if(seeds<10)$('method').querySelector('p').textContent='종합점수는 네 과제의 단순 평균이며 A는 두 코팅의 평균입니다. 신뢰 구간은 시드가 10개 이상일 때 표시합니다.';
+  }else $('subtitle').textContent='일부 과제만 실행해 과제별 지표를 표시합니다. 네 과제를 모두 마치면 종합점수가 표시됩니다.';
+  if(data.blind){
+    $('intro').querySelector('h2').textContent='Blind · 공정 복구';
+    $('subtitle').textContent=Object.values(providers).map(p=>p.model+' ('+p.effort+')').join(' · ')+
+      ' / 모델에 고장 공식과 점검 효과를 제공하지 않았습니다.';
+  }
+  $('detail').hidden=false;
+  for(const task of Object.keys(tasks)){
+    const b=document.createElement('button');b.textContent=names[task];b.value=task;
+    b.onclick=()=>detail(task);$('tasks').append(b);
+  }
+  detail(Object.keys(tasks)[0]);
+  $('save').disabled=false;
+}
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='scientist-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+fetch('/api/scientist/summary').then(async r=>{
+  if(!r.ok)throw Error('missing');
+  data=await r.json();render();
+}).catch(()=>{
+  $('subtitle').textContent='저장된 종합 결과가 없습니다. 위 실험실은 바로 사용할 수 있습니다. 저장소 루트에서 아래 명령으로 벤치마크를 실행하세요.';
+  const code=document.createElement('code');code.textContent='.venv/bin/python scientist/benchmark.py';$('intro').append(code);
+});
+</script>
+</html>

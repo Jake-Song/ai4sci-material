@@ -3,20 +3,20 @@
 from importlib import import_module
 
 TASKS = {
-    "design": ("05_design.design", "DesignLab", 120),
-    "causal": ("06_causal.causal", "CausalLab", 12),
-    "discovery": ("07_scientist.discovery", "DiscoveryLab", 8),
-    "recovery": ("07_scientist.recovery", "RecoveryLab", 12),
+    "design": ("design", "DesignLab", 120),
+    "causal": ("causal", "CausalLab", 12),
+    "discovery": ("discovery", "DiscoveryLab", 8),
+    "recovery": ("recovery", "RecoveryLab", 12),
 }
 
 
 def domain(task):
-    return import_module("labs." + TASKS[task][0])
+    return import_module("scientist." + TASKS[task][0])
 
 
 def new_lab(task, settings):
     if task == "recovery" and "film" in settings:
-        module = import_module("labs.07_scientist.film_recovery")
+        module = import_module("scientist.film_recovery")
         return module.FilmRecoveryLab(**settings)
     return getattr(domain(task), TASKS[task][1])(**settings)
 

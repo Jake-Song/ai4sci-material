@@ -1,4 +1,4 @@
-"""Exercise the dashboard on a temporary loopback port."""
+"""Exercise the AI Scientist dashboard on a temporary loopback port."""
 
 import hashlib
 import json
@@ -9,10 +9,9 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
-from unittest.mock import patch
 
 import dashboard
-from common.navigation import PARENTS, TABS, with_navigation
+from common.navigation import PARENTS, TABS
 
 
 class DashboardTests(unittest.TestCase):
@@ -20,7 +19,7 @@ class DashboardTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        server = dashboard.create_server(port=0, real_root=self.root, scientist_root=self.root)
+        server = dashboard.create_server(port=0, scientist_root=self.root)
         self.addCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.shutdown)
@@ -35,24 +34,12 @@ class DashboardTests(unittest.TestCase):
             self.get(route)
         self.assertEqual(err.exception.code, code)
 
-    def test_navigation_and_static_reports(self):
-        self.assertEqual(self.get("/"), self.get("/real"))
-        self.assertEqual(list(TABS), ["/real", "/property", "/hypothesis", "/hypothesis-v2",
-                                     "/design", "/causal", "/scientist"])
-        self.assertEqual(set(TABS) | set(PARENTS), set(dashboard.LIVE) | set(dashboard.REPORTS))
+    def test_navigation(self):
+        self.assertEqual(self.get("/"), self.get("/scientist"))
+        self.assertEqual(list(TABS), ["/scientist", "/design", "/causal"])
+        self.assertEqual(set(TABS) | set(PARENTS), set(dashboard.LIVE))
         for page in dashboard.LIVE:
             self.check_layout(page, self.get(page))
-        for page in dashboard.REPORTS.copy():
-            path = self.root / (page.replace("/", "-") + ".html")
-            with patch.dict(dashboard.REPORTS, {page: path}):
-                self.check_status(page, 404)
-                path.write_text("보고서")
-                self.assertEqual(self.get(page + "/"), "보고서")
-                path.write_text('<header><nav aria-label="실험">이전 메뉴</nav></header><p>본문</p>')
-                refreshed = self.get(page)
-                self.assertIn('href="/scientist"', refreshed)
-                self.assertNotIn('이전 메뉴', refreshed)
-                self.assertIn('<p>본문</p>', refreshed)
         self.check_status("/api/campaigns", 404)
 
     def post(self, route, data):
@@ -142,29 +129,3 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(f'href="{owner}"', body)
             else:
                 self.assertNotIn(f'href="{child}"', body)
-
-    def test_report_templates(self):
-        labs = dashboard.ROOT / "labs"
-        for page, template in {
-            "/property": "02_property/report.html",
-            "/property/spatial": "02_property/spatial.html",
-            "/hypothesis": "03_hypothesis/report.html",
-            "/hypothesis-v2": "04_hypothesis_v2/report.html",
-        }.items():
-            with self.subTest(page=page):
-                self.check_layout(page, with_navigation((labs / template).read_text(), page))
-
-    def test_real_lab_and_comparison(self):
-        url = "/api/real/lab?method=spin&id=46&stage="
-        self.assertEqual(list(json.loads(self.get(url + "mix"))), ["mix"])
-        self.assertGreater(json.loads(self.get(url + "age"))["age"]["hours"], 0)
-        self.check_status(url + "coat&rpm=0", 400)
-        self.check_status("/api/real?mode=unknown", 400)
-        self.check_status("/api/real", 404)
-        joint = self.root / "joint"
-        joint.mkdir()
-        for name in ("drop", "spin"):
-            (joint / f"{name}_bo.jsonl").touch()
-        with patch.object(dashboard, "dashboard_data", return_value={}) as read:
-            self.assertEqual(json.loads(self.get("/api/real"))["availableModes"], ["joint"])
-            read.assert_called_once_with(joint)
