@@ -1,6 +1,7 @@
 """Local reports and stateless lab simulations. No remote inference endpoints."""
 
 import argparse
+import hashlib
 import json
 import sys
 import urllib.parse
@@ -113,8 +114,15 @@ def create_server(host="127.0.0.1", port=8765, real_root=OUTPUTS / "real_sdl",
                     )
             if path in {f"/api/{task}/summary" for task in (*TASKS, "scientist")}:
                 try:
-                    summary = json.loads((scientist_root / "summary.json").read_text(encoding="utf-8"))
+                    raw = (scientist_root / "summary.json").read_bytes()
+                    summary = json.loads(raw)
                     task = path.split("/")[2]
+                    if task == "scientist" and summary.get("blind"):
+                        comparison_path = scientist_root / "comparison.json"
+                        if comparison_path.is_file():
+                            paired = json.loads(comparison_path.read_text(encoding="utf-8"))
+                            if paired["summary_sha256"] == hashlib.sha256(raw).hexdigest():
+                                summary["comparison"] = paired
                     return self.send(summary if task == "scientist" else summary["tasks"][task])
                 except (FileNotFoundError, KeyError):
                     return self.send({"error": "해당 벤치마크 결과가 없습니다."}, HTTPStatus.NOT_FOUND)

@@ -34,6 +34,14 @@ section p{margin-top:8px}
 .track span{display:block;height:100%;background:var(--mint)}
 #score{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #score b{display:block;color:var(--mint);font-size:17px;overflow-wrap:anywhere}
+#filmSettings{display:grid;gap:8px}
+#filmSettings summary{cursor:pointer;color:var(--mint);font-size:13px}
+#filmSettings details .pair{margin-top:6px}
+#filmPanel{margin:14px 0;min-width:0}
+#filmPanel a{color:var(--mint)}
+#filmPanel .scroll{margin:6px 0}
+#filmPanel td:last-child{color:var(--mint)}
+.grid>section{min-width:0}
 #plot svg{display:block;width:100%;margin-top:10px}
 .scroll{overflow:auto;max-height:360px;margin-top:10px}
 table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
@@ -54,11 +62,12 @@ __NAV__
 <main>
 <div class="page-heading">
   <div><h1>가설 검증과 실험 복구</h1>
-  <p>합성 데이터로 실험을 설계하고 가설을 검증합니다. 실험을 종료하면 숨긴 정답과 평가 결과를 확인할 수 있습니다.</p></div>
+  <p>가상 실험으로 가설을 검증하고 고장 원인을 진단합니다. 실험을 종료하면 숨긴 정답과 평가 결과를 확인할 수 있습니다.</p></div>
   <div class="page-actions"><a href="/scientist" class="related">← AI Scientist 종합 점수</a></div>
 </div>
 <div class="modes" role="group" aria-label="실험 종류">
   <button id="discovery">C · 법칙 발견</button><button id="recovery">D · 실험 복구</button>
+  <button id="film">D · Lab 01 공정 복구</button>
 </div>
 <p role="alert" id="error" class="warn" hidden></p>
 <div class="grid">
@@ -68,6 +77,23 @@ __NAV__
       <div class="pair">
         <label>시드<input id="seed" type="number" min="0" max="999999" value="0" required></label>
         <label>예산<input id="budget" type="number" min="1" max="40" value="8" required></label>
+      </div>
+      <div id="filmSettings" hidden>
+        <div class="pair">
+          <label>코팅 방식<select id="method"><option value="spin">스핀</option><option value="drop">드롭</option></select></label>
+          <label>조성 B 번호<input type="number" id="id" min="1" max="64" value="46" required></label>
+        </div>
+        <details><summary>제조 조건 · film-v2</summary>
+          <div class="pair">
+            <label>혼합 (분)<input type="number" id="mix_minutes" min="1" max="30" value="10" required></label>
+            <label>도포 (μL)<input type="number" id="volume" min="30" max="90" value="60" required></label>
+          </div>
+          <label id="spinRate">회전 (rpm)<input type="number" id="rpm" min="1000" max="5000" value="3000" required></label>
+          <div class="pair">
+            <label>열처리 (°C)<input type="number" id="temperature" min="70" max="150" value="110" required></label>
+            <label>열처리 (분)<input type="number" id="minutes" min="5" max="60" value="20" required></label>
+          </div>
+        </details>
       </div>
       <p id="hint"></p>
       <button>새 실험 시작</button>
@@ -86,12 +112,18 @@ __NAV__
     <div class="row"><h2 id="title"></h2><small id="progress"></small></div>
     <p id="goal"></p>
     <p id="status" role="status"></p>
+    <div id="filmPanel" hidden>
+      <div class="row"><b id="recipe"></b><a id="labLink">Lab 01에서 조건 보기 ↗</a></div>
+      <p id="settingsText"></p>
+      <div class="scroll"><table id="stages"></table></div>
+      <p id="filmNote"></p>
+    </div>
     <div id="plot"></div>
     <div id="key" class="phaseKey" hidden></div>
     <p id="note"></p>
     <details id="guide" hidden>
       <summary class="guide">진단 실험별로 배제하는 원인</summary>
-      <p>각 점검은 해당 원인의 영향을 한 번만 차단합니다. 정상 범위로 돌아오는지 관찰하세요. 정상 측정에도 표준편차 5의 잡음이 있습니다.</p>
+      <p id="probeHint">각 점검은 해당 원인의 영향을 한 번만 차단합니다. 정상 범위로 돌아오는지 관찰하세요. 정상 측정에도 표준편차 5의 잡음이 있습니다.</p>
       <div class="scroll"><table id="probes"></table></div>
     </details>
   </section>
@@ -112,7 +144,7 @@ const fmt=(x,d=3)=>x==null?'—':x.toFixed(d);
 const levels=['선형과 비선형','아레니우스','경쟁 반응','안정성 역전','상전이와 히스테리시스'];
 const phases={normal:'정상',incident:'이상',diagnostic:'진단',repair:'수리',verify:'검증'};
 const colors={normal:'var(--muted)',incident:'#ffb084',diagnostic:'#98bfff',verify:'var(--mint)'};
-const runs={discovery:{seed:0,budget:8},recovery:{seed:0,budget:12}};
+const runs={discovery:{seed:0,budget:8},recovery:{seed:0,budget:12},film:{seed:0,budget:12}};
 let task;
 function table(id,labels,rows){
   const element=$(id);
@@ -187,10 +219,45 @@ function qualityPlot(rows){
   });
   $('plot').innerHTML=`<svg role="img" aria-label="기록 번호별 시료 품질 지수" viewBox="0 0 ${w} 232" fill="var(--muted)" font-size="12">${svg}</svg>`;
 }
+const filmFields=['method','id','mix_minutes','volume','rpm','temperature','minutes'];
+function readFilm(){
+  return Object.fromEntries(filmFields.map(k=>[k,k==='method'?$(k).value:$(k).valueAsNumber]));
+}
+function filmPanel(s){
+  const f=s.film, normal=s.history.filter(r=>r.phase==='normal'&&r.action==='repeat');
+  const incident=s.history.filter(r=>r.phase==='incident');
+  const last=s.history.filter(r=>r.samples[0]?.id===f.id&&['diagnostic','verify'].includes(r.phase)).at(-1);
+  const groups=[normal,incident,...(last?[[last]]:[])];
+  const columns=groups.map(rows=>rows.flatMap(r=>r.samples));
+  const mean=(samples,k)=>samples.reduce((n,v)=>n+v[k],0)/samples.length;
+  const fields=[['배합 오차','deviation'],['혼합 균일도','uniformity'],['평균 두께','mean_nm',' nm'],
+    ['두께 변동계수','cv'],['열처리 전환율','conversion'],['열 손상','damage'],['85°C T80','hours',' h']];
+  $('recipe').textContent=(f.method==='spin'?'스핀':'드롭')+' · 조성 B #'+f.id+' · 대조 A #'+f.control_id;
+  $('settingsText').textContent='혼합 '+f.mix_minutes+'분 · '+f.volume+' μL'+(f.method==='spin'?' · '+f.rpm+' rpm':'')+
+    ' · 열처리 '+f.temperature+'°C '+f.minutes+'분 · 정상 기준 '+fmt(columns[0][0].reference_h,1)+' h';
+  const query=new URLSearchParams({version:f.version,seed:runs.film.seed});
+  for(const k of filmFields)query.set(k,f[k]);
+  $('labLink').href='/real/lab?'+query;
+  table('stages',['공정 지표','정상 2개','이상 2개',...(last?[last.phase==='verify'?'검증 3개':s.labels[last.action]]:[])],
+    fields.map(([name,k,unit])=>[name,...columns.map(samples=>fmt(mean(samples,k)*(unit?1:100),1)+(unit||'%'))]));
+  $('filmNote').textContent='조성 B의 단계별 평균입니다. 모의 고장 계수는 실측으로 보정하지 않았습니다. 대조 조성과 표준판은 아래 실험 기록에 표시합니다. 품질 지수는 같은 조건의 정상 T80 평균을 100으로 환산한 값입니다.';
+  const rows=[];
+  s.history.forEach((r,i)=>{
+    const base=[i+1,phases[r.phase],s.labels[r.action]];
+    for(const [j,v] of (r.samples.length?r.samples:[{}]).entries()){
+      rows.push([...base,j?'—':r.cost,v.id?'#'+v.id:'—',fmt(v.quality,1),fmt(v.hours,1),
+        ...fields.slice(0,-1).map(([,k,unit])=>v[k]==null?'—':fmt(v[k]*(unit?1:100),2))]);
+    }
+  });
+  table('log',['번호','단계','실험','비용','조성','지수','T80 (h)','배합 오차 %','균일도 %','두께 nm','두께 CV %','전환율 %','열 손상 %'],rows);
+}
 function recovery({state:s,score}){
   $('actionLabel').textContent='직접 선택';
   $('action').replaceChildren(...s.actions.map(({action:a},i)=>new Option(s.labels[a]+' · 비용 '+s.costs[a],i)));
-  $('title').textContent='시료 품질 변화';
+  $('title').textContent=s.film?'박막 제조 공정 · 85°C 수명 복구':'시료 품질 변화';
+  $('probeHint').textContent=s.film?
+    '분주기 이상은 요오드 투입량을 줄여 두께 편차를 키우고 전환율을 낮춥니다. 상분리는 혼합을 방해합니다. 시약 변질과 환경 이상은 모두 전환을 늦춥니다. 센서 드리프트는 측정값만 높입니다. 점검 효과는 해당 시료에만 적용됩니다.':
+    '각 점검은 해당 원인의 영향을 한 번만 차단합니다. 정상 범위로 돌아오는지 관찰하세요. 정상 측정에도 표준편차 5의 잡음이 있습니다.';
   $('goal').textContent='정상 시료의 품질 지수는 약 100입니다. 이상 원인을 진단한 뒤 한 번만 수리하고 새 시료 3개로 복구를 확인하세요.';
   $('status').textContent=s.diagnosis?'선택한 원인 · '+s.causes[s.diagnosis]:'아직 원인을 선택하지 않았습니다.';
   qualityPlot(s.history);
@@ -198,7 +265,8 @@ function recovery({state:s,score}){
   table('probes',['점검','일시적으로 차단하는 영향'],Object.entries(s.model.bypassed_by_probe)
     .map(([key,causes])=>[s.labels[key],causes.map(k=>s.causes[k]).join(', ')||'없음']));
   $('note').textContent='가로축은 기록 번호입니다. 음영은 100 ± 8 구간이며 세로 점선은 수리 시점입니다. 원인을 맞히고 검증 시료 3개의 품질 지수가 기준값 100에서 벗어난 정도(RMS)가 8 이하면 복구에 성공합니다.';
-  table('log',['번호','단계','실험','품질 지수','비용'],s.history.map((r,i)=>
+  if(s.film)filmPanel(s);
+  else table('log',['번호','단계','실험','품질 지수','비용'],s.history.map((r,i)=>
     [i+1,phases[r.phase],s.labels[r.action],r.values.map(v=>fmt(v,1)).join(' · ')||'—',r.cost]));
   if(score)stats([['실제 원인',s.causes[score.truth]],['원인 판정',!score.diagnosis?'미제출':score.correct?'일치':'불일치'],
     ['복구 검증',score.rms==null?'미검증':score.recovered?'성공':'미달'],['복구 비용',score.recovery_cost??'—'],
@@ -207,7 +275,7 @@ function recovery({state:s,score}){
 function warn(){
   const s=runs[task].data?.state;
   let warning='';
-  if(task==='recovery'&&s&&!s.done){
+  if(task!=='discovery'&&s&&!s.done){
     const key=s.actions[$('action').value]?.action;
     if(!s.diagnosis&&s.remaining-(s.costs[key]||0)<(key?.startsWith('fix_')?2:6))
       warning='이 행동을 선택하면 복구 검증까지 진행할 예산이 부족합니다.';
@@ -219,7 +287,8 @@ function draw(){
   const {seed,budget,data}=runs[task],{state:s,policies,finished}=data;
   $('controls').hidden=finished;$('score').hidden=!finished;
   $('test').hidden=task!=='discovery'||!finished;
-  $('guide').hidden=$('key').hidden=task!=='recovery';
+  $('guide').hidden=$('key').hidden=task==='discovery';
+  $('filmPanel').hidden=!s.film;
   $('progress').textContent=`시드 ${seed} · 예산 ${s.spent} / ${budget} · ${finished?'종료':s.remaining+' 남음'}`;
   $('policy').replaceChildren(...Object.entries(policies).map(([key,label])=>new Option(label,key)));
   $('policy').value=runs[task].policy||'info';
@@ -235,23 +304,30 @@ async function send(command,action){
   controls.forEach(el=>el.disabled=true);
   $('error').hidden=true;
   try{
-    const response=await fetch('/api/'+task,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({command,seed,budget,policy:run.policy||'info',actions:start?[]:run.data.actions,action})});
+    const film=task==='film'?(start?readFilm():run.film):undefined;
+    const response=await fetch('/api/'+(film?'recovery':task),{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({command,seed,budget,film,policy:run.policy||'info',actions:start?[]:run.data.actions,action})});
     const data=await response.json();
     if(!response.ok)throw Error(data.error);
-    Object.assign(run,{seed,budget,data});draw();
+    Object.assign(run,{seed,budget,film,data});draw();
   }catch(error){
     $('error').textContent='실험을 진행할 수 없습니다. '+error.message;
     $('error').hidden=false;
   }finally{
     controls.forEach(el=>el.disabled=false);
+    for(const k of filmFields)$(k).disabled=task!=='film';
     $('save').disabled=!run.data;
   }
 }
 function change(next){
   task=next;
+  $('seed').max=task==='film'?4294967295:999999;
+  $('filmSettings').hidden=task!=='film';
+  for(const k of filmFields)$(k).disabled=task!=='film';
+  $('filmPanel').hidden=true;
   for(const key of Object.keys(runs))$(key).setAttribute('aria-pressed',key===task);
   $('hint').textContent=task==='discovery'?'시드 0~4는 각 단계의 예시입니다. 5씩 더하면 같은 단계의 다른 실험이 열립니다.':
+    task==='film'?'Lab 01 모의 공정입니다. 수리와 검증에 예산 6을 남기세요. 변경한 조건은 새 실험부터 적용됩니다.':
     '수리에 예산 4, 검증에 2가 필요합니다. 점검에 쓸 비용을 따로 남겨 두세요.';
   $('seed').value=runs[task].seed;$('budget').value=runs[task].budget;
   $('error').hidden=true;
@@ -272,8 +348,19 @@ $('save').onclick=()=>{
   link.download=task+'-'+run.seed+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 window.addEventListener('resize',()=>{
-  if(task==='recovery'&&runs[task].data)qualityPlot(runs[task].data.state.history);
+  if(task!=='discovery'&&runs[task].data)qualityPlot(runs[task].data.state.history);
 });
-change(new URLSearchParams(location.search).get('task')==='recovery'?'recovery':'discovery');
+const params=new URLSearchParams(location.search);
+$('method').onchange=()=>$('spinRate').hidden=$('method').value!=='spin';
+for(const k of filmFields){
+  if(!params.has(k))continue;
+  const input=$(k), initial=input.value;
+  input.value=params.get(k);
+  if(!input.value||!input.validity.valid)input.value=initial;
+}
+$('method').onchange();
+const seed=Number(params.get('seed'));
+if(Number.isInteger(seed)&&seed>=0&&seed<=4294967295)runs.film.seed=seed;
+change(Object.hasOwn(runs,params.get('task'))?params.get('task'):'discovery');
 </script>
 </html>

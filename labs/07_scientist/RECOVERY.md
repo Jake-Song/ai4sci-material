@@ -38,3 +38,52 @@
 기준 전략은 예산이 허용하면 수리와 검증 비용 6을 남깁니다. 원인을 추론하는 세 전략은 같은 확률모형을 사용합니다. 강도를 다섯 균등 구간의 중점으로 근사하고 관측한 지수의 가우스 우도로 원인과 강도의 결합분포를 갱신합니다. 정보 이득은 품질 지수 0~200을 2 간격으로 이산화하고 강도를 주변화해 원인과 다음 관측 간 상호정보량을 근사합니다. 이 전략들은 공개한 모형을 알고 있으므로 미지의 실제 고장 진단으로 일반화하기 어렵습니다.
 
 저장소 루트에서 `.venv/bin/python -m unittest discover -s labs/07_scientist -p 'test_recovery.py' -v`로 점검할 수 있습니다.
+
+## Lab 01 공정 복구 모드
+
+[공정 복구 실험실](http://127.0.0.1:8765/scientist/lab?task=film)에서 **자동 1회**로 진단 과정을 관찰하거나 점검·수리·검증을 직접 선택할 수 있습니다. [Lab 01](http://127.0.0.1:8765/real/lab)의 **공정 복구 · film-v2** 링크는 조성, 코팅, 시드와 제조 조건을 전달합니다. 복구는 항상 `film-v2`로 새 시료를 만듭니다. 기존 시료의 관측 기록은 가져오지 않습니다. 기본값은 스핀 코팅 46번입니다.
+
+- 조성 B는 선택한 조성입니다. 대조 A는 1번이며 B가 1번일 때만 2번입니다. 표준판을 제외한 모든 측정은 Lab 01의 조성별 실측 85°C 평균을 바탕으로 배합, 9×9 코팅, 열처리, 열화를 매번 다시 계산합니다.
+- 정상 지수 100은 각각의 조성·코팅·공정에서 별도로 모의한 정상 시료 8개(보정 시드 0~7)의 평균 T80입니다. 측정 지수는 관측 T80을 이 기준으로 나눈 백분율입니다. 표준판은 100을 기준으로 센서만 검사합니다. 측정에는 상대 표준편차 1.8%의 잡음이 있습니다.
+- 시드별 원인 하나와 강도 s(12~28), 진단별 일시 차단, 예산과 수리 규칙은 기존 모드와 같습니다. 원인에 맞게 수리하면 다음 제조부터 고장 효과가 사라집니다. 수리 후 새 B 시료 3개의 지수가 100에서 벗어난 RMS가 8 이하이고 원인도 맞아야 성공합니다.
+- 실험 기록에 배합 오차, 혼합 균일도, 평균 두께와 두께 변동계수, 열처리 전환율, 열 손상, 측정 T80과 기준 T80을 저장합니다. 표준판과 수리에는 제조값이 없습니다.
+
+| 원인 | 공정에 적용하는 가정 | 구분하는 방법 |
+|---|---|---|
+| 분주기 이상 | 요오드 부족률 d = s/150. 평균 두께에 1−d/2를 곱하고 상대 두께 잡음 표준편차에 0.4d를 더합니다. 전환율 상한은 1−d입니다. | 수동 분주 B |
+| 조성 B 상분리 | 혼합 속도에 1−s/34를 곱해 균일도를 낮춥니다. | 대조 조성 A |
+| 시약 변질 | 열처리 전환 속도에 1−s/32를 곱합니다. | 새 시약 B |
+| 시간대별 환경 이상 | 시약 변질과 같은 전환 지연을 일으킵니다. | 다른 시간대 B |
+| 센서 드리프트 | 제조 상태는 유지하고 관측값에 1+s(1+0.05i)/100을 곱합니다. i는 고장 이후 측정 순번으로 0부터 시작합니다. | 표준판 |
+
+수치 전략은 알려진 공정 모형에서 원인별로 강도 5개를 대입해 예상 관측값을 구합니다. 지수와 배합 오차, 균일도, 두께 변동계수, 전환율을 이용해 원인별 확률을 근사합니다. 정보 이득 전략은 다음 지수 관측의 예상 정보 이득을 비용으로 나누어 점검을 고릅니다. 위 계수와 추정기 오차는 실측으로 보정하지 않은 가정입니다. 이 모드의 복구율은 해당 공정 조건과 합성 고장에 한정됩니다.
+
+### 실행과 검증
+
+```sh
+.venv/bin/python labs/07_scientist/benchmark.py --tasks recovery --film spin --film-id 46 --seeds 250
+.venv/bin/python labs/07_scientist/benchmark.py --film spin --film-id 46 --replay
+.venv/bin/python dashboard.py --scientist-root outputs/scientist_film --port 8765
+```
+
+`--film drop` 또는 `--film spin`을 지정하면 D 과제만 공정 모형으로 바뀝니다. CLI는 Lab 01 기본 제조 조건을 씁니다. 기본 경로는 `outputs/scientist_film/`이며 다른 조성이나 코팅 결과를 보존하려면 `--out`으로 경로를 구분하세요. `--film`을 생략한 기존 실행은 품질 지수 모형과 `outputs/scientist/`를 사용합니다.
+
+웹 API는 `POST /api/recovery` 본문에 `"film": {"method":"spin","id":46}`을 추가합니다. `mix_minutes`, `volume`, `rpm`, `temperature`, `minutes`도 film 객체에서 선택할 수 있습니다. 같은 실험을 계속하려면 설정과 이전 actions를 함께 보냅니다.
+
+### Full과 Blind 비교
+
+`--film`의 기본 Full 조건은 고장별 수식과 점검 효과를 공개합니다. `--blind`는 공정 복구 모델에 공정 설정, 관측 기록(정상 T80 기준 포함), 행동 이름, 비용과 예산만 전달합니다. 고장 목록과 강도 분포, 원인별 수식, 점검이 차단하는 고장, 검증 임곗값은 전달하지 않습니다. 수리 행동 이름으로 가능한 원인을 추론할 수 있습니다. 두 조건에서 공통 목표 문장과 실험 환경은 같습니다.
+
+Hybrid에서는 두 조건 모두 원래 수치 전략의 추천 번호 한 개를 추가합니다. 이 추천기는 고장 모형을 알고 있습니다. 고장 설명을 숨긴 상태에서 LLM이 독립적으로 판단하는 능력을 볼 때는 단독 모드를 사용하세요. 대조군과 수동 웹 실험의 정보는 변경하지 않습니다.
+
+```sh
+# 기존 Full 기록을 보존하고 Blind만 실제 실행
+.venv/bin/python labs/07_scientist/benchmark.py --tasks recovery --film spin --film-id 46 \
+  --providers codex claude agy --seeds 5 --effort high --blind --out outputs/scientist_film/blind_pilot_high
+# 이후 명령은 모델을 호출하지 않음
+.venv/bin/python labs/07_scientist/benchmark.py --replay --blind --out outputs/scientist_film/blind_pilot_high
+.venv/bin/python labs/07_scientist/compare_recovery.py outputs/scientist_film/live_pilot_high outputs/scientist_film/blind_pilot_high
+.venv/bin/python dashboard.py --scientist-root outputs/scientist_film/blind_pilot_high --port 8767
+```
+
+`--effort high`는 모든 CLI에 high를 지정하며 agy 모델은 gemini-4-neon-high입니다. Full을 새로 실행하려면 첫 명령에서 `--blind`를 빼고 출력 경로를 별도로 지정하세요. 비교 명령은 두 경로의 기록을 재생하고 모델, 추론 강도, 시드, 공정 조건, 초기 관측, 고장, 수치 대조군과 요청 키 분리를 검사합니다. 비교표와 시드별 행동을 Blind 폴더의 `comparison.md`와 `comparison.json`에 저장합니다. 대시보드는 현재 집계 파일과 일치하는 비교표만 표시합니다.

@@ -1,5 +1,6 @@
 """Exercise the dashboard on a temporary loopback port."""
 
+import hashlib
 import json
 import re
 import tempfile
@@ -81,6 +82,30 @@ class DashboardTests(unittest.TestCase):
                 self.assertTrue(full["finished"])
                 self.assertEqual(full, self.post(path, {"actions": full["actions"]}))
                 self.assertEqual(view, self.post(path, {}))
+
+    def test_film_recovery(self):
+        path = "/api/recovery"
+        cfg = {"film": {"id": 46, "method": "spin", "temperature": 115}, "seed": 0}
+        view = self.post(path, cfg)
+        self.assertIn("hours", view["state"]["history"][0]["samples"][0])
+        self.assertNotIn("truth", view["state"])
+        run = self.post(path, dict(cfg, command="run", policy="info"))
+        self.assertEqual(run, self.post(path, dict(cfg, actions=run["actions"])))
+        self.assertTrue(run["finished"])
+        with self.assertRaises(urllib.error.HTTPError) as err:
+            self.post(path, {"film": {"cause": "reagent"}})
+        self.assertEqual(err.exception.code, 400)
+
+    def test_comparison_matches_current_blind_summary(self):
+        summary = self.root / "summary.json"
+        summary.write_text(json.dumps({"blind": True}))
+        digest = hashlib.sha256(summary.read_bytes()).hexdigest()
+        paired = {"summary_sha256": digest, "rows": []}
+        (self.root / "comparison.json").write_text(json.dumps(paired))
+        url = "/api/scientist/summary"
+        self.assertEqual(json.loads(self.get(url))["comparison"], paired)
+        summary.write_text(json.dumps({"blind": True, "seeds": 3}))
+        self.assertNotIn("comparison", json.loads(self.get(url)))
 
     def test_science_validation_and_summary(self):
         invalid = [

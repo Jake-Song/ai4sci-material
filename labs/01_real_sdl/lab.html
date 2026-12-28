@@ -58,7 +58,7 @@ __NAV__
 <div class="page-heading">
 <div><h1>페로브스카이트 박막 가상 실험실</h1>
 <p>공정 조건을 바꿔 같은 조성의 박막 상태와 수명을 비교하세요. 조성과 기준 수명은 논문 실측값이며 공정 효과는 가정한 값입니다.</p></div>
-<div class="page-actions"><mark id="version">모의 실험 · 85°C</mark><a class="related" href="/real">← 전략 비교</a></div>
+<div class="page-actions"><a class="related" id="recover" href="/scientist/lab?task=film">공정 복구 · film-v2 →</a><mark id="version">모의 실험 · 85°C</mark><a class="related" href="/real">← 전략 비교</a></div>
 </div>
 <div class="grid">
 <aside>
@@ -144,6 +144,9 @@ function draw(){
 }
 function update(from){
   revision++;
+  const settings=new URLSearchParams(new FormData(form));
+  settings.set('task','film');
+  $('recover').href='/scientist/lab?'+settings;
   $('speed').hidden=f.method.value!=='spin';
   for(const el of form.querySelectorAll('input[type=range]'))el.closest('label').querySelector('output').value=el.value+el.dataset.unit;
   stages.slice(from).forEach(s=>delete state[s]);

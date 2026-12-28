@@ -36,7 +36,21 @@ class Process:
                 raise ValueError(f"{key} must be an integer in [{low}, {high}]")
 
 
-def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODEL_VERSION):
+@dataclass(frozen=True)
+class Disturbance:
+    """Synthetic upstream changes. The undisturbed trajectory stays identical."""
+    iodine_loss: float = 0.
+    mixing_rate: float = 1.
+    reaction_rate: float = 1.
+
+    def __post_init__(self):
+        if not (0 <= self.iodine_loss < 1 and 0 < self.mixing_rate <= 1
+                and 0 < self.reaction_rate <= 1):
+            raise ValueError("Invalid process disturbance")
+
+
+def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODEL_VERSION,
+             disturbance=Disturbance()):
     """Recompute a deterministic prefix so changing downstream controls leaves upstream steps intact."""
     if version not in (MODEL_VERSION, JOINT_VERSION) or stage not in STAGES or not 1 <= sample_id <= 64:
         raise ValueError("Invalid stage or sample ID")
@@ -47,6 +61,7 @@ def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODE
         raise ValueError("Expected six nonnegative molar amounts")
     # 1. Relative dispensing error and incomplete mixing, relative to fixed Pb=1.
     dispensed = recipe * rng.normal(1, .012, 6)
+    dispensed[-1] *= 1 - disturbance.iodine_loss
     deviation = np.linalg.norm(dispensed - recipe) / np.linalg.norm(recipe)
     # Synthetic interactions, independent of the lifetime label. V1 stays reproducible.
     mix_tau, retention, activation_shift, sensitivity = 3., 1., 0., 1.
@@ -56,7 +71,7 @@ def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODE
         retention += np.clip(.85 * (cs - ma) + .6 * (1 - fa), -.25, .35)
         activation_shift = np.clip(45 * (ma + rb - cs - k), -12, 12)
         sensitivity = math.exp(float(np.clip(3 * (cs + k - ma), -1, 1)))
-    residual = math.exp(-p.mix_minutes / mix_tau)
+    residual = math.exp(-p.mix_minutes * disturbance.mixing_rate / mix_tau)
     state = {"mix": {"target": recipe.tolist(), "actual": dispensed.round(5).tolist(),
                      "deviation": float(deviation), "uniformity": 1 - residual}}
     if stage == "mix":
@@ -69,8 +84,11 @@ def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODE
     mean_nm = 500 * retention * (p.volume / 60) ** (.3 if spin else 1)
     if spin:
         mean_nm *= math.sqrt(3000 / p.rpm)
+    # Under-dispensing reduces retained material and increases spatial scatter.
+    mean_nm *= 1 - .5 * disturbance.iodine_loss
     gradient = (-.05 if spin else .22) * (radius2 - radius2.mean())
-    thickness = mean_nm * (1 + gradient + rng.normal(0, .025 + .25 * residual, radius2.shape))
+    scatter = .025 + .25 * residual + .4 * disturbance.iodine_loss
+    thickness = mean_nm * (1 + gradient + rng.normal(0, scatter, radius2.shape))
     thickness = thickness.clip(min=1)
     cv = thickness.std() / thickness.mean()
     state["coat"] = {"nm": thickness.round(1).tolist(), "mean_nm": float(thickness.mean()),
@@ -85,7 +103,8 @@ def simulate(recipe, reference, sample_id, process, stage="age", *, version=MODE
     for minute in range(1, p.minutes + 1):
         temp += (setpoint - temp) * .45
         rate = .18 * math.exp((temp - 110 - activation_shift) / 23) * (500 / thickness)**.5
-        converted += (1 - converted) * (1 - np.exp(-rate))
+        rate *= disturbance.reaction_rate
+        converted += (1 - disturbance.iodine_loss - converted) * (1 - np.exp(-rate))
         damage += (1 - damage) * (1 - math.exp(-.0008 * sensitivity * math.exp((temp - 110) / 10)))
         heating.append([minute, round(temp, 2), round(float(converted.mean()), 5), round(damage, 5)])
     state["anneal"] = {"heating": heating, "conversion": float(converted.mean()), "damage": damage}

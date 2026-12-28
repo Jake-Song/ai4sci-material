@@ -9,6 +9,7 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from blind import blind_state
 from metrics import summarize
 from planner import (
     ANSWERS,
@@ -22,7 +23,7 @@ from planner import (
 )
 
 from common.artifacts import OUTPUTS, ROOT, write_json, write_text
-from common.llm import PROVIDERS
+from common.llm import PROVIDERS, reasoning_effort
 from common.runtime import configure_cpu
 from common.sdl import TASKS, domain, new_lab
 
@@ -36,9 +37,17 @@ TRACK = {
 }
 
 
-def fingerprint(tasks):
+def fingerprint(tasks, film=None, blind=False):
     paths = [Path(domain(t).__file__) for t in tasks]
     paths += [Path(__file__).resolve().with_name(name) for name in ("metrics.py", "planner.py")]
+    if blind:
+        paths.append(Path(__file__).resolve().with_name("blind.py"))
+    if film is not None:
+        if film.get("method") not in ("drop", "spin"):
+            raise ValueError("Unknown film coating")
+        paths += [Path(__file__).with_name("film_recovery.py"),
+                  ROOT / "labs/01_real_sdl/process_lab.py",
+                  ROOT / "labs/01_real_sdl/data" / (film["method"] + ".csv")]
     if "design" in tasks:
         paths += [domain("design").DATA / f"{m}.csv" for m in ("drop", "spin")]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
@@ -58,6 +67,8 @@ def jobs(spec):
                     track = None
                 for seed in range(spec["seeds"]):
                     settings = {"seed": seed, "budget": spec["budgets"][task]}
+                    if task == "recovery" and "film" in spec:
+                        settings["film"] = spec["film"]
                     if method:
                         settings.update(
                             method=method,
@@ -73,6 +84,8 @@ def jobs(spec):
                     }
                     if "/" in policy:
                         job["identity"] = spec["providers"][policy.split("/")[0]]
+                        if task == "recovery" and spec.get("blind"):
+                            job["blind"] = True
                     yield job
 
 
@@ -92,7 +105,7 @@ def campaign(job, planners, *, replay=None):
             raise ValueError("Incomplete campaign")
         if agent:
             advice = lab.choose(base) if mode == "hybrid" else None
-            visible = lab.public()
+            visible = blind_state(lab.public()) if job.get("blind") else lab.public()
             if replay is None:
                 action, key = planners[provider].select(task, visible, advice)
             else:
@@ -144,12 +157,22 @@ def encode(row):
 
 
 def run(args):
+    with reasoning_effort(args.effort):
+        return _run(args)
+
+
+def _run(args):
     root = args.out
     path = root / "runs.jsonl"
     if args.replay:
         with path.open(encoding="utf-8") as f:
             spec = json.loads(next(f))
-            if spec["version"] != 1 or fingerprint(spec["selected"]) != spec["sources"]:
+            if args.film and args.film != spec.get("film"):
+                raise ValueError("Requested film does not match archive")
+            if args.blind and not spec.get("blind"):
+                raise ValueError("Expected a blind archive")
+            sources = fingerprint(spec["selected"], spec.get("film"), spec.get("blind", False))
+            if spec["version"] != 1 or sources != spec["sources"]:
                 raise ValueError("Engine or data changed since run")
             runs = [
                 campaign(job, {}, replay=json.loads(line))
@@ -161,7 +184,9 @@ def run(args):
             "version": 1,
             "seeds": args.seeds,
             "selected": args.tasks,
-            "sources": fingerprint(args.tasks),
+            "sources": fingerprint(args.tasks, args.film, args.blind),
+            **({"blind": True} if args.blind else {}),
+            **({"film": args.film} if args.film else {}),
             "providers": {p: a.identity for p, a in planners.items()},
             "budgets": {t: getattr(args, t + "_budget") for t in args.tasks},
             "costs": {"85": 10, "100": args.cost100, "140": args.cost140},
@@ -197,7 +222,13 @@ def arguments(argv=None):
         default=[],
         help="Also run live CLI planners, both llm and hybrid, on every seed",
     )
-    parser.add_argument("--out", type=Path, default=OUTPUTS / "scientist")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--effort", choices=("low", "high"), help="Reasoning effort for all CLI calls")
+    parser.add_argument("--blind", action="store_true",
+                        help="Hide fault equations and probe effects from film recovery planners")
+    parser.add_argument("--film", choices=("drop", "spin"),
+                        help="Use Lab 01 film-v2 for recovery instead of the index model")
+    parser.add_argument("--film-id", type=int, choices=range(1, 65), metavar="1..64")
     parser.add_argument("--cost100", type=int, default=3)
     parser.add_argument("--cost140", type=int, default=1)
     for task, (_, _, default) in TASKS.items():
@@ -208,6 +239,18 @@ def arguments(argv=None):
         help="Recheck archived actions and outcomes without inference",
     )
     args = parser.parse_args(argv)
+    if args.film_id is not None and not args.film:
+        parser.error("--film-id requires --film")
+    if args.film:
+        if "recovery" not in args.tasks:
+            parser.error("--film requires the recovery task")
+        args.film = {"method": args.film, "id": args.film_id or 46}
+    if args.blind and not args.replay and not (args.film and args.providers):
+        parser.error("--blind requires --film and --providers for live recovery")
+    if args.blind and args.out is None:
+        args.out = OUTPUTS / "scientist_film_blind"
+    if args.out is None:
+        args.out = OUTPUTS / ("scientist_film" if args.film else "scientist")
     if args.seeds is None:
         args.seeds = 1 if args.providers else 250
     if args.seeds < 1 or len(set(args.tasks)) != len(args.tasks):

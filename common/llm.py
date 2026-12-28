@@ -6,6 +6,8 @@ import json
 import os
 import subprocess
 import tempfile
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from . import codex
 from .runtime import cli_binary
@@ -14,13 +16,28 @@ PROVIDERS = ("codex", "claude", "agy")
 MODELS = {"codex": codex.MODEL, "claude": "claude-opus-5-6", "agy": "gemini-4-neon-low"}
 
 
+_effort = ContextVar("cli_effort", default=None)
+
+
+@contextmanager
+def reasoning_effort(level):
+    """Scope an experiment's CLI settings to its calls, including final submissions."""
+    token = _effort.set(level)
+    try:
+        yield
+    finally:
+        _effort.reset(token)
+
+
 class CLIBackend:
     def __init__(self, provider, json_schema):
         if provider not in PROVIDERS:
             raise ValueError(f"Unsupported CLI provider: {provider}")
         self.provider = provider
         self.model = MODELS[provider]
-        self.effort = codex.EFFORT
+        self.effort = _effort.get() or codex.EFFORT
+        if provider == "agy" and _effort.get() == "high":
+            self.model = "gemini-4-neon-high"
         self.schema = json_schema
         self.last_metadata = {}
 
@@ -56,14 +73,17 @@ class CLIBackend:
         ]
         cmd = [cli_binary(provider), "-p", prompt, "--output-format", "json", *flags]
         env = None
+        timeout = 110
         if provider == "claude":
             cmd.extend(["--system-prompt", system_prompt, "--tools", "", "--no-session-persistence"])
             env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
         else:
-            cmd.extend(["--print-timeout", "90s"])
+            if self.effort == "high":
+                timeout = 390
+            cmd.extend(["--print-timeout", f"{timeout - 20}s"])
         with tempfile.TemporaryDirectory(prefix=f"materials_{provider}_") as cwd:
             done = subprocess.run(
-                cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=110, check=False
+                cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout, check=False
             )
         if done.returncode:
             raise RuntimeError(f"{provider} CLI failed (exit {done.returncode}): {done.stderr[-500:]}")

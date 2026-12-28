@@ -26,6 +26,10 @@ td,th{padding:10px 12px;border-bottom:1px solid var(--line)}
 td:first-child,th:first-child{text-align:left;padding-left:0}
 td:last-child,th:last-child{padding-right:0}
 th{color:var(--muted);font-weight:500}
+#pairDetails td:last-child,#pairDetails th:last-child{white-space:normal;text-align:left;min-width:215px}
+#pairDetails tbody tr:nth-child(even){background:var(--wash)}
+#pairedScores td:nth-child(4){font-weight:650;color:var(--mint)}
+#pairedScores td:first-child,#pairDetails td:first-child{font-weight:600}
 #board td:nth-child(2){font-size:18px;font-weight:650;color:var(--mint)}
 .bar{height:5px;border-radius:4px;background:var(--track);margin:6px 0 2px;min-width:66px;overflow:hidden}
 .bar i{display:block;height:100%;background:#83b8ea}
@@ -62,7 +66,7 @@ __NAV__
   <div><h1>AI Scientist 벤치마크</h1>
     <p>실험 설계부터 복구까지, 같은 초기 관측과 예산에서 다음 행동을 고르는 전략을 비교합니다.</p>
   </div>
-  <div class="page-actions"><button id="save" disabled>요약 JSON 저장</button><a class="related" href="/scientist/lab">가설 검증과 복구 →</a></div>
+  <div class="page-actions"><button id="save" disabled>요약 JSON 저장</button><a class="related" href="/scientist/lab?task=film">Lab 01 공정 복구 →</a><a class="related" href="/scientist/lab">가설 검증과 복구 →</a></div>
 </div>
 <div class="grid">
   <a href="/design"><strong class="real">A · 실측 자료 재생</strong><div class="row"><b>실험 설계</b><span>↗</span></div>
@@ -88,6 +92,14 @@ __NAV__
       <p>무작위 전략도 B·C에서는 관측값을 공통 추정기에 제공합니다. D에서는 점검과 수리를 모두 무작위로 고릅니다. 고정 계획과 적응형 계획은 같은 진단기를 씁니다. A는 기존 조성 64개의 초기 순서를 바꾸어 반복합니다. 구간은 이 시뮬레이션의 시드 변동만 나타냅니다.</p>
     </details>
   </div>
+</section>
+<section id="paired" hidden>
+  <div class="row"><h2>공정 복구 · Full → Blind</h2><small id="conditions"></small></div>
+  <p>같은 시드에서 Full은 고장 모형을 공개하고 Blind는 공정 설정과 관측 기록, 행동과 비용만 제공합니다. Hybrid는 두 조건 모두 공정 모형을 사용하는 수치 전략의 추천을 받았습니다.</p>
+  <div class="scroll"><table id="pairedScores"></table></div>
+  <p id="caseMix"></p>
+  <div class="row"><h3>점검과 수리 순서</h3><select id="pairPolicy" aria-label="비교 전략"></select></div>
+  <div class="scroll"><table id="pairDetails"></table></div>
 </section>
 <section id="detail" hidden>
   <div class="row"><h2>과제별 결과</h2><div class="actions" id="tasks"></div></div>
@@ -161,7 +173,7 @@ function detail(task){
     case 'recovery':
       columns=['진단 정확도','복구 성공률','평균 비용','성공 시 비용'];
       values=r=>[pct(r.correct),pct(r.recovered),f(r.spent),f(r.recovery_cost)];
-      note='총예산 '+budget+' · 수리 4 · 새 시료 3개 검증 2';
+      note=(data.film?'Lab 01 · '+data.film.method+' #'+data.film.id+' · ':'')+'총예산 '+budget+' · 수리 4 · 새 시료 3개 검증 2';
       explanation='원인을 맞히고 새 시료에서 정상값 100과의 RMS 편차가 8 이하여야 성공합니다. 성공 시 비용은 복구한 실험만 평균합니다.';
   }
   $('note').textContent=note;$('explanation').textContent=explanation;
@@ -182,8 +194,31 @@ function detail(task){
       direct.map(({label,direct:r})=>[label,f(r.points),b?f(r.f1,3):pct(r.correct),f(b?r.rmse:r.nrmse,3)]));
   }
 }
+function paired(c){
+  $('paired').hidden=false;
+  $('conditions').textContent=c.film.method+' #'+c.film.id+' · '+c.seeds+'시드 · 비용 단위는 모의 예산';
+  const change=(r,k,d=1)=>f(r.full[k],d)+' → '+f(r.blind[k],d);
+  table('pairedScores',['전략','복구 성공 (건)','평균 비용','비용 변화','평균 점검 횟수','모델 응답 수'],
+    c.rows.map(r=>[r.policy,change(r,'recovered',0),change(r,'spent'),sign(r.delta),change(r,'probes'),change(r,'calls',0)]));
+  $('caseMix').textContent=Object.entries(c.scenarios).map(([k,n])=>k+' '+n+'건').join(' · ')+
+    ' / 비용 변화는 Blind에서 Full을 뺀 값입니다.';
+  const sel=$('pairPolicy');
+  sel.replaceChildren(...c.rows.map(r=>new Option(r.policy,r.policy)));
+  sel.onchange=()=>table('pairDetails',['시드','고장','조건','복구','비용','행동 순서'],
+    c.pairs.filter(p=>p.policy===sel.value).flatMap(p=>['full','blind'].map(side=>
+      [p.seed,p.cause,side==='full'?'Full':'Blind',p[side].recovered?'성공':'실패',p[side].spent,p[side].path])));
+  sel.onchange();
+}
 function render(){
+  if(data.comparison)paired(data.comparison);
   const {tasks,seeds,leaderboard,providers}=data;
+  if(data.film&&data.blind){
+    document.querySelector('.grid a[href="/scientist/lab?task=recovery"] p').textContent='기본 규칙이 공개된 수동 실험실입니다.';
+  }
+  if(data.film){
+    const url='/scientist/lab?'+new URLSearchParams({task:'film',method:data.film.method,id:data.film.id});
+    for(const link of document.querySelectorAll('a[href="/scientist/lab?task=film"],a[href="/scientist/lab?task=recovery"]'))link.href=url;
+  }
   const total=Object.values(tasks).reduce((n,t)=>n+t.rows.length*seeds,0);
   $('scope').textContent='v'+data.version+' · 시드 '+seeds+'개 · '+total.toLocaleString('ko-KR')+'회 실험';
   const models=Object.values(providers).map(p=>p.model);
@@ -196,6 +231,11 @@ function render(){
     $('method').hidden=false;
     if(seeds<10)$('method').querySelector('p').textContent='종합점수는 네 과제의 단순 평균이며 A는 두 코팅의 평균입니다. 신뢰 구간은 시드가 10개 이상일 때 표시합니다.';
   }else $('subtitle').textContent='일부 과제만 실행해 과제별 지표를 표시합니다. 네 과제를 모두 마치면 종합점수가 표시됩니다.';
+  if(data.blind){
+    $('intro').querySelector('h2').textContent='Blind · 공정 복구';
+    $('subtitle').textContent=Object.values(providers).map(p=>p.model+' ('+p.effort+')').join(' · ')+
+      ' / 모델에 고장 공식과 점검 효과를 제공하지 않았습니다.';
+  }
   $('detail').hidden=false;
   for(const task of Object.keys(tasks)){
     const b=document.createElement('button');b.textContent=names[task];b.value=task;

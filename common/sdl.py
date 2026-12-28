@@ -15,6 +15,9 @@ def domain(task):
 
 
 def new_lab(task, settings):
+    if task == "recovery" and "film" in settings:
+        module = import_module("labs.07_scientist.film_recovery")
+        return module.FilmRecoveryLab(**settings)
     return getattr(domain(task), TASKS[task][1])(**settings)
 
 
@@ -25,11 +28,13 @@ def simulate(task, request):
     fields = {"seed", "budget"}
     if task == "design":
         fields.update(("method", "cost100", "cost140"))
+    if task == "recovery":
+        fields.add("film")
     if request.keys() - fields - {"actions", "action", "command", "policy"}:
         raise ValueError("Unexpected fields")
     settings = {k: request[k] for k in fields if k in request}
     bounds = {
-        "seed": (0, 999999),
+        "seed": (0, 2**32 - 1 if "film" in settings else 999999),
         "budget": (40, 640) if task == "design" else (1, 40),
         "cost100": (1, 100),
         "cost140": (1, 100),
